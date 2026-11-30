@@ -11,7 +11,7 @@
   <a href="https://ko-fi.com/overstaz"><img src="https://img.shields.io/badge/Ko--fi-Support%20Discovery-FF5E5B?logo=ko-fi&amp;logoColor=white" alt="Support Discovery on Ko-fi"></a>
 
   <p><strong>English</strong> · <a href="docs/README.fr.md">Français</a></p>
-  <p><a href="#available-today">Available today</a> · <a href="#the-discovery-experience">Discovery vision</a> · <a href="#roadmap">Roadmap</a> · <a href="#getting-started">Getting started</a> · <a href="#support-the-projects">Support</a></p>
+  <p><a href="#available-today">Available today</a> · <a href="#interface-concepts">Concept gallery</a> · <a href="#the-discovery-experience">Discovery vision</a> · <a href="#roadmap">Roadmap</a> · <a href="#getting-started">Getting started</a> · <a href="#support-the-projects">Support</a></p>
 </div>
 
 > [!IMPORTANT]
@@ -45,6 +45,22 @@ For detailed inherited functionality, read the [original PairDrop README at the 
 <br>
 <em>These images show the upstream interface, not a released Discovery interface.</em>
 </details>
+
+## Interface concepts
+
+**Design mockups — planned, not implemented.** The visual direction for Discovery includes a nearby-device radar, free animal avatars and privacy-first controls.
+
+![PairDrop Discovery dashboard — planned interface](docs/concepts/01-discovery.svg)
+
+| Identity & Ghost | Chat & rooms |
+| --- | --- |
+| [![Identity and Ghost concept](docs/concepts/02-identity-ghost.svg)](docs/concepts/02-identity-ghost.svg) | [![Chat concept](docs/concepts/03-chat-rooms.svg)](docs/concepts/03-chat-rooms.svg) |
+
+| Data Station | Radio Station |
+| --- | --- |
+| [![Data Station concept](docs/concepts/04-data-station.svg)](docs/concepts/04-data-station.svg) | [![Radio Station concept](docs/concepts/05-radio-station.svg)](docs/concepts/05-radio-station.svg) |
+
+[View the full concept gallery, including the future Media Station](docs/concepts/README.md).
 
 ## The Discovery experience
 

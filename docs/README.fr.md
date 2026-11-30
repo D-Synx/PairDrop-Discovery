@@ -22,6 +22,22 @@ PairDrop Discovery souhaite faire évoluer PairDrop vers un réseau de proximit�
 
 Voir le [README original au point de départ du fork](https://github.com/D-Synx/PairDrop-Discovery/blob/372814cf19d13dcc77300b23f4ff9f638458bb42/README.md) et le [guide d'utilisation](how-to.md).
 
+## Maquettes de l'interface
+
+**Concepts graphiques — fonctionnalités planifiées, non implémentées.** Radar de découverte, avatars animaliers gratuits, interface commune et contrôle de la confidentialité.
+
+![PairDrop Discovery — maquette de découverte](concepts/01-discovery.svg)
+
+| Identité et Ghost | Chat et salons |
+| --- | --- |
+| [![Identité et Ghost](concepts/02-identity-ghost.svg)](concepts/02-identity-ghost.svg) | [![Chat et salons](concepts/03-chat-rooms.svg)](concepts/03-chat-rooms.svg) |
+
+| Data Station | Radio Station |
+| --- | --- |
+| [![Data Station](concepts/04-data-station.svg)](concepts/04-data-station.svg) | [![Radio Station](concepts/05-radio-station.svg)](concepts/05-radio-station.svg) |
+
+[Voir la galerie complète, avec la future Media Station](concepts/README.md).
+
 ## Fonctionnalités prévues
 
 | Module | Description |

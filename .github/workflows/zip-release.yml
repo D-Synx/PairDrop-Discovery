@@ -1,36 +1,13 @@
-# This workflow uses actions that are not certified by GitHub.
-# They are provided by a third-party and are governed by
-# separate terms of service, privacy policy, and support
-# documentation.
-
-# GitHub recommends pinning actions to a commit SHA.
-# To get a newer version, you will need to update the SHA.
-# You can also reference a tag or branch, but the action may change without warning.
-
-# Create a new zip file from pairdrop-cli whenever a new version tag is pushed
-
-name: Zip Release
-
+# Discovery foundation: upstream publishing is disabled on this branch.
+# Original workflow retained in upstream history, baseline 372814cf19d13dcc77300b23f4ff9f638458bb42.
+# Reintroduce publication only via a separately reviewed release change.
+name: Zip Release (disabled)
 on:
-  push:
-    tags:
-      - "v*.*.*"
-
+  workflow_dispatch:
+permissions:
+  contents: read
 jobs:
-  build:
+  disabled:
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
     steps:
-      - uses: actions/checkout@master
-      - name: Archive Release
-        uses: thedoctor0/zip-release@b57d897cb5d60cb78b51a507f63fa184cfe35554 # v0.7.6
-        with:
-          filename: 'pairdrop-cli.zip'
-          directory: 'pairdrop-cli'
-          exclusions: '*.git* /*node_modules/* .editorconfig'
-      - name: Upload Release
-        uses: ncipollo/release-action@6c75be85e571768fa31b40abf38de58ba0397db5 # v1.13.0
-        with:
-          artifacts: "pairdrop-cli/pairdrop-cli.zip"
-          token: ${{ secrets.GITHUB_TOKEN }}
+      - run: echo "Publication disabled during foundation; no artifacts will be published."

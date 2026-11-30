@@ -1,0 +1,156 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
+import { once } from 'node:events';
+import { readFile, access } from 'node:fs/promises';
+import { setTimeout as delay } from 'node:timers/promises';
+import { resolve } from 'node:path';
+import WebSocket from 'ws';
+import { discoveryFeatures, getDiscoveryCapabilities } from '../public/scripts/discovery/foundation.js';
+
+const timeout = 5000;
+async function until(predicate, description) {
+  const end = Date.now() + timeout;
+  do {
+    const value = predicate();
+    if (value !== undefined && value !== false) return value;
+    await delay(20);
+  } while (Date.now() < end);
+  throw new Error('Timed out: ' + description);
+}
+async function startServer(t) {
+  const script = `
+import PairDropServer from './server/server.js';
+import PairDropWsServer from './server/ws-server.js';
+const conf = {
+  port: 0, localhostOnly: true, debugMode: false, rateLimit: false,
+  buttons: {}, signalingServer: false, rtcConfig: { iceServers: [] },
+  wsFallback: true, ipv6Localize: false
+};
+const {server} = new PairDropServer(conf);
+new PairDropWsServer(server, conf);
+server.on('listening', () => console.log('DISCOVERY_TEST_PORT=' + server.address().port));
+`;
+  const child = spawn(process.execPath, ['--input-type=module', '-e', script], {
+    cwd: process.cwd(), stdio: ['ignore', 'pipe', 'pipe']
+  });
+  let logs = '', failure;
+  child.stdout.on('data', chunk => { logs += chunk; });
+  child.stderr.on('data', chunk => { logs += chunk; });
+  child.on('error', error => { failure = error; });
+  t.after(async () => {
+    if (child.exitCode === null && child.signalCode === null) {
+      const exited = once(child, 'exit');
+      child.kill();
+      await exited;
+    }
+  });
+  const port = await until(() => {
+    if (failure) throw failure;
+    if (child.exitCode !== null) throw new Error(logs);
+    const match = logs.match(/DISCOVERY_TEST_PORT=(\d+)/);
+    return match ? Number(match[1]) : undefined;
+  }, 'HTTP server startup');
+  return { http: 'http://127.0.0.1:' + port, ws: 'ws://127.0.0.1:' + port };
+}
+async function connect(t, base, query = '') {
+  const socket = new WebSocket(base + '/server/webrtc?' + query, {
+    headers: { 'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) Chrome/120.0.0.0 Safari/537.36' }
+  });
+  const inbox = [];
+  let failure;
+  socket.on('error', error => { failure = error; });
+  socket.on('message', data => {
+    const message = JSON.parse(data.toString());
+    if (message.type === 'ping') {
+      socket.send(JSON.stringify({ type: 'pong' }));
+      return;
+    }
+    inbox.push(message);
+  });
+  t.after(() => socket.terminate());
+  await until(() => {
+    if (failure) throw failure;
+    return socket.readyState === WebSocket.OPEN;
+  }, 'WebSocket connection');
+  const take = async (type, filter = () => true) => until(() => {
+    if (failure) throw failure;
+    const index = inbox.findIndex(message => message.type === type && filter(message));
+    return index < 0 ? undefined : inbox.splice(index, 1)[0];
+  }, 'WebSocket message ' + type);
+  const config = await take('ws-config');
+  const identity = await take('display-name');
+  assert.equal(config.wsConfig.wsFallback, true);
+  assert.ok(identity.peerId);
+  assert.ok(identity.peerIdHash);
+  return { socket, identity, take, send: message => socket.send(JSON.stringify(message)) };
+}
+test('Classic HTTP, discovery, pairing, rooms, relay and reconnect', { timeout: 35000 }, async t => {
+  const endpoint = await startServer(t);
+  for (const path of ['/', '/config', '/manifest.json', '/service-worker.js', '/lang/en.json', '/lang/fr.json', '/styles/styles-main.css', '/scripts/main.js']) {
+    const response = await fetch(endpoint.http + path, { redirect: 'manual', signal: AbortSignal.timeout(timeout) });
+    assert.equal(response.status, 200, path);
+    if (path === '/config') assert.equal((await response.json()).signalingServer, false);
+    else assert.ok((await response.text()).length > 0, path + ' content');
+  }
+  const a = await connect(t, endpoint.ws, 'webrtc_supported=true');
+  const b = await connect(t, endpoint.ws, 'webrtc_supported=true');
+  assert.notEqual(a.identity.peerId, b.identity.peerId);
+  a.send({ type: 'join-ip-room' });
+  assert.equal((await a.take('peers', m => m.roomType === 'ip')).peers.length, 0);
+  b.send({ type: 'join-ip-room' });
+  assert.equal((await a.take('peer-joined', m => m.roomType === 'ip')).peer.id, b.identity.peerId);
+  assert.ok((await b.take('peers', m => m.roomType === 'ip')).peers.some(p => p.id === a.identity.peerId));
+
+  // Synthetic messages through the optional WebSocket fallback, not actual browser transfers.
+  const text = Buffer.from('Discovery test').toString('base64');
+  a.send({ type: 'text', text, roomType: 'ip', to: b.identity.peerId });
+  const relayed = await b.take('text');
+  assert.equal(relayed.text, text);
+  assert.equal(relayed.sender.id, a.identity.peerId);
+  const chunk = Buffer.from('fixture file bytes').toString('base64');
+  a.send({ type: 'ws-chunk', chunk, roomType: 'ip', to: b.identity.peerId });
+  assert.equal((await b.take('ws-chunk')).chunk, chunk);
+
+  a.send({ type: 'pair-device-initiate' });
+  const pair = await a.take('pair-device-initiated');
+  assert.match(pair.pairKey, /^\d{6}$/);
+  b.send({ type: 'pair-device-join', pairKey: pair.pairKey });
+  assert.equal((await b.take('pair-device-joined')).peerId, a.identity.peerId);
+  assert.equal((await a.take('pair-device-joined')).peerId, b.identity.peerId);
+  a.send({ type: 'create-public-room' });
+  const room = await a.take('public-room-created');
+  assert.equal(room.roomId.length, 5);
+  b.send({ type: 'join-public-room', publicRoomId: room.roomId });
+  assert.ok((await b.take('peers', m => m.roomType === 'public-id')).peers.some(p => p.id === a.identity.peerId));
+  b.send({ type: 'leave-public-room' });
+  await b.take('public-room-left');
+
+  a.send({ type: 'disconnect' });
+  await b.take('peer-left', m => m.roomType === 'ip' && m.peerId === a.identity.peerId);
+  const query = new URLSearchParams({ peer_id: a.identity.peerId, peer_id_hash: a.identity.peerIdHash, webrtc_supported: 'true' });
+  const reconnected = await connect(t, endpoint.ws, query.toString());
+  assert.equal(reconnected.identity.peerId, a.identity.peerId);
+  reconnected.send({ type: 'join-ip-room' });
+  assert.equal((await b.take('peer-joined', m => m.roomType === 'ip' && m.peer.id === a.identity.peerId)).peer.id, a.identity.peerId);
+});
+test('PWA manifest and precache references resolve', async () => {
+  const manifest = JSON.parse(await readFile('public/manifest.json', 'utf8'));
+  assert.equal(manifest.display, 'standalone');
+  for (const item of [...manifest.icons, ...(manifest.screenshots || [])]) await access(resolve('public', item.src));
+  const serviceWorker = await readFile('public/service-worker.js', 'utf8');
+  const match = serviceWorker.match(/const relativePathsToCache = \[([\s\S]*?)\];/);
+  assert.ok(match, 'Expected upstream precache list');
+  for (const item of match[1].matchAll(/'([^']+)'/g)) await access(resolve('public', item[1]));
+  for (const lang of ['en', 'fr']) JSON.parse(await readFile('public/lang/' + lang + '.json', 'utf8'));
+});
+test('Discovery is disabled and capability inspection is passive', () => {
+  assert.ok(Object.isFrozen(discoveryFeatures));
+  assert.ok(Object.values(discoveryFeatures).every(value => value === false));
+  assert.deepEqual(getDiscoveryCapabilities({}), {
+    secureContext: false, webRtc: false, webBluetoothApi: false, nativeBluetoothDiscovery: false
+  });
+  assert.deepEqual(getDiscoveryCapabilities({ isSecureContext: true, RTCPeerConnection: class {}, navigator: { bluetooth: { requestDevice() { throw new Error('Unexpected permission request'); } } } }), {
+    secureContext: true, webRtc: true, webBluetoothApi: true, nativeBluetoothDiscovery: false
+  });
+});

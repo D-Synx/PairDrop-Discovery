@@ -33,13 +33,15 @@ Independent GPL-3.0 fork of [PairDrop](https://github.com/schlagmichdoch/PairDro
 - [x] Fork upstream into D-Synx/PairDrop-Discovery.
 - [x] Separate foundation development branch.
 - [x] Record roadmap.
-- [ ] Pin and document the upstream baseline; retain upstream history and attribution.
+- [x] Pin and document the upstream baseline; retain upstream history and attribution.
 - [ ] Audit server, browser client, PWA service worker, packaging and translations.
-- [ ] Resolve the discrepancy between the repository GPL-3.0 license and the inherited package.json ISC metadata without removing existing notices.
+- [x] Align the root package and lockfile license metadata with GPL-3.0; retain existing notices.
 - [ ] Establish reproducible installation and run baseline tests: file/text transfer, pairing, public rooms, mobile layout, offline/local-server behavior, and reconnects.
 - [ ] Review dependencies, security advisories, build workflows, and Docker image publishing destinations before running release jobs.
-- [ ] Prepare feature flag and transport interfaces without changing classic behavior.
+- [ ] Prepare feature flag and transport interfaces without changing classic behavior (disabled flags and passive capability inspection added; transport interface pending).
 - [ ] Document self-hosting and supported platforms; produce 0.1.0 Alpha only after tests pass.
+
+Initial engineering work: [foundation audit and regression gates](discovery-foundation.md) · [responsive interface specification](discovery-ui-spec.md). CI execution and real browser/device tests are not yet confirmed.
 
 ## 0.2–0.4 — Discovery, identity and protection
 

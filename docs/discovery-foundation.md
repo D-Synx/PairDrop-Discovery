@@ -1,0 +1,28 @@
+# Discovery 0.1 — Foundation audit and release gates
+
+Status: initial engineering audit, not a security certification or a release. Upstream baseline: PairDrop 1.11.3 at [372814cf19d13dcc77300b23f4ff9f638458bb42](https://github.com/D-Synx/PairDrop-Discovery/commit/372814cf19d13dcc77300b23f4ff9f638458bb42). Preserve upstream history, GPL-3.0 and third-party notices. The separate Discovery version number will be applied when an alpha is actually released.
+
+| Area | Finding | Action before release |
+| --- | --- | --- |
+| npm | Root metadata says ISC while repository contains GPL v3. | Align package and lock root metadata to GPL-3.0-only; leave dependency notices intact. |
+| Runtime | Inherited engine floor is Node 15. | Test Node 22 and 24. |
+| Server | Classic HTTP, WebSocket signaling and optional fallback exist. | Review input schemas, room authorization, proxy trust, rate limits and resource limits. |
+| PWA | Fixed cache version, broad cache cleanup and share-target handling are inherited. | Test install, cache isolation, large shares, update and offline states. |
+| Deployment | Inherited compose examples may pull the original LinuxServer PairDrop image. | Document source builds separately. |
+| CI | Legacy tag workflows publish packages and CLI archives. | Disable publishing on the foundation branch; use read-only automated checks. The default branch's legacy workflows remain unchanged until reviewed and merged. Avoid release tags meanwhile. |
+| Dependencies | Lockfile retained for reproducibility. | Run npm audit in CI; resolve high/critical findings before release. |
+| Responsive UX | Desktop, phone and tablet concepts are design targets. | Test real layouts across sizes, orientations and themes. |
+
+Run `npm ci` and `npm test` with Node 22 or 24. Tests use an isolated loopback server and synthetic messages: HTTP assets/config, PWA references, English/French JSON parsing, identity/discovery, pairing, rooms, fallback relay and reconnect. They do not prove browser file transfers, WebRTC media, native Bluetooth or security isolation. `npm audit --omit=dev --audit-level=high` is a separate blocking CI job.
+
+## Remaining regression matrix
+
+- Real browser file and text transfers, explicit consent, cancellation, multi-file/large-file and reconnect.
+- Chromium, Firefox, Safari/WebKit; physical Android and iOS, tablet orientations and desktop.
+- Widths 320, 360, 390, 600, 768, 1024, 1440 CSS pixels; text scaling, keyboard focus, 44 px tap targets, reduced motion and system safe areas.
+- Local signaling with WAN unavailable (requires local infrastructure), server restart and network change.
+- Malformed messages, cross-room authorization, proxy trust, rate limits, privacy defaults and abuse prevention.
+
+For development: clone this branch, `npm ci`, `npm start -- --localhost-only`, visit http://localhost:3000. Use a configured local HTTPS endpoint to test phones and secure browser features. The branch is not a public production deployment.
+
+The standalone feature flags are not loaded by classic UI. All optional Discovery capabilities are false. Detecting the Web Bluetooth API does not prove native peer discovery or permission. No background scanning, advertising, profile publication, chat, auto-receive, autoplay or Internet broadcasting is enabled. No public release or merge until all required gates pass.

@@ -1,0 +1,26 @@
+# Responsive interface specification — pre-alpha design targets
+
+Common blue/violet glass-inspired design language, higher-contrast dark theme, radar visualization, playful animal avatars and privacy-first controls. The original PairDrop classic transfer flow must remain available. These are engineering targets, not tested application screenshots.
+
+| Available width (CSS px) | Layout |
+| --- | --- |
+| 320–599 | Single-column phone layout; compact identity card; bottom navigation; additional modes in one overflow/sheet; scrollable main content |
+| 600–899 | Tablet portrait or wide phone: compact rail when space permits, two-column cards, adaptable radar |
+| 900–1199 | Tablet landscape / small desktop: rail plus content and contextual panel when space allows |
+| 1200+ | Full desktop sidebar, central workspace and contextual details |
+
+Use available width rather than device brand. Orientation must preserve current mode, drafts and active transfers. Test landscape phones separately: short height must not hide critical controls.
+
+## Acceptance targets
+
+- Respect OS/browser safe areas using dynamic insets; title bar and bottom navigation must never cover system indicators or content.
+- No horizontal scrolling at 320 CSS pixels for ordinary controls; filenames and pseudonyms wrap or truncate with an accessible full label.
+- Minimum 44 CSS px targets; keyboard navigation, visible focus, meaningful labels, text contrast at least 4.5:1 for normal text.
+- Light/dark/system appearance with shared semantic color tokens; never communicate availability solely by color.
+- Radar must offer an accessible list alternative; respect reduced motion. Do not imply precise distance or an available Bluetooth connection when unsupported.
+- Discovery, social, public broadcast and optional metadata remain off by default. Explicit transfer consent. No auto-receive or autoplay by default.
+- All capabilities remain gated by the roadmap. Mockup labels (example users, device states, speeds, listeners, calls) are illustrative rather than promises.
+
+Classic discovery and transfer are the first flow. Later chat, rooms, history and stations use a consistent bottom bar on mobile and the sidebar/rail at larger widths. Additional stations are reached through a mode selector.
+
+Desktop editable SVG concepts are in [the gallery](concepts/README.md). Phone portrait, tablet portrait/landscape and dark-mode image concepts have been approved in the project conversation; the raster files are not yet in the repository. The design is not itself a working UI.

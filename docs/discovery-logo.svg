@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" role="img" aria-labelledby="title desc">
+  <title id="title">PairDrop Discovery</title>
+  <desc id="desc">A luminous drop at the center of a radar with blue, violet, mint and amber discovery nodes.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#142C48"/><stop offset="1" stop-color="#071220"/></linearGradient>
+    <linearGradient id="drop" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#B0F4FF"/><stop offset=".48" stop-color="#4DB8FF"/><stop offset="1" stop-color="#5176F5"/></linearGradient>
+    <linearGradient id="beam" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#45C8FF" stop-opacity="0"/><stop offset="1" stop-color="#45C8FF" stop-opacity=".22"/></linearGradient>
+  </defs>
+  <rect x="4" y="4" width="248" height="248" rx="60" fill="url(#bg)" stroke="#325574" stroke-width="2"/>
+  <g fill="none" stroke="#75B6E3" stroke-width="1.5">
+    <circle cx="128" cy="128" r="44" opacity=".25"/>
+    <circle cx="128" cy="128" r="72" opacity=".26"/>
+    <circle cx="128" cy="128" r="101" opacity=".22" stroke-dasharray="3 7"/>
+    <path d="M128 27V229M27 128H229" opacity=".13"/>
+  </g>
+  <path d="M128 128L128 27A101 101 0 0 1 199.42 56.58Z" fill="url(#beam)"/>
+  <path d="M128 128L199.42 56.58" stroke="#65D9FF" stroke-width="1.5" opacity=".55"/>
+  <g fill="none" stroke-linecap="round" stroke-width="3">
+    <path d="M57 56A101 101 0 0 1 115 28" stroke="#5CAFFF"/>
+    <path d="M221 87A101 101 0 0 1 227 144" stroke="#AA92FF"/>
+    <path d="M175 217A101 101 0 0 1 119 229" stroke="#41E5BA"/>
+    <path d="M28 142A101 101 0 0 1 30 108" stroke="#FBC274"/>
+  </g>
+  <g>
+    <circle cx="77" cy="77" r="13" fill="#55BCFF" opacity=".13"/><circle cx="77" cy="77" r="6.5" fill="#7DCEFF"/>
+    <circle cx="199" cy="115" r="14" fill="#B096FF" opacity=".15"/><circle cx="199" cy="115" r="7" fill="#BFA9FF"/>
+    <circle cx="151" cy="196" r="13" fill="#45E8B7" opacity=".15"/><circle cx="151" cy="196" r="6.5" fill="#56F1C2"/>
+    <circle cx="42" cy="179" r="12" fill="#FFBF77" opacity=".16"/><circle cx="42" cy="179" r="6" fill="#FFD29A"/>
+  </g>
+  <circle cx="128" cy="128" r="34" fill="#48BFFF" opacity=".09"/>
+  <path d="M128 89C119 103 104 117 104 132A24 24 0 0 0 152 132C152 117 137 103 128 89Z" fill="url(#drop)"/>
+  <path d="M116 132A12 12 0 0 0 128 144" fill="none" stroke="#F0FCFF" stroke-width="3.5" stroke-linecap="round" opacity=".9"/>
+  <circle cx="128" cy="132" r="3" fill="#F0FCFF"/>
+</svg>

@@ -118,10 +118,12 @@ test('Classic WebRTC Unicode text transfer through the compose dialog', async ({
         await expect(action).toBeFocused();
         await action.press('Enter');
         const send = a.locator('#send-text-dialog[show]');
-        await expect(send).toBeVisible();
+        await expect(send).toHaveCount(1);
+        await expect(send.locator('x-paper')).toBeVisible();
         await send.locator('[contenteditable]').fill(message);
         await send.locator('button[type="submit"]').click();
         const received = b.locator('#receive-text-dialog[show]');
+        await expect(received.locator('x-paper')).toBeVisible();
         await expect(received.locator('#text')).toHaveText(message);
         await b.bringToFront();
         await received.locator('#close').click();
@@ -152,7 +154,8 @@ test('Classic WebRTC file transfer with explicit consent and SHA-256 integrity',
         let downloads = 0;
         b.on('download', () => downloads++);
         await selectFile('rejected.bin');
-        await expect(request).toBeVisible();
+        await expect(request).toHaveCount(1);
+        await expect(request.locator('x-paper')).toBeVisible();
         await expect(b.locator('#receive-file-dialog[show]')).toHaveCount(0);
         await b.bringToFront();
         await request.locator('#decline-request').click();
@@ -164,7 +167,8 @@ test('Classic WebRTC file transfer with explicit consent and SHA-256 integrity',
         await expect(b.locator('#receive-file-dialog[show]')).toHaveCount(0);
 
         await selectFile('discovery-integrity.bin');
-        await expect(request).toBeVisible();
+        await expect(request).toHaveCount(1);
+        await expect(request.locator('x-paper')).toBeVisible();
         await expect(b.locator('#receive-file-dialog[show]')).toHaveCount(0);
         expect(downloads).toBe(0);
         const downloadPromise = b.waitForEvent('download', { timeout: 45000 });
@@ -175,7 +179,7 @@ test('Classic WebRTC file transfer with explicit consent and SHA-256 integrity',
         const content = await readFile(await download.path());
         expect(content.length).toBe(payload.length);
         expect(digest(content)).toBe(digest(payload));
-        await expect(b.locator('#receive-file-dialog[show]')).toBeVisible();
+        await expect(b.locator('#receive-file-dialog[show] x-paper')).toBeVisible();
         await b.locator('#receive-file-dialog[show] button[close]').click();
         await expect(a.locator('x-peer')).not.toHaveAttribute('status', /.+/);
     } finally {

@@ -45,13 +45,21 @@ jobs:
       - run: npm audit --omit=dev --audit-level=high
 
   browser-regression:
-    name: Browser baseline (${{ matrix.browser }})
-    runs-on: ubuntu-latest
+    name: Browser baseline (${{ matrix.browser }} / ${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
-        browser: [chromium, firefox, webkit]
+        include:
+          - browser: chromium
+            os: ubuntu-latest
+          - browser: firefox
+            os: ubuntu-latest
+          - browser: webkit
+            os: macos-latest
+          - browser: webkit
+            os: ubuntu-latest
     steps:
       - uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11
         with:
@@ -64,9 +72,14 @@ jobs:
       - name: Install isolated pinned browser test runner
         working-directory: tests/browser
         run: npm install --ignore-scripts --no-package-lock --no-audit --no-fund
-      - name: Install browser and OS dependencies
+      - name: Install browser and OS dependencies (Linux)
+        if: runner.os == 'Linux'
         working-directory: tests/browser
         run: npx --no-install playwright install --with-deps ${{ matrix.browser }}
+      - name: Install browser (macOS)
+        if: runner.os == 'macOS'
+        working-directory: tests/browser
+        run: npx --no-install playwright install ${{ matrix.browser }}
       - name: Run real browser checks
         working-directory: tests/browser
         run: npm test -- --project=${{ matrix.browser }}
@@ -74,7 +87,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: discovery-browser-${{ matrix.browser }}
+          name: discovery-browser-${{ matrix.browser }}-${{ matrix.os }}
           path: |
             tests/browser/report/
             tests/browser/results/

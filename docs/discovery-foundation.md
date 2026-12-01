@@ -29,4 +29,4 @@ The standalone feature flags are not loaded by classic UI. All optional Discover
 
 ## Browser automation
 
-See [the browser regression guide](discovery-browser-tests.md). Added an isolated Playwright test matrix; results must be checked in GitHub Actions before any success claim or alpha release.
+See [the browser regression guide](discovery-browser-tests.md). Added an isolated Playwright test matrix. [Run 46605394884](https://github.com/D-Synx/PairDrop-Discovery/actions/runs/46605394884) passed both Node jobs and the dependency gate, but failed browser readiness because the header selector matched two elements. A scoped readiness correction is pending CI validation. No real browser transfer or geometry test has yet passed; no alpha release.

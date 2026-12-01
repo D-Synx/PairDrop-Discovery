@@ -41,7 +41,7 @@ Independent GPL-3.0 fork of [PairDrop](https://github.com/schlagmichdoch/PairDro
 - [ ] Prepare feature flag and transport interfaces without changing classic behavior (disabled flags and passive capability inspection added; transport interface pending).
 - [ ] Document self-hosting and supported platforms; produce 0.1.0 Alpha only after tests pass.
 
-Initial engineering work: [foundation audit and regression gates](discovery-foundation.md) · [responsive interface specification](discovery-ui-spec.md). CI execution and real browser/device tests are not yet confirmed.
+Initial engineering work: [foundation audit and regression gates](discovery-foundation.md) · [responsive interface specification](discovery-ui-spec.md). [CI run 46605394884](https://github.com/D-Synx/PairDrop-Discovery/actions/runs/46605394884) confirmed Node 22/24 baseline and the production dependency audit gate; real browser transfer/layout checks remain blocked by test harness readiness errors. Corrected main-region selectors are awaiting CI. Physical device tests and the remaining audit are still open.
 
 ## 0.2–0.4 — Discovery, identity and protection
 

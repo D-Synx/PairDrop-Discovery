@@ -18,12 +18,20 @@ async function waitForIdentity(page) {
     }).toBe(true);
 }
 
+async function waitForClassicUI(page) {
+    await waitForIdentity(page);
+    // The About panel has its own nested header; only inspect the main UI.
+    for (const selector of ['body > header', 'body > #center', 'body > footer']) {
+        const region = page.locator(selector);
+        await expect(region).toHaveCount(1);
+        await expect(region).toBeVisible();
+        await expect(region).not.toHaveClass(/opacity-0/);
+    }
+}
+
 async function ready(page) {
     await page.goto('/');
-    // Classic puts its generated identity in the placeholder, not textContent.
-    await waitForIdentity(page);
-    await expect(page.locator('header')).not.toHaveClass(/opacity-0/);
-    await expect(page.locator('#center')).not.toHaveClass(/opacity-0/);
+    await waitForClassicUI(page);
 }
 
 async function pair(browser, info) {
@@ -119,7 +127,7 @@ test('Classic layout: narrow phones, landscape, tablets, desktop and both system
         await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
         // The inherited theme mode reads the OS preference at initialization.
         await page.reload();
-        await waitForIdentity(page);
+        await waitForClassicUI(page);
         for (const [width, height] of dimensions) {
             await test.step(colorScheme + ' ' + width + 'x' + height, async () => {
                 await page.setViewportSize({ width, height });

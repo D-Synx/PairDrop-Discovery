@@ -4,6 +4,8 @@ This suite exercises the original Classic client using real headless Chromium, F
 
 The browser test runner is isolated from production dependencies and pinned to @playwright/test 1.65.1. Install the root dependencies first (`npm ci`, Node 24), then from `tests/browser` run `npm install --ignore-scripts --no-package-lock`, `npx --no-install playwright install --with-deps`, and `npm test`. On non-Linux platforms omit `--with-deps` where appropriate.
 
+Readiness: generated identities are stored in the display-name placeholder; customized identities are text. The main header, center and footer are scoped to direct body children (the About panel has a nested header). Wait for all three regions to appear and complete initialization, including after theme reload. The checks do not bypass the production UI or skip failed tests.
+
 Checks:
 - Independent browser contexts and real WebRTC data channel discovery (no WebSocket fallback).
 - Unicode text sent using existing UI.

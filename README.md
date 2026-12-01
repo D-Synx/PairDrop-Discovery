@@ -19,7 +19,7 @@
 
 ## Foundation progress
 
-The development branch contains Node 22/24 regression tests and dependency auditing. Browser tests on Chromium, Firefox and WebKit have been added; the first run exposed an incorrect readiness assertion (generated names are placeholders) and an incomplete test configuration. A follow-up run exposed a syntax error in the readiness fix; this has been corrected and syntax validation now includes all test modules. Browser results remain pending. See [CI](https://github.com/D-Synx/PairDrop-Discovery/actions) and [browser test guide](docs/discovery-browser-tests.md). No alpha release yet.
+Node 22 and 24 regression checks, test syntax checks and the high/critical production dependency audit passed in [CI run 46605394884](https://github.com/D-Synx/PairDrop-Discovery/actions/runs/46605394884). The generated identity readiness check now passes, but the three browser jobs stopped at an ambiguous header selector before testing transfers or responsive geometry. The development branch scopes readiness to the main header, center and footer and repeats that check after theme reload. The corrected browser run is pending; no alpha release yet. See the [browser test guide](docs/discovery-browser-tests.md).
 
 ## What is PairDrop Discovery?
 

@@ -11,7 +11,7 @@
 
 ## Avancement Foundation
 
-La branche de développement contient les tests Node 22/24 et l'audit des dépendances. Les tests Chromium, Firefox et WebKit sont ajoutés. Le premier lancement a révélé une assertion de démarrage incorrecte (le nom généré est un placeholder) et une configuration de test incomplète. Le lancement suivant a révélé une erreur de syntaxe dans le correctif. Elle est corrigée et la validation syntaxique couvre désormais tous les modules de test. Les résultats navigateur restent à vérifier. Voir [GitHub Actions](https://github.com/D-Synx/PairDrop-Discovery/actions) et le [guide des tests navigateur](discovery-browser-tests.md). Pas encore de release alpha.
+Les tests Node 22 et 24, la vérification syntaxique et l'audit des dépendances de production (niveau élevé/critique) ont réussi lors du [run 46605394884](https://github.com/D-Synx/PairDrop-Discovery/actions/runs/46605394884). Le contrôle du pseudonyme fonctionne désormais, mais les trois tests navigateur se sont arrêtés sur un sélecteur d'en-tête ambigu, avant de tester les transferts ou la géométrie responsive. Le correctif cible uniquement l'en-tête, la zone centrale et le pied de page principaux, y compris après rechargement du thème. Le nouveau résultat navigateur reste à vérifier ; pas encore de release alpha. Voir le [guide des tests navigateur](discovery-browser-tests.md).
 
 ## Le projet
 

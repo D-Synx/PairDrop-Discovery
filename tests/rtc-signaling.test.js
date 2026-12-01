@@ -72,3 +72,24 @@ test('Early ICE queue is bounded', async () => {
     assert.equal(peer._signaling.pendingIce.length, 256);
     assert.equal(errors.length, 4);
 });
+
+test('Receiver announces a data channel only after it becomes open', () => {
+    const { peer } = fixture();
+    let opened = 0, onOpen;
+    peer._isCaller = false;
+    peer._onChannelOpened = () => opened++;
+    peer._connect();
+    const channel = {
+        readyState: 'connecting',
+        addEventListener(type, handler, options) {
+            assert.equal(type, 'open');
+            assert.equal(options.once, true);
+            onOpen = handler;
+        }
+    };
+    peer._conn.ondatachannel({ channel });
+    assert.equal(opened, 0);
+    channel.readyState = 'open';
+    onOpen();
+    assert.equal(opened, 1);
+});

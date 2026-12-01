@@ -154,3 +154,44 @@ test('Discovery is disabled and capability inspection is passive', () => {
     secureContext: true, webRtc: true, webBluetoothApi: true, nativeBluetoothDiscovery: false
   });
 });
+
+test('Abrupt socket closure removes the peer from every room and permits a clean reconnect', { timeout: 35000 }, async t => {
+  const endpoint = await startServer(t);
+  const a = await connect(t, endpoint.ws);
+  const b = await connect(t, endpoint.ws);
+  a.send({ type: 'join-ip-room' });
+  await a.take('peers', m => m.roomType === 'ip');
+  b.send({ type: 'join-ip-room' });
+  await b.take('peers', m => m.roomType === 'ip');
+  await a.take('peer-joined', m => m.roomType === 'ip');
+
+  const secrets = ['a'.repeat(64), 'b'.repeat(64)];
+  a.send({ type: 'room-secrets', roomSecrets: secrets });
+  for (const secret of secrets) await a.take('peers', m => m.roomId === secret);
+  b.send({ type: 'room-secrets', roomSecrets: secrets });
+  for (const secret of secrets) {
+    await b.take('peers', m => m.roomId === secret);
+    await a.take('peer-joined', m => m.roomId === secret);
+  }
+
+  // No application-level disconnect frame: simulate transport loss.
+  b.socket.terminate();
+  await a.take('peer-left', m => m.roomType === 'ip' && m.peerId === b.identity.peerId);
+  for (const secret of secrets) {
+    await a.take('peer-left', m => m.roomId === secret && m.peerId === b.identity.peerId);
+  }
+  const query = new URLSearchParams({ peer_id: b.identity.peerId, peer_id_hash: b.identity.peerIdHash });
+  const replacement = await connect(t, endpoint.ws, query.toString());
+  replacement.send({ type: 'join-ip-room' });
+  const peers = await replacement.take('peers', m => m.roomType === 'ip');
+  assert.deepEqual(peers.peers.map(p => p.id), [a.identity.peerId]);
+  await a.take('peer-joined', m => m.peer.id === replacement.identity.peerId);
+  const closed = once(replacement.socket, 'close');
+  const next = await connect(t, endpoint.ws, query.toString());
+  await closed;
+  next.send({ type: 'join-ip-room' });
+  await next.take('peers', m => m.roomType === 'ip');
+  await a.take('peer-joined', m => m.peer.id === next.identity.peerId);
+  next.send({ type: 'text', roomType: 'ip', to: a.identity.peerId, text: 'still-connected' });
+  assert.equal((await a.take('text')).text, 'still-connected');
+});

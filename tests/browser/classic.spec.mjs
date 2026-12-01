@@ -72,6 +72,8 @@ async function pair(browser, info) {
     });
     try {
         await ready(pages[0]);
+        // Require an empty local room before the second client joins.
+        await expect.poll(() => messages.includes('page 0 WS received: peers 0')).toBe(true);
         await ready(pages[1]);
         for (const p of pages) {
             const capabilities = await p.evaluate(() => ({
@@ -90,11 +92,14 @@ async function pair(browser, info) {
             a: pages[0], b: pages[1],
             async close() {
                 if (messages.length) await info.attach('browser-console', { body: messages.join('\n'), contentType: 'text/plain' });
+                // Print bounded signaling diagnostics in CI without transfer payloads.
+                if (info.status !== info.expectedStatus) console.log(messages.slice(-80).join('\n'));
                 await Promise.all(contexts.map(c => c.close()));
             }
         };
     } catch (e) {
         await info.attach('browser-console', { body: messages.join('\n') || 'No browser errors recorded', contentType: 'text/plain' });
+        console.log(messages.slice(-80).join('\n'));
         await Promise.all(contexts.map(c => c.close()));
         throw e;
     }

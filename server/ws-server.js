@@ -1,4 +1,4 @@
-import {WebSocketServer} from "ws";
+import {WebSocket, WebSocketServer} from "ws";
 import crypto from "crypto"
 
 import Peer from "./peer.js";
@@ -13,14 +13,22 @@ export default class PairDropWsServer {
 
         this._roomSecrets = {}; // { pairKey: roomSecret }
         this._keepAliveTimers = {};
+        this._activePeers = new Map();
 
         this._wss = new WebSocketServer({ server });
         this._wss.on('connection', (socket, request) => this._onConnection(new Peer(socket, request, conf)));
     }
 
     _onConnection(peer) {
-        peer.socket.on('message', message => this._onMessage(peer, message));
-        peer.socket.onerror = e => console.error(e);
+        // Replace a previous socket for the same authenticated session identity.
+        const previous = this._activePeers.get(peer.id);
+        if (previous) this._disconnect(previous);
+        this._activePeers.set(peer.id, peer);
+        peer.socket.on('message', message => {
+            if (this._activePeers.get(peer.id) === peer) this._onMessage(peer, message);
+        });
+        peer.socket.once('close', () => this._disconnect(peer));
+        peer.socket.on('error', error => console.error(error));
 
         this._keepAlive(peer);
 
@@ -135,6 +143,9 @@ export default class PairDropWsServer {
     }
 
     _disconnect(sender) {
+        // A late close event from an old socket must not remove its replacement.
+        if (this._activePeers.get(sender.id) !== sender) return;
+        this._activePeers.delete(sender.id);
         this._removePairKey(sender.pairKey);
         sender.pairKey = null;
 
@@ -368,7 +379,7 @@ export default class PairDropWsServer {
     }
 
     _leaveRoom(peer, roomType, roomId, disconnect = false) {
-        if (!this._rooms[roomId] || !this._rooms[roomId][peer.id]) return;
+        if (!this._rooms[roomId] || this._rooms[roomId][peer.id] !== peer) return;
 
         // remove peer from room
         delete this._rooms[roomId][peer.id];
@@ -437,19 +448,19 @@ export default class PairDropWsServer {
     }
 
     _leaveAllSecretRooms(peer, disconnect = false) {
-        for (let i=0; i<peer.roomSecrets.length; i++) {
-            this._leaveSecretRoom(peer, peer.roomSecrets[i], disconnect);
+        for (const roomSecret of [...peer.roomSecrets]) {
+            this._leaveSecretRoom(peer, roomSecret, disconnect);
         }
     }
 
     _send(peer, message) {
-        if (!peer) return;
-        if (this._wss.readyState !== this._wss.OPEN) return;
+        if (!peer || peer.socket.readyState !== WebSocket.OPEN) return;
         message = JSON.stringify(message);
         peer.socket.send(message);
     }
 
     _keepAlive(peer) {
+        if (this._activePeers.get(peer.id) !== peer) return;
         this._cancelKeepAlive(peer);
         let timeout = 1000;
 

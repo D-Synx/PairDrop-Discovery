@@ -11,7 +11,7 @@
 
 ## Avancement Foundation
 
-Node 22/24 et l'audit des dépendances de production ont réussi lors du [dernier lancement vérifié](https://github.com/D-Synx/PairDrop-Discovery/actions/runs/46616318369). La géométrie responsive classique passe sur Chromium, Firefox et WebKit, sur huit dimensions et les thèmes clair/sombre. Les transferts WebRTC réels de texte/fichiers restent en échec. Un risque de concurrence ICE/SDP a été corrigé sur la branche Foundation, avec des tests ciblés ; les nouveaux résultats sont en attente. Voir le [guide des tests navigateur](discovery-browser-tests.md). La nouvelle interface Discovery et les fonctions natives restent planifiées ; pas encore de release alpha.
+Node 22/24, tests d'ordonnancement ICE, audit npm et géométrie responsive classique ont réussi lors du [dernier lancement vérifié](https://github.com/D-Synx/PairDrop-Discovery/actions/runs/46623078476). Les transferts navigateur restent en échec. La branche de développement corrige désormais les pairs WebSocket résiduels, le nettoyage des reconnexions et la disponibilité prématurée du canal de données, avec des tests ciblés. Résultats en attente. Voir le [guide des tests navigateur](discovery-browser-tests.md). Les nouvelles fonctions Discovery restent planifiées ; pas encore de release alpha.
 
 ## Le projet
 

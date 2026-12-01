@@ -1,4 +1,4 @@
-const cacheVersion = 'v1.11.3-discovery-foundation-rtc1';
+const cacheVersion = 'v1.11.3-discovery-foundation-rtc2';
 const cacheTitle = `pairdrop-cache-${cacheVersion}`;
 const relativePathsToCache = [
     './',

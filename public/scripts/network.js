@@ -738,7 +738,18 @@ class RTCPeer extends Peer {
             this._openChannel();
         }
         else {
-            this._conn.ondatachannel = e => this._onChannelOpened(e);
+            const connection = this._conn;
+            connection.ondatachannel = ({ channel }) => {
+                if (this._conn !== connection) return;
+                // The datachannel event may occur while the channel is still connecting.
+                const onOpen = () => {
+                    if (this._conn === connection && channel.readyState === 'open') {
+                        this._onChannelOpened({ channel });
+                    }
+                };
+                if (channel.readyState === 'open') onOpen();
+                else channel.addEventListener('open', onOpen, { once: true });
+            };
         }
     }
 
@@ -828,6 +839,7 @@ class RTCPeer extends Peer {
     _onChannelOpened(event) {
         console.log('RTC: channel opened with', this._peerId);
         const channel = event.channel || event.target;
+        if (channel.readyState !== 'open' || this._channel === channel) return;
         channel.binaryType = 'arraybuffer';
         channel.onmessage = e => this._onMessage(e.data);
         channel.onclose = _ => this._onChannelClosed();

@@ -8,12 +8,20 @@ const dimensions = [
     [600, 960], [768, 1024], [1024, 768], [1440, 900]
 ];
 
+async function waitForIdentity(page) {
+    await expect.poll(async () => {
+        return page.locator('#display-name').evaluate(el => {
+            const name = el.textContent.trim();
+            const placeholder = el.getAttribute('placeholder');
+            return Boolean(name || (placeholder && placeholder !== el.dataset.placeholder));
+        });
+    }).toBe(true);
+}
+
 async function ready(page) {
     await page.goto('/');
     // Classic puts its generated identity in the placeholder, not textContent.
-    await expect.poll(() => page.locator('#display-name').evaluate(el =>
-        Boolean(el.textContent.trim() || (el.getAttribute('placeholder') && el.getAttribute('placeholder') !== el.dataset.placeholder)))
-    )).toBe(true);
+    await waitForIdentity(page);
     await expect(page.locator('header')).not.toHaveClass(/opacity-0/);
     await expect(page.locator('#center')).not.toHaveClass(/opacity-0/);
 }
@@ -111,9 +119,7 @@ test('Classic layout: narrow phones, landscape, tablets, desktop and both system
         await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
         // The inherited theme mode reads the OS preference at initialization.
         await page.reload();
-        await expect.poll(() => page.locator('#display-name').evaluate(el =>
-        Boolean(el.textContent.trim() || (el.getAttribute('placeholder') && el.getAttribute('placeholder') !== el.dataset.placeholder)))
-    )).toBe(true);
+        await waitForIdentity(page);
         for (const [width, height] of dimensions) {
             await test.step(colorScheme + ' ' + width + 'x' + height, async () => {
                 await page.setViewportSize({ width, height });

@@ -26,3 +26,7 @@ Run `npm ci` and `npm test` with Node 22 or 24. Tests use an isolated loopback s
 For development: clone this branch, `npm ci`, `npm start -- --localhost-only`, visit http://localhost:3000. Use a configured local HTTPS endpoint to test phones and secure browser features. The branch is not a public production deployment.
 
 The standalone feature flags are not loaded by classic UI. All optional Discovery capabilities are false. Detecting the Web Bluetooth API does not prove native peer discovery or permission. No background scanning, advertising, profile publication, chat, auto-receive, autoplay or Internet broadcasting is enabled. No public release or merge until all required gates pass.
+
+## Browser automation
+
+See [the browser regression guide](discovery-browser-tests.md). Added an isolated Playwright test matrix; results must be checked in GitHub Actions before any success claim or alpha release.

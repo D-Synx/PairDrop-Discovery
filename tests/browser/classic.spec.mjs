@@ -1,0 +1,133 @@
+import { test, expect } from '@playwright/test';
+import { readFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
+
+const digest = data => createHash('sha256').update(data).digest('hex');
+const dimensions = [
+    [320, 640], [360, 800], [390, 844], [844, 390],
+    [600, 960], [768, 1024], [1024, 768], [1440, 900]
+];
+
+async function ready(page) {
+    await page.goto('/');
+    // A nonempty local identity indicates a successful signaling handshake.
+    await expect(page.locator('#display-name')).not.toHaveText('');
+    await expect(page.locator('header')).not.toHaveClass(/opacity-0/);
+    await expect(page.locator('#center')).not.toHaveClass(/opacity-0/);
+}
+
+async function pair(browser, info) {
+    const contexts = await Promise.all([
+        browser.newContext({ baseURL: 'http://127.0.0.1:4173/', locale: 'en-US', acceptDownloads: true, viewport: { width: 1280, height: 900 } }),
+        browser.newContext({ baseURL: 'http://127.0.0.1:4173/', locale: 'en-US', acceptDownloads: true, viewport: { width: 1280, height: 900 } })
+    ]);
+    const pages = await Promise.all(contexts.map(c => c.newPage()));
+    const messages = [];
+    pages.forEach((p, i) => {
+        p.on('pageerror', e => messages.push('page ' + i + ': ' + e.message));
+        p.on('console', m => {
+            if (m.type() === 'error') messages.push('page ' + i + ': ' + m.text());
+        });
+    });
+    try {
+        await ready(pages[0]);
+        await ready(pages[1]);
+        for (const p of pages) {
+            await expect(p.locator('x-peer')).toHaveCount(1, { timeout: 30000 });
+            await expect(p.locator('x-peer')).toBeVisible();
+            await expect(p.locator('x-peer')).not.toHaveClass(/ws-peer/);
+        }
+        return {
+            a: pages[0], b: pages[1],
+            async close() {
+                if (messages.length) await info.attach('browser-console', { body: messages.join('\n'), contentType: 'text/plain' });
+                await Promise.all(contexts.map(c => c.close()));
+            }
+        };
+    } catch (e) {
+        await info.attach('browser-console', { body: messages.join('\n') || 'No browser errors recorded', contentType: 'text/plain' });
+        await Promise.all(contexts.map(c => c.close()));
+        throw e;
+    }
+}
+
+test('Classic WebRTC text and file transfer with explicit consent and SHA-256 integrity', async ({ browser }, info) => {
+    const peers = await pair(browser, info);
+    const { a, b } = peers;
+    try {
+        // Use the existing visible UI, not direct calls to the transfer internals.
+        const message = 'PairDrop Discovery - café, 日本語, 🐱';
+        await a.locator('x-peer label').click({ button: 'right' });
+        const send = a.locator('#send-text-dialog[show]');
+        await expect(send).toBeVisible();
+        await send.locator('[contenteditable]').fill(message);
+        await send.locator('button[type="submit"]').click();
+        const received = b.locator('#receive-text-dialog[show]');
+        await expect(received.locator('#text')).toHaveText(message);
+        await received.locator('#close').click();
+
+        const payload = Buffer.alloc(256 * 1024);
+        for (let i = 0; i < payload.length; i++) payload[i] = (i * 31 + (i >> 8)) & 255;
+        const request = b.locator('#receive-request-dialog[show]');
+        const files = a.locator('x-peer input[type="file"]');
+
+        // Reject first, then confirm that a second request still works.
+        let downloads = 0;
+        b.on('download', () => downloads++);
+        await files.setInputFiles({ name: 'rejected.bin', mimeType: 'application/octet-stream', buffer: payload });
+        await expect(request).toBeVisible();
+        await expect(b.locator('#receive-file-dialog[show]')).toHaveCount(0);
+        await request.locator('#decline-request').click();
+        await expect(request).toHaveCount(0);
+        await expect(a.locator('x-peer')).not.toHaveAttribute('status', /.+/);
+        expect(downloads).toBe(0);
+        await expect(b.locator('#receive-file-dialog[show]')).toHaveCount(0);
+
+        await files.setInputFiles({ name: 'discovery-integrity.bin', mimeType: 'application/octet-stream', buffer: payload });
+        await expect(request).toBeVisible();
+        await expect(b.locator('#receive-file-dialog[show]')).toHaveCount(0);
+        expect(downloads).toBe(0);
+        const downloadPromise = b.waitForEvent('download', { timeout: 45000 });
+        await request.locator('#accept-request').click();
+        const download = await downloadPromise;
+        expect(download.suggestedFilename()).toBe('discovery-integrity.bin');
+        expect(await download.failure()).toBeNull();
+        const content = await readFile(await download.path());
+        expect(content.length).toBe(payload.length);
+        expect(digest(content)).toBe(digest(payload));
+        await expect(b.locator('#receive-file-dialog[show]')).toBeVisible();
+        await b.locator('#receive-file-dialog[show] button[close]').click();
+        await expect(a.locator('x-peer')).not.toHaveAttribute('status', /.+/);
+    } finally {
+        await peers.close();
+    }
+});
+
+test('Classic layout: narrow phones, landscape, tablets, desktop and both system themes', async ({ page }) => {
+    await ready(page);
+    for (const colorScheme of ['light', 'dark']) {
+        await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
+        // The inherited theme mode reads the OS preference at initialization.
+        await page.reload();
+        await expect(page.locator('#display-name')).not.toHaveText('');
+        for (const [width, height] of dimensions) {
+            await test.step(colorScheme + ' ' + width + 'x' + height, async () => {
+                await page.setViewportSize({ width, height });
+                await expect.poll(async () => page.evaluate(() => {
+                    const root = document.documentElement;
+                    const header = document.querySelector('body > header').getBoundingClientRect();
+                    const center = document.querySelector('#center').getBoundingClientRect();
+                    const footer = document.querySelector('body > footer').getBoundingClientRect();
+                    const identity = document.querySelector('#display-name').getBoundingClientRect();
+                    const inViewport = r => r.width > 0 && r.height > 0 &&
+                        r.left >= -1 && r.right <= innerWidth + 1 &&
+                        r.top >= -1 && r.bottom <= innerHeight + 1;
+                    return root.scrollWidth <= innerWidth + 1 &&
+                        inViewport(header) && inViewport(footer) && inViewport(identity) &&
+                        center.top >= header.bottom - 1 &&
+                        center.bottom <= footer.top + 1 && center.height > 0;
+                }), { timeout: 5000 }).toBe(true);
+            });
+        }
+    }
+});

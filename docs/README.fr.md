@@ -9,6 +9,10 @@
 > [!IMPORTANT]
 > **Phase Foundation / pré-alpha.** PairDrop Discovery est un fork indépendant de PairDrop 1.11.3. Les fonctionnalités héritées sont présentes dans le code source. Les nouveautés Discovery présentées ci-dessous sont planifiées et ne sont pas encore publiées ni validées.
 
+## Avancement Foundation
+
+La branche de développement contient les tests Node 22/24 et l'audit des dépendances. Les tests Chromium, Firefox et WebKit sont ajoutés. Le premier lancement a révélé une assertion de démarrage incorrecte (le nom généré est un placeholder) et une configuration de test incomplète. Ces deux défauts du banc de test sont corrigés ; les nouveaux résultats restent à vérifier. Voir [GitHub Actions](https://github.com/D-Synx/PairDrop-Discovery/actions) et le [guide des tests navigateur](discovery-browser-tests.md). Pas encore de release alpha.
+
 ## Le projet
 
 PairDrop Discovery souhaite faire évoluer PairDrop vers un réseau de proximité libre, simple et respectueux de la vie privée. Un smartphone ou un ordinateur pourra devenir un point de partage, un contact social, un diffuseur de documents, une station radio ou une station multimédia ambulante. Les nouveaux modules seront facultatifs et contrôlés par des interrupteurs ON/OFF, sans compte obligatoire pour les usages locaux.

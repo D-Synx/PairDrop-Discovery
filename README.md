@@ -17,6 +17,10 @@
 > [!IMPORTANT]
 > **Development status: foundation / pre-alpha.** PairDrop Discovery is an independent fork of PairDrop. The inherited file-sharing features are present in the source; the new Discovery features below are planned, not released or verified. No Discovery-specific public service, native Bluetooth build or broadcast service is announced here.
 
+## Foundation progress
+
+The development branch contains Node 22/24 regression tests and dependency auditing. Browser tests on Chromium, Firefox and WebKit have been added; the first run exposed an incorrect readiness assertion (generated names are placeholders) and an incomplete test configuration. Both test harness issues have been corrected; the browser results are pending. See [CI](https://github.com/D-Synx/PairDrop-Discovery/actions) and [browser test guide](docs/discovery-browser-tests.md). No alpha release yet.
+
 ## What is PairDrop Discovery?
 
 PairDrop Discovery aims to turn any compatible phone or computer into a flexible node for sharing, nearby social discovery, conversation and broadcasting — without requiring a social-media account for local use.

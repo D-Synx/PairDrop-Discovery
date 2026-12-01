@@ -10,8 +10,10 @@ const dimensions = [
 
 async function ready(page) {
     await page.goto('/');
-    // A nonempty local identity indicates a successful signaling handshake.
-    await expect(page.locator('#display-name')).not.toHaveText('');
+    // Classic puts its generated identity in the placeholder, not textContent.
+    await expect.poll(() => page.locator('#display-name').evaluate(el =>
+        Boolean(el.textContent.trim() || (el.getAttribute('placeholder') && el.getAttribute('placeholder') !== el.dataset.placeholder)))
+    )).toBe(true);
     await expect(page.locator('header')).not.toHaveClass(/opacity-0/);
     await expect(page.locator('#center')).not.toHaveClass(/opacity-0/);
 }
@@ -109,7 +111,9 @@ test('Classic layout: narrow phones, landscape, tablets, desktop and both system
         await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
         // The inherited theme mode reads the OS preference at initialization.
         await page.reload();
-        await expect(page.locator('#display-name')).not.toHaveText('');
+        await expect.poll(() => page.locator('#display-name').evaluate(el =>
+        Boolean(el.textContent.trim() || (el.getAttribute('placeholder') && el.getAttribute('placeholder') !== el.dataset.placeholder)))
+    )).toBe(true);
         for (const [width, height] of dimensions) {
             await test.step(colorScheme + ' ' + width + 'x' + height, async () => {
                 await page.setViewportSize({ width, height });

@@ -7,7 +7,7 @@ const conf = {
     localhostOnly: true,
     debugMode: false,
     rateLimit: false,
-    buttons: {},
+    buttons: Object.fromEntries(['donation', 'twitter', 'mastodon', 'bluesky', 'custom', 'privacypolicy'].map(name => [name + '_button', {}])),
     signalingServer: false,
     rtcConfig: { iceServers: [] },
     wsFallback: false,

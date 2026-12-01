@@ -174,6 +174,8 @@
         "message-received-plural": "{{count}} Messages reçus"
     },
     "peer-ui": {
+        "send-files": "Envoyer des fichiers",
+        "send-text": "Envoyer du texte",
         "click-to-send-share-mode": "Cliquez pour envoyer {{descriptor}}",
         "click-to-send": "Cliquez pour envoyer des fichiers ou faites un clic droit pour envoyer un message",
         "connection-hash": "Pour vérifier la sécurité du chiffrement de bout en bout, comparez ce numéro de sécurité sur les deux appareils",

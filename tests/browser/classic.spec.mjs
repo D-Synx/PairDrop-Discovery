@@ -111,10 +111,12 @@ test('Classic WebRTC Unicode text transfer through the compose dialog', async ({
     try {
         // Use the existing visible UI, not direct calls to the transfer internals.
         const message = 'PairDrop Discovery - café, 日本語, 🐱';
-        // Use the visible device name rather than the label's potentially empty center.
-        // Focus the sending page before generating the real browser context-menu gesture.
         await a.bringToFront();
-        await a.locator('x-peer .name').click({ button: 'right' });
+        const action = a.locator('x-peer .peer-action-text');
+        await expect(action).toBeEnabled();
+        await action.focus();
+        await expect(action).toBeFocused();
+        await action.press('Enter');
         const send = a.locator('#send-text-dialog[show]');
         await expect(send).toBeVisible();
         await send.locator('[contenteditable]').fill(message);
@@ -136,12 +138,20 @@ test('Classic WebRTC file transfer with explicit consent and SHA-256 integrity',
         const payload = Buffer.alloc(256 * 1024);
         for (let i = 0; i < payload.length; i++) payload[i] = (i * 31 + (i >> 8)) & 255;
         const request = b.locator('#receive-request-dialog[show]');
-        const files = a.locator('x-peer input[type="file"]');
+        const fileAction = a.locator('x-peer .peer-action-files');
+        await expect(fileAction).toBeEnabled();
+        const selectFile = async name => {
+            await a.bringToFront();
+            const chooserPromise = a.waitForEvent('filechooser');
+            await fileAction.click();
+            const chooser = await chooserPromise;
+            await chooser.setFiles({ name, mimeType: 'application/octet-stream', buffer: payload });
+        };
 
         // Reject first, then confirm that a second request still works.
         let downloads = 0;
         b.on('download', () => downloads++);
-        await files.setInputFiles({ name: 'rejected.bin', mimeType: 'application/octet-stream', buffer: payload });
+        await selectFile('rejected.bin');
         await expect(request).toBeVisible();
         await expect(b.locator('#receive-file-dialog[show]')).toHaveCount(0);
         await b.bringToFront();
@@ -153,7 +163,7 @@ test('Classic WebRTC file transfer with explicit consent and SHA-256 integrity',
         expect(downloads).toBe(0);
         await expect(b.locator('#receive-file-dialog[show]')).toHaveCount(0);
 
-        await files.setInputFiles({ name: 'discovery-integrity.bin', mimeType: 'application/octet-stream', buffer: payload });
+        await selectFile('discovery-integrity.bin');
         await expect(request).toBeVisible();
         await expect(b.locator('#receive-file-dialog[show]')).toHaveCount(0);
         expect(downloads).toBe(0);

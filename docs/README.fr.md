@@ -11,7 +11,7 @@
 
 ## Avancement Foundation
 
-Node 22/24, tests d'ordonnancement ICE, audit npm et géométrie responsive classique ont réussi lors du [dernier lancement vérifié](https://github.com/D-Synx/PairDrop-Discovery/actions/runs/46623078476). Les transferts navigateur restent en échec. La branche de développement corrige désormais les pairs WebSocket résiduels, le nettoyage des reconnexions et la disponibilité prématurée du canal de données, avec des tests ciblés. Résultats en attente. Voir le [guide des tests navigateur](discovery-browser-tests.md). Les nouvelles fonctions Discovery restent planifiées ; pas encore de release alpha.
+Node 22/24, audit npm, tests de cycle de connexion/ICE et géométrie responsive classique ont réussi lors du [dernier lancement vérifié](https://github.com/D-Synx/PairDrop-Discovery/actions/runs/46638688191). Les transferts navigateur restent en échec. Cette révision ajoute des boutons explicites pour les fichiers et le texte (clavier/tactile), sécurise la réinitialisation du sélecteur de fichiers et ajoute un diagnostic WebRTC indépendant. Résultats en attente. Voir le [guide des tests navigateur](discovery-browser-tests.md). L'interface Discovery complète et les fonctions natives restent planifiées ; pas encore de release alpha.
 
 ## Le projet
 

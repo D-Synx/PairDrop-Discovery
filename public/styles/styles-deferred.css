@@ -815,3 +815,35 @@ x-dialog a {
     margin: auto;
     display: block;
 }
+/* Explicit peer controls: keyboard, touch and mouse share the same actions. */
+x-peer .peer-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    flex: 0 0 var(--peer-width);
+    max-width: var(--peer-width);
+    margin-block-start: 4px;
+}
+x-peer .peer-action {
+    box-sizing: border-box;
+    min-height: 44px;
+    width: 100%;
+    padding: 6px;
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    background: var(--bg-color-secondary);
+    color: rgb(var(--text-color));
+    font: inherit;
+    font-size: 13px;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+}
+x-peer .peer-action:focus-visible {
+    outline: 3px solid rgb(var(--text-color));
+    outline-offset: 2px;
+}
+x-peer .peer-action:disabled {
+    opacity: .6;
+    cursor: not-allowed;
+}

@@ -173,6 +173,8 @@
         "message-received-plural": "{{count}} Messages Received"
     },
     "peer-ui": {
+        "send-files": "Send files",
+        "send-text": "Send text",
         "click-to-send-share-mode": "Click to send {{descriptor}}",
         "click-to-send": "Click to send files or right click to send a message",
         "connection-hash": "To verify the security of the end-to-end encryption, compare this security number on both devices",

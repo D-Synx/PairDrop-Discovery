@@ -19,7 +19,7 @@
 
 ## Foundation progress
 
-Node 22/24, ICE ordering tests, production dependency audit and Classic responsive geometry passed in the last verified [CI run](https://github.com/D-Synx/PairDrop-Discovery/actions/runs/46623078476). Real browser transfers remain failing. The development branch now addresses stale WebSocket peers, reconnect cleanup and premature data-channel readiness, with targeted tests. Results pending. See the [browser test guide](docs/discovery-browser-tests.md). New Discovery features remain planned; no alpha release yet.
+Node 22/24, production dependency audit, socket lifecycle/ICE regression tests and Classic responsive geometry passed in the last verified [CI run](https://github.com/D-Synx/PairDrop-Discovery/actions/runs/46638688191). Browser transfer tests still fail. This development revision introduces explicit file/text buttons for touch and keyboard, safer file-picker reset and a separate native WebRTC diagnostic. Results pending. See the [browser test guide](docs/discovery-browser-tests.md). Full Discovery UI and native features remain planned; no alpha release yet.
 
 ## What is PairDrop Discovery?
 

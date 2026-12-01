@@ -42,7 +42,10 @@ class PeersUI {
 
         Events.on('paste', e => this._onPaste(e));
         Events.on('activate-share-mode', e => this._activateShareMode(e.detail.files, e.detail.text));
-        Events.on('translation-loaded', _ => this._reloadShareMode());
+        Events.on('translation-loaded', _ => {
+            this._reloadShareMode();
+            this.$xPeers.querySelectorAll('x-peer').forEach(peer => peer.ui?._translateActions());
+        });
         Events.on('room-type-removed', e => this._onRoomTypeRemoved(e.detail.peerId, e.detail.roomType));
 
 
@@ -456,7 +459,11 @@ class PeerUI {
                     <div class="device-name font-body2"></div>
                     <div class="status font-body2"></div>
                 </div>
-            </label>`;
+            </label>
+            <div class="peer-actions">
+                <button type="button" class="peer-action peer-action-files"></button>
+                <button type="button" class="peer-action peer-action-text"></button>
+            </div>`;
 
         this.$el.querySelector('svg use').setAttribute('xlink:href', this._icon());
         this.$el.querySelector('.name').textContent = this._displayName();
@@ -464,6 +471,28 @@ class PeerUI {
 
         this.$label = this.$el.querySelector('label');
         this.$input = this.$el.querySelector('input');
+        this.$fileAction = this.$el.querySelector('.peer-action-files');
+        this.$textAction = this.$el.querySelector('.peer-action-text');
+        this._translateActions();
+    }
+
+    _translateActions() {
+        this.$fileAction.textContent = Localization.getTranslation("peer-ui.send-files");
+        this.$textAction.textContent = Localization.getTranslation("peer-ui.send-text");
+    }
+
+    _updateActions() {
+        const disabled = this._shareMode.active || this.$el.hasAttribute('status');
+        this.$fileAction.disabled = disabled;
+        this.$textAction.disabled = disabled;
+    }
+
+    _openTextComposer() {
+        if (this._shareMode.active || this.$el.hasAttribute('status') || Dialog.anyDialogShown()) return;
+        Events.fire('text-recipient', {
+            peerId: this._peer.id,
+            deviceName: this.$el.querySelector('.name').innerText
+        });
     }
 
     addTypesToClassList() {
@@ -487,6 +516,16 @@ class PeerUI {
         this.html();
 
         this._createCallbacks();
+        this.$fileAction.addEventListener('click', event => {
+            event.stopPropagation();
+            if (this.$fileAction.disabled || Dialog.anyDialogShown()) return;
+            NoSleepUI.enable();
+            this.$input.click();
+        });
+        this.$textAction.addEventListener('click', event => {
+            event.stopPropagation();
+            if (!this.$textAction.disabled) this._openTextComposer();
+        });
 
         this._evaluateShareMode();
         this._bindListeners();
@@ -512,6 +551,7 @@ class PeerUI {
             this.$input.setAttribute('disabled', true);
         }
         this.$label.setAttribute('title', title);
+        this._updateActions();
     }
 
     _createCallbacks() {
@@ -601,7 +641,7 @@ class PeerUI {
 
     _onFilesSelected(e) {
         const $input = e.target;
-        const files = $input.files;
+        const files = Array.from($input.files || []);
 
         if (files.length === 0) return;
 
@@ -609,7 +649,7 @@ class PeerUI {
             files: files,
             to: this._peer.id
         });
-        $input.files = null; // reset input
+        $input.value = ''; // reset the picker without invalidating the captured files
     }
 
     setProgress(progress, status) {
@@ -642,6 +682,7 @@ class PeerUI {
         }
         const degrees = `rotate(${360 * progress}deg)`;
         $progress.style.setProperty('--progress', degrees);
+        this._updateActions();
     }
 
     _onDrop(e) {
@@ -681,27 +722,23 @@ class PeerUI {
 
     _onRightClick(e) {
         e.preventDefault();
-        Events.fire('text-recipient', {
-            peerId: this._peer.id,
-            deviceName: e.target.closest('x-peer').querySelector('.name').innerText
-        });
+        this._openTextComposer();
     }
 
     _onTouchStart(e) {
+        if (e.target.closest('.peer-actions')) return;
         this._touchStart = Date.now();
         this._touchTimer = setTimeout(() => this._onTouchEnd(e), 610);
     }
 
     _onTouchEnd(e) {
+        if (!this._touchTimer) return;
         if (Date.now() - this._touchStart < 500) {
             clearTimeout(this._touchTimer);
         }
         else if (this._touchTimer) { // this was a long tap
             e.preventDefault();
-            Events.fire('text-recipient', {
-                peerId: this._peer.id,
-                deviceName: e.target.closest('x-peer').querySelector('.name').innerText
-            });
+            this._openTextComposer();
         }
         this._touchTimer = null;
     }

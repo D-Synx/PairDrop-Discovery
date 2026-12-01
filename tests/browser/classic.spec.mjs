@@ -44,13 +44,44 @@ async function pair(browser, info) {
     pages.forEach((p, i) => {
         p.on('pageerror', e => messages.push('page ' + i + ': ' + e.message));
         p.on('console', m => {
-            if (m.type() === 'error') messages.push('page ' + i + ': ' + m.text());
+            // Keep diagnostics bounded and avoid logging SDP, ICE addresses or payloads.
+            const value = m.text();
+            if (/^(RTC: state changed:|ICE Gathering|RTC: channel opened)/.test(value)) {
+                messages.push('page ' + i + ': ' + value.replace(/^(RTC: channel opened).*$/, '$1'));
+            } else if (m.type() === 'error' || m.type() === 'warning') {
+                messages.push('page ' + i + ': ' + m.type() + ': ' + value.slice(0, 300));
+            }
+        });
+        p.on('websocket', socket => {
+            const record = (direction, frame) => {
+                if (typeof frame.payload !== 'string') return;
+                try {
+                    const data = JSON.parse(frame.payload);
+                    if (['signal', 'peers', 'peer-joined', 'peer-left', 'ws-config', 'display-name'].includes(data.type)) {
+                        const detail = data.type === 'signal'
+                            ? (data.sdp?.type || (data.ice ? 'ICE candidate' : 'other'))
+                            : data.type === 'peers' ? String(data.peers?.length ?? 0) : '';
+                        messages.push('page ' + i + ' WS ' + direction + ': ' + data.type + ' ' + detail);
+                    }
+                } catch { /* not a JSON signaling frame */ }
+            };
+            socket.on('framesent', frame => record('sent', frame));
+            socket.on('framereceived', frame => record('received', frame));
+            socket.on('socketerror', () => messages.push('page ' + i + ': signaling socket error'));
         });
     });
     try {
         await ready(pages[0]);
         await ready(pages[1]);
         for (const p of pages) {
+            const capabilities = await p.evaluate(() => ({
+                secureContext: window.isSecureContext,
+                rtc: typeof window.RTCPeerConnection === 'function',
+                advertisedRtc: window.isRtcSupported === true
+            }));
+            messages.push('browser capabilities: ' + JSON.stringify(capabilities));
+            expect(capabilities.rtc).toBe(true);
+            expect(capabilities.advertisedRtc).toBe(true);
             await expect(p.locator('x-peer')).toHaveCount(1, { timeout: 30000 });
             await expect(p.locator('x-peer')).toBeVisible();
             await expect(p.locator('x-peer')).not.toHaveClass(/ws-peer/);
@@ -69,21 +100,34 @@ async function pair(browser, info) {
     }
 }
 
-test('Classic WebRTC text and file transfer with explicit consent and SHA-256 integrity', async ({ browser }, info) => {
+test('Classic WebRTC Unicode text transfer through the compose dialog', async ({ browser }, info) => {
     const peers = await pair(browser, info);
     const { a, b } = peers;
     try {
         // Use the existing visible UI, not direct calls to the transfer internals.
         const message = 'PairDrop Discovery - café, 日本語, 🐱';
-        await a.locator('x-peer label').click({ button: 'right' });
+        // Use the visible device name rather than the label's potentially empty center.
+        // Focus the sending page before generating the real browser context-menu gesture.
+        await a.bringToFront();
+        await a.locator('x-peer .name').click({ button: 'right' });
         const send = a.locator('#send-text-dialog[show]');
         await expect(send).toBeVisible();
         await send.locator('[contenteditable]').fill(message);
         await send.locator('button[type="submit"]').click();
         const received = b.locator('#receive-text-dialog[show]');
         await expect(received.locator('#text')).toHaveText(message);
+        await b.bringToFront();
         await received.locator('#close').click();
+        await expect(received).toHaveCount(0);
+    } finally {
+        await peers.close();
+    }
+});
 
+test('Classic WebRTC file transfer with explicit consent and SHA-256 integrity', async ({ browser }, info) => {
+    const peers = await pair(browser, info);
+    const { a, b } = peers;
+    try {
         const payload = Buffer.alloc(256 * 1024);
         for (let i = 0; i < payload.length; i++) payload[i] = (i * 31 + (i >> 8)) & 255;
         const request = b.locator('#receive-request-dialog[show]');
@@ -95,8 +139,11 @@ test('Classic WebRTC text and file transfer with explicit consent and SHA-256 in
         await files.setInputFiles({ name: 'rejected.bin', mimeType: 'application/octet-stream', buffer: payload });
         await expect(request).toBeVisible();
         await expect(b.locator('#receive-file-dialog[show]')).toHaveCount(0);
+        await b.bringToFront();
         await request.locator('#decline-request').click();
         await expect(request).toHaveCount(0);
+        // Classic resets the accept control after its closing transition.
+        await expect(b.locator('#receive-request-dialog #accept-request')).toBeDisabled();
         await expect(a.locator('x-peer')).not.toHaveAttribute('status', /.+/);
         expect(downloads).toBe(0);
         await expect(b.locator('#receive-file-dialog[show]')).toHaveCount(0);

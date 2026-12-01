@@ -19,7 +19,7 @@
 
 ## Foundation progress
 
-Node 22 and 24 regression checks, test syntax checks and the high/critical production dependency audit passed in [CI run 46605394884](https://github.com/D-Synx/PairDrop-Discovery/actions/runs/46605394884). The generated identity readiness check now passes, but the three browser jobs stopped at an ambiguous header selector before testing transfers or responsive geometry. The development branch scopes readiness to the main header, center and footer and repeats that check after theme reload. The corrected browser run is pending; no alpha release yet. See the [browser test guide](docs/discovery-browser-tests.md).
+In [CI run 46606858781](https://github.com/D-Synx/PairDrop-Discovery/actions/runs/46606858781), Node 22/24, syntax checks, the production dependency audit (high/critical gate), and Classic responsive geometry at eight viewport sizes in light and dark modes passed. Real browser transfer validation is still open: Chromium and Firefox established peer connections but the compose dialog did not open after the test gesture; WebKit did not show a connected peer. The next test revision separates text and file cases, targets the visible peer name, and records signaling diagnostics. No transfer or alpha release is claimed. See the [browser test guide](docs/discovery-browser-tests.md).
 
 ## What is PairDrop Discovery?
 

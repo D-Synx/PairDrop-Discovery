@@ -11,7 +11,7 @@
 
 ## Avancement Foundation
 
-Les tests Node 22 et 24, la vérification syntaxique et l'audit des dépendances de production (niveau élevé/critique) ont réussi lors du [run 46605394884](https://github.com/D-Synx/PairDrop-Discovery/actions/runs/46605394884). Le contrôle du pseudonyme fonctionne désormais, mais les trois tests navigateur se sont arrêtés sur un sélecteur d'en-tête ambigu, avant de tester les transferts ou la géométrie responsive. Le correctif cible uniquement l'en-tête, la zone centrale et le pied de page principaux, y compris après rechargement du thème. Le nouveau résultat navigateur reste à vérifier ; pas encore de release alpha. Voir le [guide des tests navigateur](discovery-browser-tests.md).
+Le [run 46606858781](https://github.com/D-Synx/PairDrop-Discovery/actions/runs/46606858781) valide Node 22/24, la syntaxe, l'audit des dépendances de production (seuil élevé/critique) et la géométrie responsive Classic sur huit tailles d'écran, en clair et sombre, dans les trois moteurs. Les transferts restent à valider : Chromium et Firefox affichent un pair connecté mais le dialogue de texte ne s'ouvre pas après le geste de test ; WebKit n'affiche aucun pair connecté. La nouvelle révision sépare les tests texte et fichier, cible le nom visible et ajoute des diagnostics de signalisation. Pas encore de release alpha. Voir le [guide des tests navigateur](discovery-browser-tests.md).
 
 ## Le projet
 

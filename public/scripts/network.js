@@ -744,6 +744,8 @@ class RTCPeer extends Peer {
 
     _openConnection() {
         this._conn = new RTCPeerConnection(this.rtcConfig);
+        // Each connection owns its signaling queue; never reuse candidates across connections.
+        this._signaling = { connection: this._conn, pendingIce: [], tail: Promise.resolve() };
         this._conn.onicecandidate = e => this._onIceCandidate(e);
         this._conn.onicecandidateerror = e => this._onError(e);
         this._conn.onconnectionstatechange = _ => this._onConnectionStateChange();
@@ -760,18 +762,21 @@ class RTCPeer extends Peer {
         channel.onopen = e => this._onChannelOpened(e);
         channel.onerror = e => this._onError(e);
 
-        this._conn
-            .createOffer()
-            .then(d => this._onDescription(d))
-            .catch(e => this._onError(e));
+        const connection = this._conn;
+        connection.createOffer()
+            .then(description => this._onDescription(description, connection))
+            .catch(error => this._onError(error));
     }
 
-    _onDescription(description) {
-        // description.sdp = description.sdp.replace('b=AS:30', 'b=AS:1638400');
-        this._conn
-            .setLocalDescription(description)
-            .then(_ => this._sendSignal({ sdp: description }))
-            .catch(e => this._onError(e));
+    _onDescription(description, connection = this._conn) {
+        if (this._conn !== connection || connection.signalingState === "closed") return Promise.resolve();
+        return connection.setLocalDescription(description)
+            .then(() => {
+                if (this._conn === connection && connection.signalingState !== "closed") {
+                    this._sendSignal({ sdp: description });
+                }
+            })
+            .catch(error => this._onError(error));
     }
 
     _onIceCandidate(event) {
@@ -780,25 +785,44 @@ class RTCPeer extends Peer {
     }
 
     onServerMessage(message) {
-        if (!this._conn) this._connect();
+        if (!this._conn || this._conn.signalingState === "closed") this._connect();
+        const state = this._signaling;
+        if (!state || (!message.sdp && !message.ice)) return;
 
-        if (message.sdp) {
-            this._conn
-                .setRemoteDescription(message.sdp)
-                .then(_ => {
-                    if (message.sdp.type === 'offer') {
-                        return this._conn
-                            .createAnswer()
-                            .then(d => this._onDescription(d));
+        // WebSocket delivery is ordered, but setRemoteDescription is asynchronous.
+        // Serialize signaling and hold early ICE until the remote description exists.
+        state.tail = state.tail.then(async () => {
+            const connection = state.connection;
+            if (this._conn !== connection || connection.signalingState === "closed") return;
+
+            if (message.sdp) {
+                await connection.setRemoteDescription(message.sdp);
+                if (this._conn !== connection || connection.signalingState === "closed") return;
+
+                const pending = state.pendingIce.splice(0);
+                for (const candidate of pending) {
+                    if (this._conn !== connection || connection.signalingState === "closed") return;
+                    try {
+                        await connection.addIceCandidate(new RTCIceCandidate(candidate));
+                    } catch (error) {
+                        this._onError(error);
                     }
-                })
-                .catch(e => this._onError(e));
-        }
-        else if (message.ice) {
-            this._conn
-                .addIceCandidate(new RTCIceCandidate(message.ice))
-                .catch(e => this._onError(e));
-        }
+                }
+
+                if (message.sdp.type === 'offer') {
+                    if (this._conn !== connection || connection.signalingState === "closed") return;
+                    const answer = await connection.createAnswer();
+                    await this._onDescription(answer, connection);
+                }
+            } else if (connection.remoteDescription) {
+                await connection.addIceCandidate(new RTCIceCandidate(message.ice));
+            } else if (state.pendingIce.length < 256) {
+                state.pendingIce.push(message.ice);
+            } else {
+                this._onError(new Error("Too many pending ICE candidates"));
+            }
+        }).catch(error => this._onError(error));
+        return state.tail;
     }
 
     _onChannelOpened(event) {

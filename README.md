@@ -19,7 +19,7 @@
 
 ## Foundation progress
 
-In [CI run 46606858781](https://github.com/D-Synx/PairDrop-Discovery/actions/runs/46606858781), Node 22/24, syntax checks, the production dependency audit (high/critical gate), and Classic responsive geometry at eight viewport sizes in light and dark modes passed. Real browser transfer validation is still open: Chromium and Firefox established peer connections but the compose dialog did not open after the test gesture; WebKit did not show a connected peer. The next test revision separates text and file cases, targets the visible peer name, and records signaling diagnostics. No transfer or alpha release is claimed. See the [browser test guide](docs/discovery-browser-tests.md).
+Node 22/24 and production dependency audit passed in the last verified [CI run](https://github.com/D-Synx/PairDrop-Discovery/actions/runs/46616318369). Classic responsive geometry passed on Chromium, Firefox and WebKit across eight viewport sizes in light and dark modes. Real WebRTC text/file transfers are still failing. A potential ICE/SDP ordering race has been corrected on the Foundation branch, with targeted automated tests; new results are pending. See the [browser test guide](docs/discovery-browser-tests.md). New Discovery UI and native features remain planned; no alpha release yet.
 
 ## What is PairDrop Discovery?
 

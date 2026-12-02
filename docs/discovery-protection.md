@@ -1,0 +1,19 @@
+# Discovery 0.3 — Local blocklist and protection policy
+
+Development-only module. Not loaded by the application and not yet connected to a transport. It is not a functional Ghost mode or a modification of Classic transfers.
+
+## Durable protection state
+
+The standalone `protection.js` module stores privacy settings and blocks in a dedicated IndexedDB database. Each block contains only a scope, SHA-256 pseudonymous public-key fingerprint and local creation timestamp. The same fingerprint in another scope is a distinct block. No nickname, IP, MAC, hardware metadata or remote service is required. Add/remove operations are idempotent and serialized by IndexedDB across tabs. The default 2,048-entry limit rejects additional blocks without silently evicting old ones. Unblocking is explicit. Preferences and block membership are read together in one fresh transaction; storage errors cause denial, not an implicit grant.
+
+Social discovery is disabled by default; Ghost preference is initially off. If Ghost is enabled, the standalone policy denies social advertising and requests regardless of the social-enabled setting. Otherwise, a cryptographically verified, non-blocked identity can only reach the "consent-required" state. This state is not permission to send content. The policy must receive a verified identity from the intended connection, never trust fields claimed by the remote peer.
+
+## Scope of current implementation
+
+The settings, blocklist and decision function exist and are tested in isolation. No UI, remote advertisement, transport handshake, session cancellation or live block enforcement is wired yet. Ghost cannot make a device invisible at the network or radio level. Scope and storage resets can create new pseudonyms; this system cannot permanently identify a person or physical device. Stored blocks are local to the browser origin and are not synchronized to a server.
+
+## Tests and next steps
+
+The preceding [CI run 46815810295](https://github.com/D-Synx/PairDrop-Discovery/actions/runs/46815810295) passed Node 22/24, dependency audit, all eight Chromium and Firefox scenarios and the macOS WebKit identity scenario. Its WebRTC-dependent WebKit checks still fail. The new tests cover default denial, consent gating, storage errors, real IndexedDB persistence, cross-tab writes, signed identities, capacity and scoped isolation. New results pending.
+
+Next, bind identity proofs to a verified transport session, enforce blocks and consent on every social entry point, close revoked sessions, add bounded anti-spam controls, and provide explicit user controls. Keep the public social protocol disabled until these steps have been integrated and reviewed.

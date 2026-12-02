@@ -20,4 +20,4 @@ Non-extractable keys protect against straightforward private-key export, but do 
 
 Node tests cover scoped persistence, non-exportability, tampering, binding, replay, capacity, expiration and storage failure. Browser tests exercise real Web Crypto and IndexedDB with concurrent tabs, reloads and isolated contexts. CI results for this revision are pending.
 
-Next: define a consent-gated handshake and session binding, durable blocklist keyed by verified scope/fingerprint, enforcement on both sending and receiving paths, Ghost presence controls, and throttling. Do not enable public discovery until these gates pass.
+The [local blocklist and policy module](discovery-protection.md) is now implemented in isolation. Next: define a consent-gated handshake and session binding, enforcement on both sending and receiving paths, Ghost presence controls, and throttling. Do not enable public discovery until these gates pass.

@@ -11,9 +11,9 @@
 
 ## Avancement Foundation
 
-Le [lancement 46815205593](https://github.com/D-Synx/PairDrop-Discovery/actions/runs/46815205593) valide Node 22/24, l'audit npm et les sept tests Chromium/Firefox, dont les animations du radar et les transferts réels. WebKit macOS valide les trois tests d'interface mais pas WebRTC ; WebKit Linux était encore en cours lors de la vérification. Pas encore de release alpha.
+Le [lancement 46815810295](https://github.com/D-Synx/PairDrop-Discovery/actions/runs/46815810295) valide Node 22/24, l'audit npm et les huit tests Chromium/Firefox. Le test d'identité cryptographique persistante passe aussi sous WebKit macOS ; les tests WebRTC WebKit restent à résoudre. Pas encore de release alpha.
 
-La branche 0.2 comprend le radar interactif et animé, la navigation responsive et les autorisations de salons. La nouvelle branche `discovery/0.3-protection` ajoute un module autonome d'identité pseudonyme par périmètre, fondé sur Web Crypto et IndexedDB, avec clés privées non exportables et défis signés, temporaires et à usage unique. Aucune identité n'est diffusée ; ni la découverte sociale ni Ghost ne sont activés. Nouveaux tests unitaires et navigateur en attente. Voir la [documentation d'identité](discovery-identity.md) et la [spécification UI](discovery-ui-spec.md).
+La branche `discovery/0.3-protection` comprend le module d'identité par périmètre et ajoute une liste de blocage locale persistante, des préférences de confidentialité atomiques entre onglets et une politique de refus par défaut. Les blocages utilisent les empreintes vérifiées par périmètre ; les autres demandes exigent encore un consentement explicite. Ces modules ne sont pas encore raccordés aux échanges réels ni exposés dans l'application. Ni la découverte sociale ni Ghost ne sont activés. Nouveaux tests en attente. Voir la [documentation de protection](discovery-protection.md).
 
 ## Le projet
 

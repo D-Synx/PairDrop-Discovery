@@ -44,6 +44,8 @@
 
 **Known blockers:** both Chromium and Firefox fail the new Ghost-settings and paired-conversation integration tests at a checkbox state change. WebKit additionally fails six WebRTC-dependent scenarios, including an independent transport probe. Existing Classic transfers remain validated on Chromium and Firefox, but the complete paired-conversation UI flow is not yet validated. The dependency audit is not a comprehensive security review.
 
+**Correction in review:** [commit 53ce442](https://github.com/D-Synx/PairDrop-Discovery/commit/53ce442f3e099f89b98e2bf39c9f28d5f29a3029) separates pending display values from committed permissions, ignores stale refreshes and refuses social admission during or after failed privacy writes. A delayed-write/failure regression has been added; [new CI run 46857382326](https://github.com/D-Synx/PairDrop-Discovery/actions/runs/46857382326) is queued. The preceding test results above remain the latest completed integration validation.
+
 ### What Ghost currently protects
 
 The experimental social channel is separate from Classic transfers. A session is intended to require an existing pairing, an explicitly open protection panel, an invitation accepted by the recipient and mutual confirmation of verified pseudonymous keys. Ghost and local blocking are designed to stop these social sessions. **Ghost does not hide Classic presence or radio signals**, and re-pairing or resetting identity storage can change the scoped identity. There is no public advertising, automatic identity disclosure or persistent conversation history. The integration remains under test.

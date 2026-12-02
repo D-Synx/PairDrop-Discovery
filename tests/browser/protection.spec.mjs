@@ -17,12 +17,12 @@ test('Protection settings and scoped blocklist are durable across tabs and fail 
         const verified = await challenges.consume(await id.prove(challenges.issue(context)), context);
         const distinctScope = { scope: 'local:other', fingerprint: verified.fingerprint };
         try {
-            if (action === 'enable') return store.updateSettings({ socialEnabled: true });
-            if (action === 'ghost') return store.updateSettings({ ghost: true });
-            if (action === 'unghost') return store.updateSettings({ ghost: false });
-            if (action === 'block') return store.block({ ...verified, name: 'ignored', ip: 'ignored' });
-            if (action === 'unblock') return store.unblock(verified);
-            if (action === 'fill') return store.block(distinctScope);
+            if (action === 'enable') return await store.updateSettings({ socialEnabled: true });
+            if (action === 'ghost') return await store.updateSettings({ ghost: true });
+            if (action === 'unghost') return await store.updateSettings({ ghost: false });
+            if (action === 'block') return await store.block({ ...verified, name: 'ignored', ip: 'ignored' });
+            if (action === 'unblock') return await store.unblock(verified);
+            if (action === 'fill') return await store.block(distinctScope);
             if (action === 'overflow') {
                 try { await store.block({ scope: 'local:third', fingerprint: verified.fingerprint }); }
                 catch (error) { return error.message; }

@@ -36,6 +36,8 @@
 
 **Blocages connus :** les deux nouveaux tests de réglages Ghost et de conversation appairée échouent lors du changement d'état d'un interrupteur sous Chromium et Firefox. WebKit échoue également sur six scénarios WebRTC, dont un diagnostic de transport indépendant. Les transferts Classic restent validés sous Chromium et Firefox, mais le parcours complet de conversation privée n'est pas encore validé. L'audit npm ne constitue pas un audit de sécurité complet.
 
+**Correctif en cours de validation :** le [commit 53ce442](https://github.com/D-Synx/PairDrop-Discovery/commit/53ce442f3e099f89b98e2bf39c9f28d5f29a3029) sépare l'affichage provisoire des autorisations persistées, ignore les lectures obsolètes et refuse les sessions sociales pendant ou après un échec d'écriture. Un test de régression d'écriture lente et d'échec est ajouté ; le [nouveau lancement 46857382326](https://github.com/D-Synx/PairDrop-Discovery/actions/runs/46857382326) est en attente. Les résultats précédents restent les derniers résultats d'intégration terminés.
+
 ### Périmètre actuel de Ghost
 
 Le canal social expérimental est distinct des transferts Classic. Une session doit nécessiter un appairage existant, l'ouverture volontaire du panneau de protection, l'acceptation d'une invitation et la confirmation mutuelle des clés pseudonymes vérifiées. Ghost et le blocage local sont conçus pour interrompre ces sessions sociales. **Ghost ne masque ni la présence Classic ni les signaux radio** ; un nouvel appairage ou une réinitialisation du stockage peut changer l'identité par périmètre. Aucune diffusion publique, divulgation automatique d'identité ni conservation permanente des conversations n'est activée. L'intégration reste en cours de validation.

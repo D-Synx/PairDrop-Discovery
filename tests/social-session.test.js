@@ -4,7 +4,8 @@ import { webcrypto } from 'node:crypto';
 import { setTimeout as delay } from 'node:timers/promises';
 import { DiscoveryIdentityVault, randomIdentityToken } from '../public/scripts/discovery/identity.js';
 import { DiscoveryProtectionPolicy } from '../public/scripts/discovery/protection.js';
-import { ProtectedSocialSession, deriveRtcBinding, SOCIAL_CHANNEL } from '../public/scripts/discovery/social-session.js';
+import { ProtectedSocialSession, deriveRtcBinding, deriveRtcContext, SOCIAL_CHANNEL } from '../public/scripts/discovery/social-session.js';
+import { SocialAdmission, SOCIAL_LIMITS } from '../public/scripts/discovery/social-admission.js';
 
 class MemoryStore {
     records = new Map();
@@ -67,9 +68,10 @@ async function pair(t, { differentBinding = false, pinMismatch = false, preblock
     const pa = policy(), pb = policy();
     if (preblocked) pa.blocks.add(ib.fingerprint);
     const binding = randomIdentityToken(webcrypto);
-    const a = new ProtectedSocialSession({ channel: ca, binding, identity: ia, policy: pa.policy,
+    const a = new ProtectedSocialSession({ channel: ca, binding, transportKey: binding, admission: new SocialAdmission(), identity: ia, policy: pa.policy,
         expectedFingerprint: pinMismatch ? randomIdentityToken(webcrypto) : ib.fingerprint });
     const b = new ProtectedSocialSession({ channel: cb, binding: differentBinding ? randomIdentityToken(webcrypto) : binding,
+        transportKey: binding, admission: new SocialAdmission(),
         identity: ib, policy: pb.policy, expectedFingerprint: ia.fingerprint });
     t.after(() => { a.close(); b.close(); });
     return { a, b, ca, cb, ia, ib, pa, pb };
@@ -138,7 +140,7 @@ test('An unsolicited or replayed frame closes only the dedicated social session'
     const premature = await pair(t);
     await start(premature);
     await waitFor(() => premature.b.state === 'awaiting-consent');
-    premature.ca.send(JSON.stringify({ version: 1, type: 'text', text: 'not accepted' }));
+    premature.ca.send(JSON.stringify({ version: 2, type: 'text', text: 'not accepted' }));
     await waitFor(() => premature.b.state === 'closed');
 });
 
@@ -161,7 +163,46 @@ test('RTC binding is symmetric, channel-specific and requires negotiated reliabl
     assert.equal(await deriveRtcBinding(a, ca), await deriveRtcBinding(b, cb));
     cb.id = 5;
     assert.notEqual(await deriveRtcBinding(a, ca), await deriveRtcBinding(b, cb));
+    assert.equal((await deriveRtcContext(a, ca)).transportKey, (await deriveRtcContext(b, cb)).transportKey);
     cb.ordered = false;
     await assert.rejects(deriveRtcBinding(b, cb));
     await assert.rejects(deriveRtcBinding({ ...a, currentRemoteDescription: desc('AA') }, ca));
+});
+
+test('Capabilities are authenticated and incompatible offers disclose no public key', async t => {
+    const p = await pair(t);
+    await consent(p);
+    assert.deepEqual(p.a.negotiatedCapabilities, ['text-v1']);
+    assert.deepEqual(p.b.negotiatedCapabilities, ['text-v1']);
+    const incompatible = await pair(t);
+    await incompatible.b.start({ allowIdentityDisclosure: true });
+    incompatible.ca.send(JSON.stringify({ version: 2, type: 'hello', scope: 'local:session',
+        nonce: randomIdentityToken(), capabilities: ['future-v1'] }));
+    await waitFor(() => incompatible.b.state === 'closed');
+    assert.equal(incompatible.cb.sent.some(frame => frame.type === 'proof'), false);
+    const tampered = await pair(t);
+    const send = tampered.ca.send.bind(tampered.ca);
+    tampered.ca.send = data => {
+        const frame = JSON.parse(data);
+        if (frame.type === 'hello') frame.capabilities.push('future-v1');
+        send(JSON.stringify(frame));
+    };
+    await start(tampered);
+    await waitFor(() => tampered.a.state === 'closed' && tampered.b.state === 'closed');
+});
+
+test('Social text throttling refuses local excess and closes a flooding inbound session', async t => {
+    const p = await pair(t);
+    await consent(p);
+    const received = [];
+    p.b.addEventListener('text', event => received.push(event.detail));
+    for (let i = 0; i < SOCIAL_LIMITS.textsPerIdentity; i++) {
+        assert.equal(await p.a.sendText('message ' + i), true);
+        await waitFor(() => received.length === i + 1);
+    }
+    assert.equal(await p.a.sendText('excess'), false);
+    assert.equal(p.a.state, 'active');
+    p.ca.send(JSON.stringify({ version: 2, type: 'text', text: 'flood' }));
+    await waitFor(() => p.b.state === 'closed');
+    assert.equal(received.length, SOCIAL_LIMITS.textsPerIdentity);
 });

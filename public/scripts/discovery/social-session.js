@@ -1,8 +1,18 @@
 // Experimental, explicitly initiated social sessions on a dedicated encrypted
 // RTCDataChannel. No Classic messages, signaling changes, or public discovery.
 import { randomIdentityToken, verifyIdentityProof } from './identity.js';
+import { socialAdmission } from './social-admission.js';
 
-export const SOCIAL_CHANNEL = 'pairdrop-discovery-social-v1';
+export const SOCIAL_CHANNEL = 'pairdrop-discovery-social-v2';
+export const SOCIAL_CAPABILITIES = Object.freeze(['text-v1']);
+const PROTOCOL_VERSION = 2;
+const CAPABILITY = /^[a-z][a-z0-9-]{0,31}$/;
+function parseCapabilities(value) {
+    if (!Array.isArray(value) || value.length < 1 || value.length > 8 ||
+        value.some(item => typeof item !== 'string' || !CAPABILITY.test(item)) ||
+        new Set(value).size !== value.length) return null;
+    return [...value].sort();
+}
 const SCOPE = /^[a-zA-Z0-9._:-]{1,128}$/;
 const HEX64 = /^[0-9a-f]{64}$/;
 const isToken = value => typeof value === 'string' && HEX64.test(value);
@@ -29,7 +39,7 @@ function sdpFingerprint(description) {
 
 // The trusted caller must supply the actual RTCPeerConnection which created
 // this channel. Only a negotiated, dedicated reliable data channel is accepted.
-export async function deriveRtcBinding(pc, channel, crypto = globalThis.crypto) {
+export async function deriveRtcContext(pc, channel, crypto = globalThis.crypto) {
     if (!pc || pc.connectionState !== 'connected' || channel?.readyState !== 'open' ||
         channel.label !== SOCIAL_CHANNEL || channel.ordered !== true ||
         channel.maxPacketLifeTime !== null || channel.maxRetransmits !== null ||
@@ -39,23 +49,34 @@ export async function deriveRtcBinding(pc, channel, crypto = globalThis.crypto) 
     const local = sdpFingerprint(pc.currentLocalDescription);
     const remote = sdpFingerprint(pc.currentRemoteDescription);
     if (local === remote) throw new Error('Identical DTLS fingerprints are not supported');
-    return digest(['PairDrop Discovery RTC binding v1', SOCIAL_CHANNEL, channel.id, ...[local, remote].sort()], crypto);
+    const fingerprints = [local, remote].sort();
+    const [binding, transportKey] = await Promise.all([
+        digest(['PairDrop Discovery RTC binding v2', SOCIAL_CHANNEL, channel.id, ...fingerprints], crypto),
+        digest(['PairDrop Discovery local transport admission v1', ...fingerprints], crypto)
+    ]);
+    return Object.freeze({ binding, transportKey });
+}
+
+export async function deriveRtcBinding(pc, channel, crypto = globalThis.crypto) {
+    return (await deriveRtcContext(pc, channel, crypto)).binding;
 }
 
 export class ProtectedSocialSession extends EventTarget {
-    #channel; #crypto; #binding; #identity; #policy; #expectedFingerprint;
+    #channel; #crypto; #binding; #identity; #policy; #expectedFingerprint; #lease;
+    #remoteCapabilities = null; #negotiated = Object.freeze([]);
     #localNonce = null; #remoteNonce = null; #remoteIdentity = null;
     #localAccepted = false; #remoteAccepted = false; #started = false;
     #state = 'idle'; #tail = Promise.resolve(); #pending = 0;
     #deadline = null; #timer = null; #checking = false; #earlyHello = null;
     #timeoutMs; #onMessage; #onClose; #onError;
 
-    constructor({ channel, binding, identity, policy, expectedFingerprint, crypto = globalThis.crypto,
-        timeoutMs = 60000 } = {}) {
+    constructor({ channel, binding, transportKey, identity, policy, expectedFingerprint, crypto = globalThis.crypto,
+        admission = socialAdmission, timeoutMs = 60000 } = {}) {
         super();
         if (!channel || channel.readyState !== 'open' || channel.label !== SOCIAL_CHANNEL ||
             channel.ordered !== true || channel.maxPacketLifeTime !== null || channel.maxRetransmits !== null ||
-            !isToken(binding) || !identity || typeof identity.scope !== 'string' || !SCOPE.test(identity.scope) ||
+            !isToken(binding) || !isToken(transportKey) || typeof admission?.reserve !== 'function' ||
+            !identity || typeof identity.scope !== 'string' || !SCOPE.test(identity.scope) ||
             !isToken(identity.fingerprint) || typeof identity.prove !== 'function' ||
             typeof policy?.canAdvertiseSocial !== 'function' || typeof policy?.assessVerifiedPeer !== 'function' ||
             (expectedFingerprint !== undefined && !isToken(expectedFingerprint)) ||
@@ -69,6 +90,7 @@ export class ProtectedSocialSession extends EventTarget {
         this.#expectedFingerprint = expectedFingerprint;
         this.#crypto = crypto;
         this.#timeoutMs = timeoutMs;
+        this.#lease = admission.reserve(transportKey);
         this.#onMessage = event => this.#receive(event.data);
         this.#onClose = () => this.close('transport-closed');
         this.#onError = () => this.close('transport-error');
@@ -77,10 +99,12 @@ export class ProtectedSocialSession extends EventTarget {
         channel.addEventListener('error', this.#onError);
         // Bound the lifetime of an unstarted or unconsented session as well.
         this.#deadline = setTimeout(() => this.close('consent-timeout'), timeoutMs);
+        if (!this.#lease) this.close('admission-limited');
     }
 
     get state() { return this.#state; }
     get remoteIdentity() { return this.#remoteIdentity; }
+    get negotiatedCapabilities() { return this.#negotiated; }
 
     #setState(state) {
         if (this.#state === state) return;
@@ -108,7 +132,7 @@ export class ProtectedSocialSession extends EventTarget {
 
     #send(frame) {
         if (this.#state === 'closed' || this.#channel.readyState !== 'open') return false;
-        const encoded = JSON.stringify({ version: 1, ...frame });
+        const encoded = JSON.stringify({ version: PROTOCOL_VERSION, ...frame });
         if (encoder.encode(encoded).length > MAX_FRAME || this.#channel.bufferedAmount > MAX_BUFFERED) {
             this.close('overloaded');
             return false;
@@ -136,7 +160,7 @@ export class ProtectedSocialSession extends EventTarget {
             if (!await this.#allowed()) return false;
             this.#localNonce = randomIdentityToken(this.#crypto);
             this.#setState('handshake');
-            if (!this.#send({ type: 'hello', scope: this.#identity.scope, nonce: this.#localNonce })) return false;
+            if (!this.#send({ type: 'hello', scope: this.#identity.scope, nonce: this.#localNonce, capabilities: SOCIAL_CAPABILITIES })) return false;
             if (this.#earlyHello) {
                 const hello = this.#earlyHello;
                 this.#earlyHello = null;
@@ -148,9 +172,9 @@ export class ProtectedSocialSession extends EventTarget {
         });
     }
 
-    async #audience(verifierNonce, proverNonce) {
-        return digest(['PairDrop Discovery social proof v1', this.#binding,
-            this.#identity.scope, verifierNonce, proverNonce], this.#crypto);
+    async #audience(verifierNonce, proverNonce, verifierCapabilities, proverCapabilities) {
+        return digest(['PairDrop Discovery social proof v2', this.#binding,
+            this.#identity.scope, verifierNonce, proverNonce, verifierCapabilities, proverCapabilities], this.#crypto);
     }
 
     #receive(raw) {
@@ -160,12 +184,12 @@ export class ProtectedSocialSession extends EventTarget {
         }
         let frame;
         try { frame = JSON.parse(raw); } catch { this.close('invalid-frame'); return; }
-        if (!frame || typeof frame !== 'object' || Array.isArray(frame) || frame.version !== 1 || typeof frame.type !== 'string') {
+        if (!frame || typeof frame !== 'object' || Array.isArray(frame) || frame.version !== PROTOCOL_VERSION || typeof frame.type !== 'string') {
             this.close('invalid-frame'); return;
         }
         if (!this.#started) {
             // At most one bounded hello is accepted before local disclosure consent.
-            if (frame.type !== 'hello' || this.#earlyHello || frame.scope !== this.#identity.scope || !isToken(frame.nonce)) {
+            if (frame.type !== 'hello' || this.#earlyHello || frame.scope !== this.#identity.scope || !isToken(frame.nonce) || !parseCapabilities(frame.capabilities)) {
                 this.close('unexpected-frame'); return;
             }
             this.#earlyHello = frame;
@@ -179,9 +203,14 @@ export class ProtectedSocialSession extends EventTarget {
             case 'hello': {
                 if (this.#state !== 'handshake' || this.#remoteNonce || frame.scope !== this.#identity.scope ||
                     !isToken(frame.nonce) || frame.nonce === this.#localNonce) return this.close('invalid-hello');
+                const remoteCapabilities = parseCapabilities(frame.capabilities);
+                if (!remoteCapabilities || !SOCIAL_CAPABILITIES.some(capability => remoteCapabilities.includes(capability))) {
+                    return this.close('incompatible-capabilities');
+                }
+                this.#remoteCapabilities = remoteCapabilities;
                 this.#remoteNonce = frame.nonce;
                 if (!await this.#allowed()) return;
-                const audience = await this.#audience(this.#remoteNonce, this.#localNonce);
+                const audience = await this.#audience(this.#remoteNonce, this.#localNonce, this.#remoteCapabilities, SOCIAL_CAPABILITIES);
                 const proof = await this.#identity.prove({ audience, challenge: this.#remoteNonce });
                 if (!await this.#allowed()) return;
                 this.#send({ type: 'proof', proof });
@@ -189,7 +218,7 @@ export class ProtectedSocialSession extends EventTarget {
             }
             case 'proof': {
                 if (this.#state !== 'handshake' || !this.#remoteNonce || this.#remoteIdentity) return this.close('unexpected-proof');
-                const audience = await this.#audience(this.#localNonce, this.#remoteNonce);
+                const audience = await this.#audience(this.#localNonce, this.#remoteNonce, SOCIAL_CAPABILITIES, this.#remoteCapabilities);
                 const verified = await verifyIdentityProof(frame.proof, {
                     scope: this.#identity.scope, audience, challenge: this.#localNonce,
                     fingerprint: this.#expectedFingerprint
@@ -198,6 +227,8 @@ export class ProtectedSocialSession extends EventTarget {
                 if (!verified || verified.fingerprint === this.#identity.fingerprint) return this.close('identity-rejected');
                 this.#remoteIdentity = verified;
                 if (!await this.#allowed()) return;
+                if (!this.#lease.bindIdentity(verified)) return this.close('admission-limited');
+                this.#negotiated = Object.freeze(SOCIAL_CAPABILITIES.filter(capability => this.#remoteCapabilities.includes(capability)));
                 this.#setState('awaiting-consent');
                 return;
             }
@@ -209,8 +240,9 @@ export class ProtectedSocialSession extends EventTarget {
                 return;
             }
             case 'text': {
-                if (this.#state !== 'active' || typeof frame.text !== 'string' ||
+                if (this.#state !== 'active' || !this.#negotiated.includes('text-v1') || typeof frame.text !== 'string' ||
                     frame.text.length === 0 || frame.text.length > MAX_TEXT) return this.close('unexpected-content');
+                if (!this.#lease.allowText('in')) return this.close('rate-limited');
                 if (!await this.#allowed()) return;
                 this.dispatchEvent(new CustomEvent('text', { detail: frame.text }));
                 return;
@@ -241,7 +273,8 @@ export class ProtectedSocialSession extends EventTarget {
             return Promise.resolve(false);
         }
         return this.#queue(async () => {
-            if (this.#state !== 'active' || !await this.#allowed()) return false;
+            if (this.#state !== 'active' || !this.#negotiated.includes('text-v1') || !await this.#allowed()) return false;
+            if (!this.#lease.allowText('out')) return false;
             return this.#send({ type: 'text', text });
         });
     }
@@ -261,6 +294,7 @@ export class ProtectedSocialSession extends EventTarget {
         this.#channel.removeEventListener('message', this.#onMessage);
         this.#channel.removeEventListener('close', this.#onClose);
         this.#channel.removeEventListener('error', this.#onError);
+        this.#lease?.release();
         this.#setState('closed');
         // No remote reason or block notification. Only close this social channel.
         if (this.#channel.readyState !== 'closed') this.#channel.close();

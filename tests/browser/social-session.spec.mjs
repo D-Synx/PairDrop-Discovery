@@ -38,16 +38,19 @@ test('Dedicated WebRTC social channel enforces identity, mutual consent and loca
         }
         const fingerprints = await Promise.all([a, b].map(page => page.evaluate(() => window.socialTest.identity.fingerprint)));
         await Promise.all([a, b].map((page, index) => page.evaluate(async expectedFingerprint => {
-            const { ProtectedSocialSession, deriveRtcBinding } = await import('/scripts/discovery/social-session.js');
+            const { ProtectedSocialSession, deriveRtcContext } = await import('/scripts/discovery/social-session.js');
             const data = window.socialTest;
-            const binding = await deriveRtcBinding(data.pc, data.channel);
-            data.session = new ProtectedSocialSession({ binding, channel: data.channel, identity: data.identity, policy: data.policy, expectedFingerprint });
+            const context = await deriveRtcContext(data.pc, data.channel);
+            data.session = new ProtectedSocialSession({ ...context, channel: data.channel, identity: data.identity, policy: data.policy, expectedFingerprint });
             data.session.addEventListener('text', event => data.texts.push(event.detail));
         }, fingerprints[1 - index])));
         const state = page => page.evaluate(() => window.socialTest.session.state);
         expect(await a.evaluate(() => window.socialTest.session.sendText('not started'))).toBe(false);
         await Promise.all([a, b].map(page => page.evaluate(() => window.socialTest.session.start({ allowIdentityDisclosure: true }))));
-        for (const page of [a, b]) await expect.poll(() => state(page)).toBe('awaiting-consent');
+        for (const page of [a, b]) {
+            await expect.poll(() => state(page)).toBe('awaiting-consent');
+            expect(await page.evaluate(() => window.socialTest.session.negotiatedCapabilities)).toEqual(['text-v1']);
+        }
         expect(await a.evaluate(() => window.socialTest.session.accept())).toBe(true);
         expect(await a.evaluate(() => window.socialTest.session.sendText('before consent'))).toBe(false);
         expect(await b.evaluate(() => window.socialTest.session.accept())).toBe(true);

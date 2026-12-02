@@ -185,6 +185,8 @@
     }
 ,
     "discovery": {
+        "radar-motion": "Radar animations",
+        "motion-note": "Decorative particles, sweep and waves are not devices or radio scans. System reduced motion is always respected.",
         "navigation_aria-label": "Discovery navigation",
         "avatar-label_aria-label": "Choose an avatar",
         "radar-markers_aria-label": "Connected device markers",

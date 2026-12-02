@@ -424,3 +424,40 @@ body.discovery-view x-peer.discovery-peer-selected {
     outline-offset: -3px;
 }
 body.discovery-view x-peer:focus-visible { outline: 3px solid var(--discovery-accent); outline-offset: -3px; }
+
+/* Decorative, bounded particle layer; independent of actual device markers. */
+#discovery-radar-effects { pointer-events: none; }
+.discovery-particle { fill: var(--discovery-accent); opacity: .24; }
+.discovery-sweep, .discovery-pulse { opacity: 0; }
+.discovery-sweep path { fill: var(--discovery-accent); opacity: .1; }
+.discovery-sweep .discovery-sweep-line { fill: none; stroke: var(--discovery-accent); stroke-width: 1.4; opacity: .6; }
+.discovery-pulse { fill: none; stroke: var(--discovery-accent); stroke-width: 1.2; }
+#discovery-radar-effects > g,
+#discovery-radar-effects > circle {
+    transform-box: view-box;
+    transform-origin: 50% 50%;
+}
+#discovery-radar-effects[data-animated="true"] .discovery-sweep {
+    opacity: 1;
+    animation: discovery-radar-orbit 12s linear infinite;
+}
+#discovery-radar-effects[data-animated="true"] #discovery-particles-outer {
+    animation: discovery-radar-orbit 38s linear infinite;
+}
+#discovery-radar-effects[data-animated="true"] #discovery-particles-inner {
+    animation: discovery-radar-orbit 27s linear infinite reverse;
+}
+#discovery-radar-effects[data-animated="true"] .discovery-pulse {
+    animation: discovery-radar-pulse 4.8s ease-out infinite;
+}
+#discovery-radar-effects[data-animated="true"] .discovery-pulse-second { animation-delay: -2.4s; }
+@keyframes discovery-radar-orbit { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+@keyframes discovery-radar-pulse {
+    0% { transform: scale(1); opacity: .36; }
+    100% { transform: scale(3.2); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+    #discovery-radar-effects * { animation: none !important; }
+    #discovery-radar-effects .discovery-sweep,
+    #discovery-radar-effects .discovery-pulse { opacity: 0 !important; }
+}

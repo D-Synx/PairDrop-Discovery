@@ -186,6 +186,8 @@
     }
 ,
     "discovery": {
+        "radar-motion": "Animations du radar",
+        "motion-note": "Les particules, le balayage et les ondes sont décoratifs : ils ne représentent ni appareils ni balayage radio. Le réglage système de réduction des animations est respecté.",
         "navigation_aria-label": "Navigation Discovery",
         "avatar-label_aria-label": "Choisir un avatar",
         "radar-markers_aria-label": "Repères des appareils connectés",

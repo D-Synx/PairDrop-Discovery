@@ -141,6 +141,16 @@
                             <circle class="discovery-ring" cx="120" cy="120" r="76"/>
                             <circle class="discovery-ring" cx="120" cy="120" r="48"/>
                             <path class="discovery-axis" d="M16 120H224M120 16V224"/>
+                            <g id="discovery-radar-effects" aria-hidden="true">
+                                <g class="discovery-sweep">
+                                    <path d="M120 120L120 16A104 104 0 0 1 173 30Z"/>
+                                    <path class="discovery-sweep-line" d="M120 120V16"/>
+                                </g>
+                                <g id="discovery-particles-outer"></g>
+                                <g id="discovery-particles-inner"></g>
+                                <circle class="discovery-pulse discovery-pulse-first" cx="120" cy="120" r="32"/>
+                                <circle class="discovery-pulse discovery-pulse-second" cx="120" cy="120" r="32"/>
+                            </g>
                             <g id="discovery-radar-dots"></g>
                             <circle class="discovery-radar-center" cx="120" cy="120" r="28"/>
                         </svg>
@@ -149,6 +159,11 @@
                     </div>
                     <p class="discovery-count"><strong id="discovery-peer-count" aria-live="polite">0</strong> <span data-i18n-key="discovery.connected" data-i18n-attrs="text"></span></p>
                     <p class="discovery-note" data-i18n-key="discovery.radar-note" data-i18n-attrs="text"></p>
+                    <label class="discovery-details-control">
+                        <input type="checkbox" id="discovery-radar-motion" aria-describedby="discovery-motion-note" checked>
+                        <span data-i18n-key="discovery.radar-motion" data-i18n-attrs="text"></span>
+                    </label>
+                    <p id="discovery-motion-note" class="discovery-note" data-i18n-key="discovery.motion-note" data-i18n-attrs="text"></p>
                     <p id="discovery-radar-more" class="discovery-note" data-i18n-key="discovery.radar-more" data-i18n-attrs="text" hidden></p>
                 </section>
                 <section class="discovery-card discovery-profile" aria-labelledby="discovery-profile-heading">

@@ -16,6 +16,7 @@ class PairDrop {
             "scripts/network.js",
             "scripts/ui.js",
             "scripts/discovery/view.js",
+            "scripts/discovery/radar-effects.js",
             "scripts/libs/heic2any.min.js",
             "scripts/libs/no-sleep.min.js",
             "scripts/libs/qr-code.min.js",

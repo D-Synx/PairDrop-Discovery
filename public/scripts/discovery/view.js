@@ -57,6 +57,12 @@ class DiscoveryView {
         this.peerObserver.observe(this.peers, { childList: true, subtree: true, characterData: true });
         this.nameObserver = new MutationObserver(() => this.renderName());
         this.nameObserver.observe(this.name, { attributes: true, attributeFilter: ['placeholder'], childList: true, characterData: true, subtree: true });
+        // Effects are decorative and never participate in peer discovery.
+        try {
+            if (typeof DiscoveryRadarEffects === 'function') this.radarEffects = new DiscoveryRadarEffects();
+        } catch (error) {
+            console.warn('Discovery radar effects unavailable', error);
+        }
         this.renderName();
         this.renderPeers();
         this.toggle.hidden = false;
@@ -161,6 +167,7 @@ class DiscoveryView {
         this.nav.hidden = !this.enabled;
         document.body.classList.toggle('discovery-view', this.enabled);
         this.updateDetails();
+        this.radarEffects?.setEnabled(this.enabled);
         if (!this.enabled) {
             this.selectedPeer = null;
             this.renderPeers();

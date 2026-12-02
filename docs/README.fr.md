@@ -11,9 +11,9 @@
 
 ## Avancement Foundation
 
-Le [lancement 46807131809](https://github.com/D-Synx/PairDrop-Discovery/actions/runs/46807131809) valide Node 22/24, l'audit npm et les six tests Chromium/Firefox : transferts réels, géométrie responsive, navigation Discovery, choix des avatars et radar connecté. Les tests d'interface seuls passent sur WebKit Linux/macOS, mais le diagnostic WebRTC indépendant et les tests avec des pairs restent en échec. Pas encore de release alpha.
+Le [lancement 46808368387](https://github.com/D-Synx/PairDrop-Discovery/actions/runs/46808368387) valide Node 22/24, l'audit npm et les six tests Chromium/Firefox, dont le radar interactif, les détails locaux et les transferts réels. WebKit macOS valide l'interface seule mais pas WebRTC ; le job Linux a été annulé. Pas encore de release alpha.
 
-La branche `discovery/0.2-interface` ajoute des repères interactifs reliés aux cartes existantes, une disposition améliorée des cartes, un interrupteur local d'affichage des détails (désactivé par défaut) et les libellés d'accessibilité traduits. Le radar reste schématique ; la sélection ne lance aucun transfert. L'interrupteur ne modifie que l'affichage, pas les métadonnées transmises. Les douze avatars locaux et Classic restent disponibles. Aucun protocole Ghost ou social n'est activé. Nouveaux tests en attente. Voir la [spécification UI](discovery-ui-spec.md).
+La branche `discovery/0.2-interface` ajoute 28 particules décoratives, un balayage lent, des ondes et un réglage local persistant des animations. Les effets s'arrêtent hors de Discovery, hors écran, lorsque le document est masqué ou si la réduction des animations est demandée. Les repères des appareils réels restent indépendants. Le catalogue d'avatars est inchangé. Aucun protocole Ghost ou social n'est activé. Tests d'animation en attente. Voir la [spécification UI](discovery-ui-spec.md).
 
 ## Le projet
 

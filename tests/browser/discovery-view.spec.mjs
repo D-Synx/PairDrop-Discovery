@@ -12,14 +12,22 @@ test('Discovery is an opt-in view with a local avatar and a reversible Classic l
     await expect(page.locator('#discovery-workspace')).toBeVisible();
     await expect(page.locator('#discovery-peer-count')).toHaveText('0');
     await expect(page.locator('#discovery-radar-dots circle')).toHaveCount(0);
+    await expect(page.locator('#discovery-radar-markers button')).toHaveCount(0);
+    await expect(page.locator('#discovery-radar-more')).toBeHidden();
+    const details = page.locator('#discovery-show-details');
+    await expect(details).not.toBeChecked();
+    await details.check();
+    await expect(page.locator('body')).not.toHaveClass(/discovery-hide-details/);
     await page.locator('#discovery-avatar').selectOption('fox');
     await expect(page.locator('#discovery-avatar-preview')).toHaveAttribute('src', 'images/discovery/avatars/fox.svg');
     const nav = page.locator('#discovery-nav');
     await expect(nav).toBeVisible();
+    await expect(nav).toHaveAttribute('aria-label', 'Discovery navigation');
     await nav.locator('[data-discovery-target="discovery-profile-heading"]').click();
     await expect(page.locator('#discovery-profile-heading')).toBeFocused();
     await page.locator('#discovery-avatar-gallery summary').click();
     await expect(page.locator('#discovery-avatar-grid button')).toHaveCount(12);
+    await expect(page.locator('#discovery-avatar-grid')).toHaveAttribute('aria-label', 'Choose an avatar');
     const rabbit = page.locator('#discovery-avatar-grid button[data-avatar="rabbit"]');
     await rabbit.click();
     await expect(rabbit).toHaveAttribute('aria-pressed', 'true');
@@ -27,6 +35,9 @@ test('Discovery is an opt-in view with a local avatar and a reversible Classic l
     await page.reload();
     await expect(toggle).toHaveAttribute('aria-pressed', 'true');
     await expect(page.locator('#discovery-avatar')).toHaveValue('rabbit');
+    await expect(details).toBeChecked();
+    await details.uncheck();
+    await expect(page.locator('body')).toHaveClass(/discovery-hide-details/);
     for (const scheme of ['light', 'dark']) {
         await page.emulateMedia({ colorScheme: scheme, reducedMotion: 'reduce' });
         for (const [width, height] of [[320, 640], [390, 844], [844, 390], [768, 1024], [1440, 900]]) {
@@ -63,4 +74,5 @@ test('Discovery is an opt-in view with a local avatar and a reversible Classic l
     await expect(page.locator('#discovery-workspace')).toBeHidden();
     await expect(page.locator('#discovery-nav')).toBeHidden();
     await expect(page.locator('body')).not.toHaveClass(/discovery-view/);
+    await expect(page.locator('body')).not.toHaveClass(/discovery-hide-details/);
 });

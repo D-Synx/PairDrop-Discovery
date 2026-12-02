@@ -11,9 +11,9 @@
 
 ## Avancement Foundation
 
-Le [lancement 46806721128](https://github.com/D-Synx/PairDrop-Discovery/actions/runs/46806721128) valide Node 22/24, l'audit npm et les cinq tests Chromium/Firefox, dont l'intégrité des transferts WebRTC et le premier aperçu Discovery facultatif. WebKit reste à résoudre. Pas encore de release alpha.
+Le [lancement 46807131809](https://github.com/D-Synx/PairDrop-Discovery/actions/runs/46807131809) valide Node 22/24, l'audit npm et les six tests Chromium/Firefox : transferts réels, géométrie responsive, navigation Discovery, choix des avatars et radar connecté. Les tests d'interface seuls passent sur WebKit Linux/macOS, mais le diagnostic WebRTC indépendant et les tests avec des pairs restent en échec. Pas encore de release alpha.
 
-La branche `discovery/0.2-interface` propose désormais une barre latérale sur ordinateur et une navigation inférieure sur mobile, un radar schématique fondé sur les appareils réellement connectés, un profil local et douze avatars animaliers intégrés avec galerie visuelle. Classic reste le choix initial. Le bouton Salons ouvre la fenêtre PairDrop existante ; les nouvelles fonctions sociales, Bluetooth et diffusion restent désactivées. Les nouveaux tests de navigation, de galerie et de radar connecté sont en attente. Voir la [spécification UI](discovery-ui-spec.md).
+La branche `discovery/0.2-interface` ajoute des repères interactifs reliés aux cartes existantes, une disposition améliorée des cartes, un interrupteur local d'affichage des détails (désactivé par défaut) et les libellés d'accessibilité traduits. Le radar reste schématique ; la sélection ne lance aucun transfert. L'interrupteur ne modifie que l'affichage, pas les métadonnées transmises. Les douze avatars locaux et Classic restent disponibles. Aucun protocole Ghost ou social n'est activé. Nouveaux tests en attente. Voir la [spécification UI](discovery-ui-spec.md).
 
 ## Le projet
 

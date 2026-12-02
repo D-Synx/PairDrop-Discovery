@@ -10,6 +10,16 @@ class DiscoveryView {
         this.count = document.getElementById('discovery-peer-count');
         this.radarNumber = document.getElementById('discovery-radar-number');
         this.dots = document.getElementById('discovery-radar-dots');
+        this.markers = document.getElementById('discovery-radar-markers');
+        this.morePeers = document.getElementById('discovery-radar-more');
+        this.markerByPeer = new Map();
+        this.selectedPeer = null;
+        this.showDetails = document.getElementById('discovery-show-details');
+        this.showDetails.checked = this.readPreference('discovery.show-details') === 'true';
+        this.showDetails.addEventListener('change', () => {
+            this.writePreference('discovery.show-details', String(this.showDetails.checked));
+            this.updateDetails();
+        });
         this.localName = document.getElementById('discovery-local-name');
         this.avatarIds = Array.from(this.avatar.options, option => option.value);
         this.nav = document.getElementById('discovery-nav');
@@ -39,11 +49,12 @@ class DiscoveryView {
         Events.on('translation-loaded', () => {
             this.updateLabels();
             this.updateAvatarLabels();
+            this.renderPeers();
         });
         Events.on('header-changed', () => this.updateRailGeometry());
         // Count only connected peers actually represented in Classic's live device list.
         this.peerObserver = new MutationObserver(() => this.renderPeers());
-        this.peerObserver.observe(this.peers, { childList: true });
+        this.peerObserver.observe(this.peers, { childList: true, subtree: true, characterData: true });
         this.nameObserver = new MutationObserver(() => this.renderName());
         this.nameObserver.observe(this.name, { attributes: true, attributeFilter: ['placeholder'], childList: true, characterData: true, subtree: true });
         this.renderName();
@@ -113,12 +124,31 @@ class DiscoveryView {
     goToSection(button) {
         const target = document.getElementById(button.dataset.discoveryTarget);
         if (!target || !this.enabled || Dialog.anyDialogShown()) return;
-        this.navButtons.forEach(item => {
-            if (item === button) item.setAttribute('aria-current', 'location');
-            else item.removeAttribute('aria-current');
-        });
+        this.markSection(button.dataset.discoveryTarget);
         target.scrollIntoView({ block: 'start', behavior: 'instant' });
         target.focus({ preventScroll: true });
+    }
+
+    markSection(id) {
+        this.navButtons.forEach(button => {
+            if (button.dataset.discoveryTarget === id) button.setAttribute('aria-current', 'location');
+            else button.removeAttribute('aria-current');
+        });
+    }
+
+    updateDetails() {
+        document.body.classList.toggle('discovery-hide-details', this.enabled && !this.showDetails.checked);
+    }
+
+    selectPeer(peer) {
+        if (!this.enabled || peer.parentElement !== this.peers || Dialog.anyDialogShown()) return;
+        // Selecting a marker only moves focus. It must not initiate any transfer.
+        this.selectedPeer = peer;
+        this.markSection('discovery-peers-heading');
+        this.renderPeers();
+        peer.setAttribute('tabindex', '-1');
+        peer.scrollIntoView({ block: 'center', behavior: 'instant' });
+        peer.focus({ preventScroll: true });
     }
 
     updateLabels() {
@@ -130,6 +160,11 @@ class DiscoveryView {
         this.workspace.hidden = !this.enabled;
         this.nav.hidden = !this.enabled;
         document.body.classList.toggle('discovery-view', this.enabled);
+        this.updateDetails();
+        if (!this.enabled) {
+            this.selectedPeer = null;
+            this.renderPeers();
+        }
         this.toggle.setAttribute('aria-pressed', String(this.enabled));
         this.updateLabels();
         if (persist) this.writePreference('discovery.view', this.enabled ? 'discovery' : 'classic');
@@ -143,21 +178,61 @@ class DiscoveryView {
     }
 
     renderPeers() {
-        const count = this.peers.querySelectorAll(':scope > x-peer').length;
-        this.count.textContent = String(count);
+        const peers = Array.from(this.peers.querySelectorAll(':scope > x-peer'));
+        const count = peers.length;
+        if (this.count.textContent !== String(count)) this.count.textContent = String(count);
         this.radarNumber.textContent = String(count);
-        // All markers lie on the same ring: illustrative arrangement, not physical distance.
-        const visible = Math.min(count, 24);
+        if (!peers.includes(this.selectedPeer)) this.selectedPeer = null;
+
+        // Six non-overlapping 44px targets at the supported radar sizes.
+        // Every connected peer remains available in the original device list.
+        const displayed = peers.slice(0, 6);
+        this.morePeers.hidden = count <= displayed.length;
+        for (const [peer, marker] of this.markerByPeer) {
+            if (!displayed.includes(peer)) {
+                if (document.activeElement === marker) {
+                    document.getElementById('discovery-peers-heading').focus();
+                }
+                marker.remove();
+                this.markerByPeer.delete(peer);
+            }
+        }
+
         const fragment = document.createDocumentFragment();
-        for (let i = 0; i < visible; i++) {
-            const angle = -Math.PI / 2 + i * Math.PI * 2 / visible;
+        displayed.forEach((peer, i) => {
+            const angle = -Math.PI / 2 + i * Math.PI * 2 / displayed.length;
+            const x = 120 + 76 * Math.cos(angle);
+            const y = 120 + 76 * Math.sin(angle);
             const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-            dot.setAttribute('cx', String(120 + 76 * Math.cos(angle)));
-            dot.setAttribute('cy', String(120 + 76 * Math.sin(angle)));
+            dot.setAttribute('cx', String(x));
+            dot.setAttribute('cy', String(y));
             dot.setAttribute('r', '5');
             dot.setAttribute('class', 'discovery-dot');
             fragment.appendChild(dot);
-        }
+
+            let marker = this.markerByPeer.get(peer);
+            if (!marker) {
+                marker = document.createElement('button');
+                marker.type = 'button';
+                marker.className = 'discovery-marker';
+                marker.addEventListener('click', () => this.selectPeer(peer));
+                this.markers.appendChild(marker);
+                this.markerByPeer.set(peer, marker);
+            }
+            const name = peer.querySelector('.name')?.textContent.trim() || Localization.getTranslation('discovery.unnamed-device');
+            marker.textContent = String(i + 1);
+            marker.style.left = (x / 240 * 100) + '%';
+            marker.style.top = (y / 240 * 100) + '%';
+            marker.setAttribute('aria-label', Localization.getTranslation('discovery.select-device') + ': ' + name);
+            marker.setAttribute('aria-controls', peer.id);
+            marker.setAttribute('aria-pressed', String(peer === this.selectedPeer));
+            marker.title = name;
+        });
         this.dots.replaceChildren(fragment);
+        peers.forEach(peer => {
+            peer.classList.toggle('discovery-peer-selected', peer === this.selectedPeer);
+            if (peer !== this.selectedPeer && peer.getAttribute('tabindex') === '-1') peer.removeAttribute('tabindex');
+        });
     }
+
 }

@@ -45,7 +45,7 @@ Initial engineering work: [foundation audit and regression gates](discovery-foun
 
 ## 0.2–0.4 — Discovery, identity and protection
 
-Experimental 0.2 work: opt-in Classic/Discovery view switch, local avatar catalog (six original SVGs), schematic radar sourced from the live connected-device list, and responsive cards. The initial view, avatar persistence, responsive geometry and Classic transfers passed all five Chromium and Firefox browser checks in run 46806721128. The next revision adds bottom/rail navigation, a twelve-avatar visual catalog, and real-peer radar/transfer regression coverage; its tests are pending. Nothing is released. No new social scanning or advertising is enabled.
+Experimental 0.2 work: the Classic/Discovery view switch, twelve original local SVG avatars, responsive navigation and live radar passed all six Chromium and Firefox scenarios in [run 46807131809](https://github.com/D-Synx/PairDrop-Discovery/actions/runs/46807131809). WebKit UI-only checks pass, but WebRTC remains unvalidated. This revision adds interactive schematic markers, peer-card selection, a local display-only metadata switch (off by default) and accessibility-label fixes. The new tests remain pending. No new social scanning or advertising is enabled; Ghost protection is not implemented.
 
 Provide a local profile with a nickname, optional cartoon animal avatar, and pseudonymous cryptographic identity. Include a free, locally bundled SVG avatar catalog with documented licensing. The information switch toggles displayed metadata; consent to advertise information is a separate setting. Connection indicators use icons/text in addition to colors.
 

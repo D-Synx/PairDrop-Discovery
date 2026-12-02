@@ -185,6 +185,14 @@
     }
 ,
     "discovery": {
+        "navigation_aria-label": "Discovery navigation",
+        "avatar-label_aria-label": "Choose an avatar",
+        "radar-markers_aria-label": "Connected device markers",
+        "radar-more": "The radar shows up to six devices. All connected devices are in the list below.",
+        "show-details": "Show device details",
+        "details-note": "Changes only what is displayed here. It does not hide you from others or change transmitted metadata.",
+        "select-device": "Show device",
+        "unnamed-device": "Connected device",
         "navigation": "Discovery navigation",
         "nav-radar": "Discovery",
         "nav-devices": "Devices",

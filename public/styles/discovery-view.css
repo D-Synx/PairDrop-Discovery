@@ -171,7 +171,7 @@ body.discovery-view x-peers:not(:empty) {
     width: 100%;
     max-width: 1120px;
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 152px), 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 172px), 1fr));
     align-items: start;
     justify-content: center;
     gap: 10px;
@@ -352,3 +352,75 @@ body.discovery-view canvas.circles { visibility: hidden; }
         font-size: 13px;
     }
 }
+
+/* Interactive schematic markers; positions encode no range or signal strength. */
+#discovery-radar-number { pointer-events: none; }
+#discovery-radar-markers { position: absolute; inset: 0; pointer-events: none; }
+.discovery-marker {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+    box-sizing: border-box;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    border: 2px solid var(--discovery-border);
+    color: var(--discovery-ink);
+    background: var(--discovery-surface);
+    box-shadow: 0 3px 12px rgba(35, 38, 90, .14);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    pointer-events: auto;
+}
+.discovery-marker[aria-pressed="true"] {
+    border-color: var(--discovery-accent);
+    background: var(--discovery-radar);
+    color: var(--discovery-accent);
+}
+.discovery-marker:focus-visible { outline: 3px solid var(--discovery-accent); outline-offset: 3px; }
+.discovery-devices-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-top: 18px;
+}
+#discovery-workspace .discovery-devices-toolbar h2 { margin: 0; }
+.discovery-details-control {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    max-width: 100%;
+    padding: 6px 12px;
+    border: 1px solid var(--discovery-border);
+    border-radius: 12px;
+    background: var(--discovery-surface);
+    cursor: pointer;
+    overflow-wrap: anywhere;
+}
+.discovery-details-control input {
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    flex: 0 0 auto;
+    accent-color: var(--discovery-accent);
+}
+.discovery-details-control:focus-within { outline: 2px solid var(--discovery-accent); outline-offset: 2px; }
+#discovery-details-note { text-align: start; }
+body.discovery-view.discovery-hide-details x-peer .device-name { display: none; }
+body.discovery-view x-peer .name {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-overflow: clip;
+}
+body.discovery-view x-peer.discovery-peer-selected {
+    outline: 3px solid var(--discovery-accent);
+    outline-offset: -3px;
+}
+body.discovery-view x-peer:focus-visible { outline: 3px solid var(--discovery-accent); outline-offset: -3px; }

@@ -224,7 +224,25 @@ test('Discovery radar follows real peer connections and keeps the original text 
         await a.locator('#discovery-view-toggle').click();
         await expect(a.locator('#discovery-peer-count')).toHaveText('1');
         await expect(a.locator('#discovery-radar-dots circle')).toHaveCount(1);
-        await a.locator('#discovery-nav [data-discovery-target="discovery-peers-heading"]').click();
+        const marker = a.locator('#discovery-radar-markers button');
+        await expect(marker).toHaveCount(1);
+        await expect(marker).toHaveAccessibleName(/^Show device: .+/);
+        const box = await marker.boundingBox();
+        expect(box.width).toBeGreaterThanOrEqual(44);
+        expect(box.height).toBeGreaterThanOrEqual(44);
+        await marker.focus();
+        await marker.press('Enter');
+        await expect(a.locator('x-peer')).toBeFocused();
+        await expect(a.locator('x-peer')).toHaveClass(/discovery-peer-selected/);
+        await expect(marker).toHaveAttribute('aria-pressed', 'true');
+        await expect(a.locator('x-dialog[show]')).toHaveCount(0);
+        const details = a.locator('#discovery-show-details');
+        await expect(a.locator('x-peer .device-name')).toBeHidden();
+        await details.check();
+        await expect(a.locator('x-peer .device-name')).toBeVisible();
+        await details.uncheck();
+        await expect(a.locator('x-peer .device-name')).toBeHidden();
+        await expect(b.locator('x-peer .device-name')).toBeVisible();
         const action = a.locator('x-peer .peer-action-text');
         await expect(action).toBeEnabled();
         await action.click();
@@ -237,6 +255,7 @@ test('Discovery radar follows real peer connections and keeps the original text 
         await b.close();
         await expect(a.locator('#discovery-peer-count')).toHaveText('0');
         await expect(a.locator('#discovery-radar-dots circle')).toHaveCount(0);
+        await expect(a.locator('#discovery-radar-markers button')).toHaveCount(0);
     } finally {
         await peers.close();
     }

@@ -186,6 +186,14 @@
     }
 ,
     "discovery": {
+        "navigation_aria-label": "Navigation Discovery",
+        "avatar-label_aria-label": "Choisir un avatar",
+        "radar-markers_aria-label": "Repères des appareils connectés",
+        "radar-more": "Le radar affiche jusqu’à six appareils. Tous les appareils connectés figurent dans la liste ci-dessous.",
+        "show-details": "Afficher les détails des appareils",
+        "details-note": "Modifie uniquement cet affichage. Ne vous rend pas invisible et ne change pas les métadonnées transmises.",
+        "select-device": "Afficher l’appareil",
+        "unnamed-device": "Appareil connecté",
         "navigation": "Navigation Discovery",
         "nav-radar": "Discovery",
         "nav-devices": "Appareils",

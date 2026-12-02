@@ -10,10 +10,10 @@ Social discovery is disabled by default; Ghost preference is initially off. If G
 
 ## Scope of current implementation
 
-The settings, blocklist and decision function exist and are tested in isolation. No UI, remote advertisement, transport handshake, session cancellation or live block enforcement is wired yet. Ghost cannot make a device invisible at the network or radio level. Scope and storage resets can create new pseudonyms; this system cannot permanently identify a person or physical device. Stored blocks are local to the browser origin and are not synchronized to a server.
+The settings, blocklist and decision function passed their isolation tests on Chromium, Firefox and WebKit in run 46816789514. A new [dedicated social session module](discovery-social-session.md) uses the policy for mutual identity verification, consent and channel revocation; it is not initialized by the application. No UI or remote advertisement is enabled. Ghost cannot make a device invisible at the network or radio level. Scope and storage resets can create new pseudonyms; this system cannot permanently identify a person or physical device. Stored blocks are local to the browser origin and are not synchronized to a server.
 
 ## Tests and next steps
 
 The preceding [CI run 46815810295](https://github.com/D-Synx/PairDrop-Discovery/actions/runs/46815810295) passed Node 22/24, dependency audit, all eight Chromium and Firefox scenarios and the macOS WebKit identity scenario. Its WebRTC-dependent WebKit checks still fail. The new tests cover default denial, consent gating, storage errors, real IndexedDB persistence, cross-tab writes, signed identities, capacity and scoped isolation. New results pending.
 
-Next, bind identity proofs to a verified transport session, enforce blocks and consent on every social entry point, close revoked sessions, add bounded anti-spam controls, and provide explicit user controls. Keep the public social protocol disabled until these steps have been integrated and reviewed.
+Next, validate the dedicated transport implementation, add bounded anti-spam controls and capability negotiation, and provide explicit user controls. Keep the public social protocol disabled until these steps have been integrated and reviewed.

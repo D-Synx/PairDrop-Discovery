@@ -1,0 +1,167 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { webcrypto } from 'node:crypto';
+import { setTimeout as delay } from 'node:timers/promises';
+import { DiscoveryIdentityVault, randomIdentityToken } from '../public/scripts/discovery/identity.js';
+import { DiscoveryProtectionPolicy } from '../public/scripts/discovery/protection.js';
+import { ProtectedSocialSession, deriveRtcBinding, SOCIAL_CHANNEL } from '../public/scripts/discovery/social-session.js';
+
+class MemoryStore {
+    records = new Map();
+    async get(scope) { return this.records.get(scope); }
+    async getOrInsert(scope, candidate) {
+        if (!this.records.has(scope)) this.records.set(scope, candidate);
+        return this.records.get(scope);
+    }
+}
+class Channel extends EventTarget {
+    label = SOCIAL_CHANNEL;
+    readyState = 'open';
+    ordered = true;
+    maxPacketLifeTime = null;
+    maxRetransmits = null;
+    bufferedAmount = 0;
+    id = 4;
+    sent = [];
+    send(data) {
+        if (this.readyState !== 'open') throw new Error('closed');
+        this.sent.push(JSON.parse(data));
+        queueMicrotask(() => {
+            if (this.other.readyState === 'open') this.other.dispatchEvent(new MessageEvent('message', { data }));
+        });
+    }
+    close() {
+        if (this.readyState === 'closed') return;
+        this.readyState = 'closed';
+        this.dispatchEvent(new Event('close'));
+        this.other.close();
+    }
+}
+function channels() {
+    const a = new Channel(), b = new Channel();
+    a.other = b; b.other = a;
+    return [a, b];
+}
+function policy() {
+    const settings = { socialEnabled: true, ghost: false };
+    const blocks = new Set();
+    return {
+        settings, blocks,
+        policy: new DiscoveryProtectionPolicy({ store: {
+            async getSettings() { return settings; },
+            async readPolicy(identity) { return { settings, blocked: blocks.has(identity.fingerprint) }; }
+        } })
+    };
+}
+async function waitFor(predicate) {
+    for (let i = 0; i < 400; i++) {
+        if (predicate()) return;
+        await delay(5);
+    }
+    assert.fail('Session state timed out');
+}
+async function pair(t, { differentBinding = false, pinMismatch = false, preblocked = false } = {}) {
+    const [ca, cb] = channels();
+    const [ia, ib] = await Promise.all([new DiscoveryIdentityVault({ store: new MemoryStore() }).getOrCreate('local:session'),
+        new DiscoveryIdentityVault({ store: new MemoryStore() }).getOrCreate('local:session')]);
+    const pa = policy(), pb = policy();
+    if (preblocked) pa.blocks.add(ib.fingerprint);
+    const binding = randomIdentityToken(webcrypto);
+    const a = new ProtectedSocialSession({ channel: ca, binding, identity: ia, policy: pa.policy,
+        expectedFingerprint: pinMismatch ? randomIdentityToken(webcrypto) : ib.fingerprint });
+    const b = new ProtectedSocialSession({ channel: cb, binding: differentBinding ? randomIdentityToken(webcrypto) : binding,
+        identity: ib, policy: pb.policy, expectedFingerprint: ia.fingerprint });
+    t.after(() => { a.close(); b.close(); });
+    return { a, b, ca, cb, ia, ib, pa, pb };
+}
+async function start(pair) {
+    await Promise.all([pair.a.start({ allowIdentityDisclosure: true }), pair.b.start({ allowIdentityDisclosure: true })]);
+}
+async function consent(pair) {
+    await start(pair);
+    await waitFor(() => pair.a.state === 'awaiting-consent' && pair.b.state === 'awaiting-consent');
+    assert.equal(await pair.a.accept(), true);
+    assert.equal(await pair.a.sendText('not yet'), false);
+    assert.equal(await pair.b.accept(), true);
+    await waitFor(() => pair.a.state === 'active' && pair.b.state === 'active');
+}
+
+test('Both verified identities and both local consents are required before content; blocking closes the session', async t => {
+    const p = await pair(t);
+    assert.equal(await p.a.sendText('no'), false);
+    assert.equal(p.ca.sent.length, 0);
+    await consent(p);
+    assert.equal(p.a.remoteIdentity.fingerprint, p.ib.fingerprint);
+    assert.equal(p.b.remoteIdentity.fingerprint, p.ia.fingerprint);
+    const received = [];
+    p.b.addEventListener('text', event => received.push(event.detail));
+    assert.equal(await p.a.sendText('Bonjour 🐱'), true);
+    await waitFor(() => received.length === 1);
+    assert.deepEqual(received, ['Bonjour 🐱']);
+    p.pb.blocks.add(p.ia.fingerprint);
+    await p.b.recheckPolicy();
+    assert.equal(p.b.state, 'closed');
+    await waitFor(() => p.a.state === 'closed');
+    assert.equal(await p.a.sendText('blocked'), false);
+    assert.equal(p.cb.sent.some(frame => frame.type === 'blocked'), false);
+});
+
+test('Ghost, disabled social, blocked identity, channel mismatch and pinned identity mismatch deny sessions', async t => {
+    for (const options of [{ differentBinding: true }, { pinMismatch: true }, { preblocked: true }]) {
+        const p = await pair(t, options);
+        await start(p);
+        await waitFor(() => p.a.state === 'closed' && p.b.state === 'closed');
+    }
+    const ghost = await pair(t);
+    ghost.pa.settings.ghost = true;
+    await start(ghost);
+    await waitFor(() => ghost.b.state === 'closed');
+    assert.equal(ghost.ca.sent.length, 0);
+    const disabled = await pair(t);
+    disabled.pa.settings.socialEnabled = false;
+    await start(disabled);
+    await waitFor(() => disabled.b.state === 'closed');
+    assert.equal(disabled.ca.sent.length, 0);
+});
+
+test('An unsolicited or replayed frame closes only the dedicated social session', async t => {
+    const p = await pair(t);
+    await p.a.start({ allowIdentityDisclosure: true });
+    assert.equal(p.b.state, 'idle');
+    assert.equal(p.cb.sent.length, 0);
+    await p.b.start({ allowIdentityDisclosure: true });
+    await waitFor(() => p.a.state === 'awaiting-consent' && p.b.state === 'awaiting-consent');
+    const proof = p.ca.sent.find(frame => frame.type === 'proof');
+    p.ca.send(JSON.stringify(proof));
+    await waitFor(() => p.b.state === 'closed');
+    assert.equal(p.a.state, 'closed');
+    const premature = await pair(t);
+    await start(premature);
+    await waitFor(() => premature.b.state === 'awaiting-consent');
+    premature.ca.send(JSON.stringify({ version: 1, type: 'text', text: 'not accepted' }));
+    await waitFor(() => premature.b.state === 'closed');
+});
+
+test('Policy changes deny inbound content even before the periodic revocation check', async t => {
+    const p = await pair(t);
+    await consent(p);
+    let received = false;
+    p.b.addEventListener('text', () => { received = true; });
+    p.pb.settings.ghost = true;
+    await p.a.sendText('must not arrive');
+    await waitFor(() => p.b.state === 'closed');
+    assert.equal(received, false);
+});
+
+test('RTC binding is symmetric, channel-specific and requires negotiated reliable transport', async () => {
+    const desc = byte => ({ sdp: 'v=0\r\na=fingerprint:sha-256 ' + Array(32).fill(byte).join(':') + '\r\n' });
+    const a = { connectionState: 'connected', currentLocalDescription: desc('AA'), currentRemoteDescription: desc('BB') };
+    const b = { ...a, currentLocalDescription: a.currentRemoteDescription, currentRemoteDescription: a.currentLocalDescription };
+    const [ca, cb] = channels();
+    assert.equal(await deriveRtcBinding(a, ca), await deriveRtcBinding(b, cb));
+    cb.id = 5;
+    assert.notEqual(await deriveRtcBinding(a, ca), await deriveRtcBinding(b, cb));
+    cb.ordered = false;
+    await assert.rejects(deriveRtcBinding(b, cb));
+    await assert.rejects(deriveRtcBinding({ ...a, currentRemoteDescription: desc('AA') }, ca));
+});

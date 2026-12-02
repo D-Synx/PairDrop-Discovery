@@ -1,4 +1,4 @@
-const cacheVersion = 'v1.11.3-discovery-protection-2';
+const cacheVersion = 'v1.11.3-discovery-protection-3';
 const cacheTitle = `pairdrop-cache-${cacheVersion}`;
 const relativePathsToCache = [
     './',
@@ -11,6 +11,7 @@ const relativePathsToCache = [
     'scripts/discovery/radar-effects.js',
     'scripts/discovery/identity.js',
     'scripts/discovery/protection.js',
+    'scripts/discovery/social-session.js',
     'images/discovery/avatars/cat.svg',
     'images/discovery/avatars/fox.svg',
     'images/discovery/avatars/wolf.svg',

@@ -19,9 +19,9 @@
 
 ## Foundation progress
 
-[CI run 46815810295](https://github.com/D-Synx/PairDrop-Discovery/actions/runs/46815810295) passed Node 22/24, dependency audit and all eight Chromium/Firefox browser tests. The persistent cryptographic identity test also passed on macOS WebKit; WebRTC-dependent WebKit checks remain unresolved. No alpha release yet.
+[CI run 46816789514](https://github.com/D-Synx/PairDrop-Discovery/actions/runs/46816789514) passed Node 22/24, dependency audit and nine of nine Chromium/Firefox tests. Both WebKit jobs passed five of nine tests, including identity and persistent blocklist; the four WebRTC-dependent scenarios remain unresolved. No alpha release yet.
 
-The `discovery/0.3-protection` branch contains the scoped identity vault and now adds a persistent local blocklist, atomic cross-tab privacy settings and a deny-by-default social admission policy. Blocks use verified scoped fingerprints; otherwise requests still require explicit consent. These primitives are not yet wired to live traffic or exposed in the application. No social discovery or Ghost mode is enabled. New tests pending. See the [protection foundation](docs/discovery-protection.md).
+The `discovery/0.3-protection` branch now adds a dedicated experimental social-session module: DTLS/channel-bound identity proofs, mutual consent, bounded text frames, policy checks and closure on revocation. A real WebRTC integration test and unit tests have been added. The new protocol is not initialized in the application, and Classic remains unchanged. Results pending. See the [protected session design](docs/discovery-social-session.md).
 
 ## What is PairDrop Discovery?
 

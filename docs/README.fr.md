@@ -11,9 +11,9 @@
 
 ## Avancement Foundation
 
-Le [lancement 46815810295](https://github.com/D-Synx/PairDrop-Discovery/actions/runs/46815810295) valide Node 22/24, l'audit npm et les huit tests Chromium/Firefox. Le test d'identité cryptographique persistante passe aussi sous WebKit macOS ; les tests WebRTC WebKit restent à résoudre. Pas encore de release alpha.
+Le [lancement 46816789514](https://github.com/D-Synx/PairDrop-Discovery/actions/runs/46816789514) valide Node 22/24, l'audit npm et neuf tests sur neuf sous Chromium/Firefox. Les deux environnements WebKit valident cinq tests sur neuf, dont l'identité et la liste de blocage persistante ; les quatre scénarios WebRTC restent en échec. Pas encore de release alpha.
 
-La branche `discovery/0.3-protection` comprend le module d'identité par périmètre et ajoute une liste de blocage locale persistante, des préférences de confidentialité atomiques entre onglets et une politique de refus par défaut. Les blocages utilisent les empreintes vérifiées par périmètre ; les autres demandes exigent encore un consentement explicite. Ces modules ne sont pas encore raccordés aux échanges réels ni exposés dans l'application. Ni la découverte sociale ni Ghost ne sont activés. Nouveaux tests en attente. Voir la [documentation de protection](discovery-protection.md).
+La branche `discovery/0.3-protection` ajoute un module expérimental de session sociale dédiée : preuves d'identité liées au canal DTLS, consentement mutuel, messages texte bornés, contrôle de la politique et fermeture sur révocation. Des tests unitaires et un test d'intégration WebRTC réel sont ajoutés. Le protocole n'est pas initialisé dans l'application ; Classic reste inchangé. Résultats en attente. Voir la [documentation des sessions protégées](discovery-social-session.md).
 
 ## Le projet
 

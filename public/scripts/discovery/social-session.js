@@ -71,7 +71,7 @@ export class ProtectedSocialSession extends EventTarget {
     #timeoutMs; #onMessage; #onClose; #onError;
 
     constructor({ channel, binding, transportKey, identity, policy, expectedFingerprint, crypto = globalThis.crypto,
-        admission = socialAdmission, timeoutMs = 60000 } = {}) {
+        admission = socialAdmission, timeoutMs = 60000, initialFrame = null } = {}) {
         super();
         if (!channel || channel.readyState !== 'open' || channel.label !== SOCIAL_CHANNEL ||
             channel.ordered !== true || channel.maxPacketLifeTime !== null || channel.maxRetransmits !== null ||
@@ -100,6 +100,7 @@ export class ProtectedSocialSession extends EventTarget {
         // Bound the lifetime of an unstarted or unconsented session as well.
         this.#deadline = setTimeout(() => this.close('consent-timeout'), timeoutMs);
         if (!this.#lease) this.close('admission-limited');
+        else if (initialFrame !== null) this.#receive(initialFrame);
     }
 
     get state() { return this.#state; }

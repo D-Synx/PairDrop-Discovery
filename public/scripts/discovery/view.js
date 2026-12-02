@@ -178,6 +178,7 @@ class DiscoveryView {
         Events.fire('resize');
         Events.fire('redraw-canvas');
         this.updateRailGeometry();
+        Events.fire('discovery-view-changed', this.enabled);
     }
 
     renderName() {

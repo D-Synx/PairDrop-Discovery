@@ -1,6 +1,6 @@
 # Discovery 0.3 — Local blocklist and protection policy
 
-Development-only module. Not loaded by the application and not yet connected to a transport. It is not a functional Ghost mode or a modification of Classic transfers.
+Experimental protection integrated with explicitly paired-device social sessions on the development branch. Ghost affects this social channel only; Classic transfers and network presence remain unchanged.
 
 ## Durable protection state
 
@@ -17,3 +17,5 @@ The settings, blocklist and decision function passed their isolation tests on Ch
 The preceding [CI run 46815810295](https://github.com/D-Synx/PairDrop-Discovery/actions/runs/46815810295) passed Node 22/24, dependency audit, all eight Chromium and Firefox scenarios and the macOS WebKit identity scenario. Its WebRTC-dependent WebKit checks still fail. The new tests cover default denial, consent gating, storage errors, real IndexedDB persistence, cross-tab writes, signed identities, capacity and scoped isolation. New results pending.
 
 Next, validate the dedicated transport implementation, add bounded anti-spam controls and capability negotiation, and provide explicit user controls. Keep the public social protocol disabled until these steps have been integrated and reviewed.
+
+The paired-session panel now exposes real settings and unblock operations. Blocking a verified identity closes the local conversation first and persists the scoped fingerprint; a storage failure is reported. Same-origin BroadcastChannel hints and periodic fresh reads propagate settings to other tabs. Public discovery is still disabled. See [paired-session integration](discovery-social-session.md). New end-to-end results pending.

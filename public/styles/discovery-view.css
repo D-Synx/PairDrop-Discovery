@@ -461,3 +461,47 @@ body.discovery-view x-peer:focus-visible { outline: 3px solid var(--discovery-ac
     #discovery-radar-effects .discovery-sweep,
     #discovery-radar-effects .discovery-pulse { opacity: 0 !important; }
 }
+
+/* Paired-device social preview, isolated from the Classic cards. */
+.discovery-protection-card {
+    margin: 12px 0;
+    padding: 12px;
+    border: 1px solid var(--discovery-border);
+    border-radius: 16px;
+    background: var(--discovery-surface);
+    color: var(--discovery-ink);
+    overflow-wrap: anywhere;
+}
+.discovery-protection-card summary {
+    min-height: 44px;
+    padding: 10px 4px;
+    color: var(--discovery-accent);
+    font-weight: 600;
+    cursor: pointer;
+}
+.discovery-protection-settings { display: flex; flex-wrap: wrap; gap: 8px; }
+.discovery-protection-card button,
+.discovery-protection-card select,
+.discovery-protection-card textarea {
+    font: inherit;
+    min-height: 44px;
+    max-width: 100%;
+    border: 1px solid var(--discovery-border);
+    border-radius: 10px;
+    padding: 8px 12px;
+    background: var(--discovery-radar);
+    color: var(--discovery-ink);
+    margin: 4px 0;
+}
+.discovery-protection-card select,
+.discovery-protection-card textarea { width: 100%; }
+.discovery-protection-card button { cursor: pointer; margin-inline-end: 4px; }
+.discovery-protection-card button:disabled { opacity: .6; cursor: default; }
+.discovery-protection-card :focus-visible { outline: 3px solid var(--discovery-accent); outline-offset: 2px; }
+#discovery-social-session { border-top: 1px solid var(--discovery-border); margin: 10px 0; padding-top: 10px; }
+.discovery-fingerprint { font-family: monospace; font-size: 13px; overflow-wrap: anywhere; }
+#discovery-social-log { max-height: 180px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
+#discovery-social-log p { padding: 8px; border-radius: 8px; background: var(--discovery-radar); }
+#discovery-blocklist { list-style: none; padding: 0; margin: 8px 0; max-height: 280px; overflow: auto; }
+#discovery-blocklist li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; border-top: 1px solid var(--discovery-border); padding: 6px 0; }
+#discovery-blocklist li span { flex: 1 1 180px; min-width: 0; }

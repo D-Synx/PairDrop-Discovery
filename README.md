@@ -19,9 +19,9 @@
 
 ## Foundation progress
 
-[CI run 46823316040](https://github.com/D-Synx/PairDrop-Discovery/actions/runs/46823316040) passed Node 22/24, dependency audit and ten of ten Chromium/Firefox tests, including protected WebRTC sessions. Both WebKit jobs passed five of ten; transport establishment remains unresolved. No alpha release yet.
+[CI run 46828412981](https://github.com/D-Synx/PairDrop-Discovery/actions/runs/46828412981) passed Node 22/24, dependency audit and the Chromium/Firefox browser jobs; WebKit was still running when inspected. No alpha release yet.
 
-The `discovery/0.3-protection` branch now adds authenticated capability negotiation and bounded local anti-spam admission to the experimental v2 social protocol. Concurrent sessions and text rates are limited per local transport and verified identity; no automatic identity disclosure or public advertising is enabled. The protocol is not initialized in the application. New regression tests are pending. See the [protected session design](docs/discovery-social-session.md).
+The `discovery/0.3-protection` branch adds a working-code preview of paired-device private conversations: explicit invitations, bilateral verified-key consent, Ghost settings, local blocking and unblocking, cross-tab policy refresh and a bounded temporary message log. It uses a dedicated social channel on an existing paired WebRTC connection; public discovery and Bluetooth remain disabled. The integration tests are pending, and Classic stays available. See the [protected session design](docs/discovery-social-session.md).
 
 ## What is PairDrop Discovery?
 

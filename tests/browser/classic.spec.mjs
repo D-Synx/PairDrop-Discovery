@@ -260,3 +260,55 @@ test('Discovery radar follows real peer connections and keeps the original text 
         await peers.close();
     }
 });
+
+test('Paired social preview uses real invitation, bilateral consent, text and blocking without closing Classic', async ({ browser }, info) => {
+    const peers = await pair(browser, info);
+    const { a, b } = peers;
+    try {
+        await a.bringToFront();
+        await a.locator('#pair-device').click();
+        const key = (await a.locator('#pair-device-dialog .key').innerText()).replace(/\D/g, '');
+        expect(key).toMatch(/^\d{6}$/);
+        // Use the application's genuine pairing event, server exchange and storage.
+        await b.evaluate(key => Events.fire('pair-device-join', key), key);
+        for (const page of [a, b]) {
+            await expect.poll(() => page.evaluate(async () => (await PersistentStorage.getAllRoomSecrets()).length)).toBe(1);
+            await expect(page.locator('#pair-device-dialog[show]')).toHaveCount(0);
+            await page.locator('#discovery-view-toggle').click();
+            await page.locator('#discovery-protection summary').click();
+            await expect(page.locator('#discovery-social-enabled')).toBeEnabled();
+            await page.locator('#discovery-social-enabled').check();
+            await expect(page.locator('#discovery-social-peer option')).toHaveCount(2);
+        }
+        await a.locator('#discovery-social-peer').selectOption({ index: 1 });
+        await a.locator('#discovery-social-invite').click();
+        await expect(b.locator('#discovery-social-accept-invite')).toBeVisible();
+        await b.locator('#discovery-social-accept-invite').click();
+        for (const page of [a, b]) {
+            await expect(page.locator('#discovery-social-consent')).toBeVisible();
+            await expect(page.locator('#discovery-social-fingerprint')).toContainText(/[0-9a-f]{64}/);
+        }
+        await a.locator('#discovery-social-consent').click();
+        await expect(a.locator('#discovery-social-chat')).toBeHidden();
+        await b.locator('#discovery-social-consent').click();
+        for (const page of [a, b]) await expect(page.locator('#discovery-social-chat')).toBeVisible();
+        await a.locator('#discovery-social-text').fill('Protected paired text 🐱');
+        await a.locator('#discovery-social-send').click();
+        await expect(b.locator('#discovery-social-log')).toContainText('Protected paired text 🐱');
+        await b.locator('#discovery-social-block').click();
+        for (const page of [a, b]) {
+            await expect(page.locator('#discovery-social-session')).toBeHidden();
+            await expect(page.locator('x-peer')).toHaveCount(1);
+        }
+        await expect(b.locator('#discovery-blocklist li')).toHaveCount(1);
+        await b.locator('#discovery-ghost').check();
+        await expect(b.locator('#discovery-social-invite')).toBeDisabled();
+        await b.reload();
+        await expect(b.locator('#discovery-view-toggle')).toHaveAttribute('aria-pressed', 'true');
+        await b.locator('#discovery-protection summary').click();
+        await expect(b.locator('#discovery-ghost')).toBeChecked();
+        await expect(b.locator('#discovery-blocklist li')).toHaveCount(1);
+        await b.locator('#discovery-blocklist li button').click();
+        await expect(b.locator('#discovery-blocklist li')).toHaveCount(0);
+    } finally { await peers.close(); }
+});

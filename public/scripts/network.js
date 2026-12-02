@@ -734,27 +734,28 @@ class RTCPeer extends Peer {
     _connect() {
         if (!this._conn || this._conn.signalingState === "closed") this._openConnection();
 
-        if (this._isCaller) {
-            this._openChannel();
-        }
-        else {
-            const connection = this._conn;
-            connection.ondatachannel = ({ channel }) => {
-                if (this._conn !== connection) return;
-                // The datachannel event may occur while the channel is still connecting.
-                const onOpen = () => {
-                    if (this._conn === connection && channel.readyState === 'open') {
-                        this._onChannelOpened({ channel });
-                    }
-                };
-                if (channel.readyState === 'open') onOpen();
-                else channel.addEventListener('open', onOpen, { once: true });
-            };
-        }
+        if (this._isCaller) this._openChannel();
     }
 
     _openConnection() {
         this._conn = new RTCPeerConnection(this.rtcConfig);
+        const connection = this._conn;
+        connection.ondatachannel = ({ channel }) => {
+            if (this._conn !== connection) { channel.close(); return; }
+            if (channel.label === 'pairdrop-discovery-social-v2') {
+                const offer = { peer: this, connection, channel, handled: false };
+                Events.fire('discovery-social-channel', offer);
+                if (!offer.handled) channel.close();
+                return;
+            }
+            if (channel.label !== 'data-channel' || this._isCaller) { channel.close(); return; }
+            // Never replace the Classic channel with an unknown or social channel.
+            const onOpen = () => {
+                if (this._conn === connection && channel.readyState === 'open') this._onChannelOpened({ channel });
+            };
+            if (channel.readyState === 'open') onOpen();
+            else channel.addEventListener('open', onOpen, { once: true });
+        };
         // Each connection owns its signaling queue; never reuse candidates across connections.
         this._signaling = { connection: this._conn, pendingIce: [], tail: Promise.resolve() };
         this._conn.onicecandidate = e => this._onIceCandidate(e);
@@ -839,9 +840,9 @@ class RTCPeer extends Peer {
     _onChannelOpened(event) {
         console.log('RTC: channel opened with', this._peerId);
         const channel = event.channel || event.target;
-        if (channel.readyState !== 'open' || this._channel === channel) return;
+        if (channel.label !== 'data-channel' || channel.readyState !== 'open' || this._channel === channel) return;
         channel.binaryType = 'arraybuffer';
-        channel.onmessage = e => this._onMessage(e.data);
+        channel.onmessage = e => { if (this._channel === channel) this._onMessage(e.data); };
         channel.onclose = _ => this._onChannelClosed();
         this._channel = channel;
         Events.on('beforeunload', e => this._onBeforeUnload(e));
@@ -849,9 +850,34 @@ class RTCPeer extends Peer {
         Events.fire('peer-connected', {peerId: this._peerId, connectionHash: this.getConnectionHash()});
     }
 
+    getDiscoveryTransport() {
+        if (!this._isConnected() || this._conn?.connectionState !== 'connected' ||
+            !this._isPaired() || this._isSameBrowser()) return null;
+        const secret = this._getPairSecret();
+        if (typeof secret !== 'string' || secret.length !== 256) return null;
+        return { connection: this._conn, secret };
+    }
+
+    sendDiscoveryControl(action, token) {
+        if (!this.getDiscoveryTransport()) return false;
+        this.sendJSON({ type: 'discovery-social-control', version: 2, action, token });
+        return true;
+    }
+
     _onMessage(message) {
         if (typeof message === 'string') {
-            console.log('RTC:', JSON.parse(message));
+            let frame;
+            try { frame = JSON.parse(message); } catch { return; }
+            if (!frame || typeof frame !== 'object' || Array.isArray(frame)) return;
+            if (frame.type === 'discovery-social-control') {
+                // Older clients ignore this new control type. No social channel is
+                // created until the remote user explicitly acknowledges an invite.
+                if (message.length <= 512 && this.getDiscoveryTransport()) {
+                    Events.fire('discovery-social-control', { peer: this, connection: this._conn, frame });
+                }
+                return;
+            }
+            console.log('RTC:', frame);
         }
         super._onMessage(message);
     }

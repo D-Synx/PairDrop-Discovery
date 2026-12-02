@@ -70,6 +70,18 @@ class PairDrop {
         // The optional presentation layer must not block Classic initialization.
         try {
             if (typeof DiscoveryView === "function") this.discoveryView = new DiscoveryView();
+            if (this.discoveryView) {
+                import(new URL('scripts/discovery/social-controller.js', document.baseURI).href)
+                    .then(({ DiscoverySocialController }) => {
+                        this.discoverySocial = new DiscoverySocialController({
+                            peersManager: this.peers,
+                            getPairEntry: secret => PersistentStorage.getRoomSecretEntry(secret),
+                            translate: key => Localization.getTranslation('discovery.' + key)
+                        });
+                        this.discoverySocial.setViewEnabled(this.discoveryView.enabled);
+                    })
+                    .catch(error => console.warn('Discovery protection unavailable', error));
+            }
         } catch (error) {
             console.warn("Discovery preview unavailable", error);
         }

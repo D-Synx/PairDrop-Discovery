@@ -11,9 +11,9 @@
 
 ## Avancement Foundation
 
-Le [lancement 46823316040](https://github.com/D-Synx/PairDrop-Discovery/actions/runs/46823316040) valide Node 22/24, l'audit npm et dix tests sur dix sous Chromium/Firefox, dont les sessions WebRTC protégées. Les deux environnements WebKit valident cinq tests sur dix ; l'établissement WebRTC reste à résoudre. Pas encore de release alpha.
+Le [lancement 46828412981](https://github.com/D-Synx/PairDrop-Discovery/actions/runs/46828412981) valide Node 22/24, l'audit npm et les tests Chromium/Firefox ; WebKit était encore en cours lors de la vérification. Pas encore de release alpha.
 
-La branche `discovery/0.3-protection` ajoute la négociation authentifiée des capacités et des limites anti-spam locales au protocole social expérimental v2. Les sessions simultanées et le débit des messages sont bornés par transport local et identité vérifiée. Aucune diffusion publique ni divulgation automatique d'identité ; le protocole n'est pas initialisé dans l'application. Nouveaux tests en attente. Voir la [documentation des sessions protégées](discovery-social-session.md).
+La branche `discovery/0.3-protection` ajoute un aperçu expérimental codé des conversations privées entre appareils appairés : invitations explicites, consentement mutuel après vérification des clés, réglages Ghost, blocage et déblocage locaux, actualisation entre onglets et journal de messages temporaire borné. Le canal social est dédié sur une connexion WebRTC appairée existante ; la découverte publique et Bluetooth restent désactivés. Tests d'intégration en attente. Classic reste disponible. Voir la [documentation des sessions protégées](discovery-social-session.md).
 
 ## Le projet
 

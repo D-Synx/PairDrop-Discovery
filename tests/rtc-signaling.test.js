@@ -80,6 +80,7 @@ test('Receiver announces a data channel only after it becomes open', () => {
     peer._onChannelOpened = () => opened++;
     peer._connect();
     const channel = {
+        label: 'data-channel',
         readyState: 'connecting',
         addEventListener(type, handler, options) {
             assert.equal(type, 'open');
@@ -92,4 +93,13 @@ test('Receiver announces a data channel only after it becomes open', () => {
     channel.readyState = 'open';
     onOpen();
     assert.equal(opened, 1);
+});
+
+test('Unknown incoming channel cannot replace Classic', () => {
+    const { peer } = fixture();
+    peer._isCaller = false;
+    let closed = false;
+    peer._onChannelOpened = () => assert.fail('Unexpected Classic channel replacement');
+    peer._conn.ondatachannel({ channel: { label: 'unexpected', close() { closed = true; } } });
+    assert.equal(closed, true);
 });

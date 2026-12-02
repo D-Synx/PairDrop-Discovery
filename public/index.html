@@ -194,6 +194,42 @@
                 </section>
             </div>
             <p class="discovery-safety" data-i18n-key="discovery.safety" data-i18n-attrs="text"></p>
+            <details id="discovery-protection" class="discovery-protection-card" hidden>
+                <summary data-i18n-key="discovery.protection-title" data-i18n-attrs="text"></summary>
+                <p data-i18n-key="discovery.protection-description" data-i18n-attrs="text"></p>
+                <div class="discovery-protection-settings">
+                    <label class="discovery-details-control">
+                        <input type="checkbox" id="discovery-social-enabled" disabled>
+                        <span data-i18n-key="discovery.social-enabled" data-i18n-attrs="text"></span>
+                    </label>
+                    <label class="discovery-details-control">
+                        <input type="checkbox" id="discovery-ghost" disabled>
+                        <span data-i18n-key="discovery.ghost" data-i18n-attrs="text"></span>
+                    </label>
+                </div>
+                <p id="discovery-protection-status" role="status" aria-live="polite"></p>
+                <label for="discovery-social-peer" data-i18n-key="discovery.social-peer" data-i18n-attrs="text"></label>
+                <select id="discovery-social-peer" disabled></select>
+                <button id="discovery-social-invite" type="button" disabled data-i18n-key="discovery.social-invite" data-i18n-attrs="text"></button>
+                <div id="discovery-social-session" hidden>
+                    <p id="discovery-social-partner"></p>
+                    <p id="discovery-social-status" role="status" aria-live="polite"></p>
+                    <p id="discovery-social-fingerprint" class="discovery-fingerprint" hidden></p>
+                    <button id="discovery-social-accept-invite" type="button" hidden data-i18n-key="discovery.accept-invite" data-i18n-attrs="text"></button>
+                    <button id="discovery-social-consent" type="button" hidden data-i18n-key="discovery.accept-session" data-i18n-attrs="text"></button>
+                    <div id="discovery-social-chat" hidden>
+                        <div id="discovery-social-log" role="log" aria-live="polite" data-i18n-key="discovery.social-log" data-i18n-attrs="aria-label"></div>
+                        <label for="discovery-social-text" data-i18n-key="discovery.social-message" data-i18n-attrs="text"></label>
+                        <textarea id="discovery-social-text" maxlength="4096" rows="3"></textarea>
+                        <button id="discovery-social-send" type="button" data-i18n-key="discovery.social-send" data-i18n-attrs="text"></button>
+                    </div>
+                    <button id="discovery-social-block" type="button" hidden data-i18n-key="discovery.block-peer" data-i18n-attrs="text"></button>
+                    <button id="discovery-social-close" type="button" data-i18n-key="discovery.close-session" data-i18n-attrs="text"></button>
+                </div>
+                <h2 data-i18n-key="discovery.blocklist-title" data-i18n-attrs="text"></h2>
+                <p id="discovery-blocklist-empty" data-i18n-key="discovery.blocklist-empty" data-i18n-attrs="text"></p>
+                <ul id="discovery-blocklist"></ul>
+            </details>
             <div class="discovery-devices-toolbar">
                 <h2 id="discovery-peers-heading" tabindex="-1" data-i18n-key="discovery.devices" data-i18n-attrs="text"></h2>
                 <label class="discovery-details-control">

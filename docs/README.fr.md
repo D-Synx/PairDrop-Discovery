@@ -11,9 +11,9 @@
 
 ## Avancement Foundation
 
-Le [lancement 46808368387](https://github.com/D-Synx/PairDrop-Discovery/actions/runs/46808368387) valide Node 22/24, l'audit npm et les six tests Chromium/Firefox, dont le radar interactif, les détails locaux et les transferts réels. WebKit macOS valide l'interface seule mais pas WebRTC ; le job Linux a été annulé. Pas encore de release alpha.
+Le [lancement 46815205593](https://github.com/D-Synx/PairDrop-Discovery/actions/runs/46815205593) valide Node 22/24, l'audit npm et les sept tests Chromium/Firefox, dont les animations du radar et les transferts réels. WebKit macOS valide les trois tests d'interface mais pas WebRTC ; WebKit Linux était encore en cours lors de la vérification. Pas encore de release alpha.
 
-La branche `discovery/0.2-interface` ajoute 28 particules décoratives, un balayage lent, des ondes et un réglage local persistant des animations. Les effets s'arrêtent hors de Discovery, hors écran, lorsque le document est masqué ou si la réduction des animations est demandée. Les repères des appareils réels restent indépendants. Le catalogue d'avatars est inchangé. Le serveur vérifie désormais l’appartenance effective aux salons pour les relais et les modifications de salons secrets, et rejette les messages mal formés. C’est un préalable à Ghost, pas une protection complète. Aucun protocole Ghost ou social n'est activé. Tests d'animation et d'autorisation en attente. Voir la [spécification UI](discovery-ui-spec.md).
+La branche 0.2 comprend le radar interactif et animé, la navigation responsive et les autorisations de salons. La nouvelle branche `discovery/0.3-protection` ajoute un module autonome d'identité pseudonyme par périmètre, fondé sur Web Crypto et IndexedDB, avec clés privées non exportables et défis signés, temporaires et à usage unique. Aucune identité n'est diffusée ; ni la découverte sociale ni Ghost ne sont activés. Nouveaux tests unitaires et navigateur en attente. Voir la [documentation d'identité](discovery-identity.md) et la [spécification UI](discovery-ui-spec.md).
 
 ## Le projet
 

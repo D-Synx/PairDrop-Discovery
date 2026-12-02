@@ -185,6 +185,7 @@
     }
 ,
     "discovery": {
+        "protection-saving": "Saving protection settings…",
         "protection-title": "Ghost Protection · paired conversations",
         "protection-description": "Experimental private sessions with already paired devices. Both users must open this panel, enable conversations, accept the invitation and confirm the verified key. Inviting or accepting an invitation consents to disclosing a pairing-scoped pseudonymous key. Closing this panel or switching to Classic stops social sessions. Ghost does not hide Classic presence or radio signals.",
         "social-enabled": "Enable paired conversations",

@@ -35,6 +35,8 @@ export class DiscoverySocialController {
         this.attempts = [];
         this.refreshVersion = 0;
         this.writing = false;
+        this.pendingSettings = null;
+        this.writeFailed = false;
         this.notice = '';
         this.peerSignature = '';
         this.blockSignature = '';
@@ -77,7 +79,7 @@ export class DiscoverySocialController {
     }
 
     runtime() { return this.viewEnabled && this.panel.open; }
-    enabled() { return this.runtime() && this.ready && this.settings.socialEnabled && !this.settings.ghost && !this.writing; }
+    enabled() { return this.runtime() && this.ready && this.settings.socialEnabled && !this.settings.ghost && !this.writing && !this.writeFailed; }
 
     setViewEnabled(enabled) {
         this.viewEnabled = enabled === true;
@@ -111,11 +113,11 @@ export class DiscoverySocialController {
     }
 
     async refresh() {
-        if (!this.runtime()) return;
+        if (!this.runtime() || this.writing) return;
         const version = ++this.refreshVersion;
         try {
             const [settings, blocks] = await Promise.all([this.store.getSettings(), this.store.list()]);
-            if (version !== this.refreshVersion || !this.runtime()) return;
+            if (version !== this.refreshVersion || !this.runtime() || this.writing) return;
             this.settings = settings;
             this.ready = true;
             this.renderBlocks(blocks);
@@ -136,20 +138,29 @@ export class DiscoverySocialController {
     }
 
     async writeSettings(patch) {
-        if (!this.ready || this.writing || !this.runtime()) return;
+        if (!this.ready || this.writing || !this.runtime()) { this.render(); return; }
+        // Render the requested state immediately, but never use it for admission.
+        // Invalidate all in-flight reads before starting a durable write.
         this.writing = true;
+        this.pendingSettings = { ...this.settings, ...patch };
+        this.refreshVersion++;
         if (patch.ghost === true || patch.socialEnabled === false) this.finish('policy-stopped');
         this.render();
         try {
             this.settings = await this.store.updateSettings(patch);
-            this.notifyChange();
+            this.writeFailed = false;
             this.notice = '';
+            this.notifyChange();
         } catch {
-            this.ready = false;
+            // A failed privacy change must not leave the local social gate open.
+            this.writeFailed = true;
             this.notice = 'storage-error';
             this.finish('storage-error');
         } finally {
+            this.pendingSettings = null;
+            this.ready = false;
             this.writing = false;
+            this.render();
             await this.refresh();
         }
     }
@@ -212,13 +223,15 @@ export class DiscoverySocialController {
     }
 
     render() {
-        this.social.checked = this.settings.socialEnabled;
-        this.ghost.checked = this.settings.ghost;
+        const displayed = this.pendingSettings || this.settings;
+        this.social.checked = displayed.socialEnabled;
+        this.ghost.checked = displayed.ghost;
         this.social.disabled = this.ghost.disabled = !this.ready || this.writing;
         this.renderPeers();
         this.select.disabled = !this.enabled() || !!this.record;
         element('discovery-social-invite').disabled = this.select.disabled || !this.select.value;
-        const status = this.notice || (!this.ready ? 'protection-loading' : this.settings.ghost
+        const status = this.writing ? 'protection-saving' : this.writeFailed ? 'storage-error'
+            : this.notice || (!this.ready ? 'protection-loading' : this.settings.ghost
             ? 'ghost-active' : this.settings.socialEnabled ? 'social-ready' : 'social-off');
         this.status.textContent = this.t(status);
         const r = this.record;
@@ -257,10 +270,10 @@ export class DiscoverySocialController {
     }
 
     async permitted(record) {
-        if (this.record !== record || !this.runtime() || !this.currentTransport(record)) return false;
+        if (this.record !== record || !this.enabled() || !this.currentTransport(record)) return false;
         try {
             const [entry, allowed] = await Promise.all([this.getPairEntry(record.secret), this.policy.canAdvertiseSocial()]);
-            return !!entry && allowed && this.record === record && this.runtime() && !!this.currentTransport(record);
+            return !!entry && allowed && this.record === record && this.enabled() && !!this.currentTransport(record);
         } catch { return false; }
     }
 
@@ -347,10 +360,16 @@ export class DiscoverySocialController {
                 channel.removeEventListener('close', failed);
                 channel.removeEventListener('error', failed);
                 const policy = {
-                    canAdvertiseSocial: async () => this.record === r && this.runtime() &&
-                        !!this.currentTransport(r) && await this.policy.canAdvertiseSocial(),
-                    assessVerifiedPeer: async identity => this.record === r && this.runtime() &&
-                        !!this.currentTransport(r) ? this.policy.assessVerifiedPeer(identity) : 'deny'
+                    canAdvertiseSocial: async () => {
+                        if (this.record !== r || !this.enabled() || !this.currentTransport(r)) return false;
+                        const allowed = await this.policy.canAdvertiseSocial();
+                        return allowed && this.record === r && this.enabled() && !!this.currentTransport(r);
+                    },
+                    assessVerifiedPeer: async identity => {
+                        if (this.record !== r || !this.enabled() || !this.currentTransport(r)) return 'deny';
+                        const decision = await this.policy.assessVerifiedPeer(identity);
+                        return this.record === r && this.enabled() && this.currentTransport(r) ? decision : 'deny';
+                    }
                 };
                 const session = new ProtectedSocialSession({ ...context, channel, identity, policy, initialFrame: buffered });
                 r.session = session;
@@ -422,15 +441,24 @@ export class DiscoverySocialController {
     async blockCurrent() {
         const r = this.record;
         const identity = r?.session?.remoteIdentity;
-        if (!identity) return;
-        // Close locally first, even if persistence fails. Never send a block reason.
+        if (!identity || this.writing) return;
+        // Prevent new admissions throughout the block transaction. Never send a block reason.
+        this.writing = true;
+        this.refreshVersion++;
         this.finish('session-closed');
         try {
             await this.store.block(identity);
             this.notifyChange();
             this.notice = 'peer-blocked';
-        } catch { this.notice = 'storage-error'; }
-        await this.refresh();
+        } catch {
+            this.writeFailed = true;
+            this.notice = 'storage-error';
+        } finally {
+            this.ready = false;
+            this.writing = false;
+            this.render();
+            await this.refresh();
+        }
     }
 
     finish(notice = '', notify = false) {

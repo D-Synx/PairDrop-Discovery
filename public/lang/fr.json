@@ -186,6 +186,7 @@
     }
 ,
     "discovery": {
+        "protection-saving": "Enregistrement des réglages de protection…",
         "protection-title": "Ghost Protection · conversations appairées",
         "protection-description": "Sessions privées expérimentales avec les appareils déjà appairés. Les deux utilisateurs doivent ouvrir ce panneau, activer les conversations, accepter l’invitation et confirmer la clé vérifiée. Inviter ou accepter une invitation autorise la divulgation d’une clé pseudonyme propre à l’appairage. Fermer ce panneau ou revenir à Classic arrête les sessions sociales. Ghost ne masque ni la présence Classic ni les signaux radio.",
         "social-enabled": "Activer les conversations appairées",

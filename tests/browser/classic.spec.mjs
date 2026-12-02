@@ -278,6 +278,8 @@ test('Paired social preview uses real invitation, bilateral consent, text and bl
             await page.locator('#discovery-protection summary').click();
             await expect(page.locator('#discovery-social-enabled')).toBeEnabled();
             await page.locator('#discovery-social-enabled').check();
+            await expect(page.locator('#discovery-social-enabled')).toBeEnabled();
+            await expect(page.locator('#discovery-social-peer')).toBeEnabled();
             await expect(page.locator('#discovery-social-peer option')).toHaveCount(2);
         }
         await a.locator('#discovery-social-peer').selectOption({ index: 1 });
@@ -302,6 +304,8 @@ test('Paired social preview uses real invitation, bilateral consent, text and bl
         }
         await expect(b.locator('#discovery-blocklist li')).toHaveCount(1);
         await b.locator('#discovery-ghost').check();
+        await expect(b.locator('#discovery-ghost')).toBeEnabled();
+        await expect(b.locator('#discovery-ghost')).toBeChecked();
         await expect(b.locator('#discovery-social-invite')).toBeDisabled();
         await b.reload();
         await expect(b.locator('#discovery-view-toggle')).toHaveAttribute('aria-pressed', 'true');

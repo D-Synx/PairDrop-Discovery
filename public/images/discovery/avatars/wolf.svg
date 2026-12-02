@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <title>wolf</title>
+  <rect width="120" height="120" rx="60" fill="#dae2ee"/>
+  <path d="M22 51L19 12 46 32M74 32L101 12 98 51" fill="#788ba8" stroke="#39485c" stroke-width="3"/><path d="M25 25L38 37 26 44M95 25L82 37 94 44" fill="#c6d1de"/>
+  <ellipse cx="60" cy="68" rx="43" ry="39" fill="#899bb5" stroke="#52445d" stroke-width="2"/>
+  <path d="M34 79L60 99 86 79Q78 105 60 108Q42 105 34 79" fill="#e9eef7"/>
+  <circle cx="43" cy="63" r="6.5" fill="#292638"/><circle cx="77" cy="63" r="6.5" fill="#292638"/>
+  <circle cx="41" cy="61" r="2" fill="#fff"/><circle cx="75" cy="61" r="2" fill="#fff"/>
+  <path d="M54 76Q60 72 66 76L60 83Z" fill="#594258"/><path d="M60 83Q55 90 50 85M60 83Q65 90 70 85" fill="none" stroke="#594258" stroke-width="2" stroke-linecap="round"/>
+</svg>

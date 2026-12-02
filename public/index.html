@@ -43,6 +43,7 @@
 
 <body translate="no">
     <header class="row-reverse wrap opacity-0">
+        <button type="button" id="discovery-view-toggle" aria-pressed="false" aria-controls="discovery-workspace" hidden>Discovery</button>
         <a href="#about" class="icon-button" data-i18n-key="header.about" data-i18n-attrs="title aria-label">
             <svg class="icon">
                 <use xlink:href="#info-outline"></use>
@@ -105,6 +106,51 @@
     </header>
     <!-- Center -->
     <div id="center" class="opacity-0">
+        <section id="discovery-workspace" aria-labelledby="discovery-heading" hidden>
+            <div class="discovery-intro">
+                <div>
+                    <p class="discovery-kicker" data-i18n-key="discovery.preview" data-i18n-attrs="text"></p>
+                    <h1 id="discovery-heading">PairDrop Discovery</h1>
+                    <p data-i18n-key="discovery.subtitle" data-i18n-attrs="text"></p>
+                </div>
+            </div>
+            <div class="discovery-overview">
+                <section class="discovery-card discovery-radar-card" aria-labelledby="discovery-radar-heading">
+                    <h2 id="discovery-radar-heading" data-i18n-key="discovery.radar" data-i18n-attrs="text"></h2>
+                    <div class="discovery-radar" aria-hidden="true">
+                        <svg viewBox="0 0 240 240" width="240" height="240">
+                            <circle class="discovery-ring" cx="120" cy="120" r="104"/>
+                            <circle class="discovery-ring" cx="120" cy="120" r="76"/>
+                            <circle class="discovery-ring" cx="120" cy="120" r="48"/>
+                            <path class="discovery-axis" d="M16 120H224M120 16V224"/>
+                            <g id="discovery-radar-dots"></g>
+                            <circle class="discovery-radar-center" cx="120" cy="120" r="28"/>
+                        </svg>
+                        <span id="discovery-radar-number">0</span>
+                    </div>
+                    <p class="discovery-count"><strong id="discovery-peer-count" aria-live="polite">0</strong> <span data-i18n-key="discovery.connected" data-i18n-attrs="text"></span></p>
+                    <p class="discovery-note" data-i18n-key="discovery.radar-note" data-i18n-attrs="text"></p>
+                </section>
+                <section class="discovery-card discovery-profile" aria-labelledby="discovery-profile-heading">
+                    <h2 id="discovery-profile-heading" data-i18n-key="discovery.profile" data-i18n-attrs="text"></h2>
+                    <img id="discovery-avatar-preview" src="images/discovery/avatars/cat.svg" width="88" height="88" alt="">
+                    <strong id="discovery-local-name" class="discovery-local-name"></strong>
+                    <label for="discovery-avatar" data-i18n-key="discovery.avatar-label" data-i18n-attrs="text"></label>
+                    <select id="discovery-avatar">
+                        <option value="cat" data-i18n-key="discovery.cat" data-i18n-attrs="text"></option>
+                        <option value="fox" data-i18n-key="discovery.fox" data-i18n-attrs="text"></option>
+                        <option value="wolf" data-i18n-key="discovery.wolf" data-i18n-attrs="text"></option>
+                        <option value="panda" data-i18n-key="discovery.panda" data-i18n-attrs="text"></option>
+                        <option value="otter" data-i18n-key="discovery.otter" data-i18n-attrs="text"></option>
+                        <option value="owl" data-i18n-key="discovery.owl" data-i18n-attrs="text"></option>
+                    </select>
+                    <button id="discovery-edit-name" type="button" data-i18n-key="discovery.edit-name" data-i18n-attrs="text"></button>
+                    <p class="discovery-note" data-i18n-key="discovery.local-only" data-i18n-attrs="text"></p>
+                </section>
+            </div>
+            <p class="discovery-safety" data-i18n-key="discovery.safety" data-i18n-attrs="text"></p>
+            <h2 id="discovery-peers-heading" data-i18n-key="discovery.devices" data-i18n-attrs="text"></h2>
+        </section>
         <!-- Peers -->
         <x-peers class="center grow-5"></x-peers>
         <x-no-peers class="center grow fade-in no-animation-on-load" data-i18n-key="instructions.no-peers" data-i18n-attrs="data-drop-bg">

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <title>fox</title>
+  <rect width="120" height="120" rx="60" fill="#ffe3be"/>
+  <path d="M20 52L16 13 47 33M73 33L104 13 100 52" fill="#e98f48" stroke="#744528" stroke-width="3"/><path d="M23 23L38 37 25 44M97 23L82 37 95 44" fill="#80574d"/>
+  <ellipse cx="60" cy="68" rx="43" ry="39" fill="#e98f48" stroke="#52445d" stroke-width="2"/>
+  <path d="M23 65Q43 60 60 92Q77 60 97 65Q91 100 60 105Q29 100 23 65" fill="#fff5df"/>
+  <circle cx="43" cy="63" r="6.5" fill="#292638"/><circle cx="77" cy="63" r="6.5" fill="#292638"/>
+  <circle cx="41" cy="61" r="2" fill="#fff"/><circle cx="75" cy="61" r="2" fill="#fff"/>
+  <path d="M54 76Q60 72 66 76L60 83Z" fill="#594258"/><path d="M60 83Q55 90 50 85M60 83Q65 90 70 85" fill="none" stroke="#594258" stroke-width="2" stroke-linecap="round"/>
+</svg>

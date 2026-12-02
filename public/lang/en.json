@@ -183,4 +183,26 @@
         "processing": "Processing…",
         "transferring": "Transferring…"
     }
+,
+    "discovery": {
+        "preview": "Experimental interface · 0.2",
+        "subtitle": "Discover connected devices and share using the existing PairDrop connection.",
+        "radar": "Discovery radar",
+        "connected": "connected devices",
+        "radar-note": "Schematic view only — no distance or location measurement.",
+        "profile": "Your local profile",
+        "avatar-label": "Choose an avatar",
+        "cat": "Cat",
+        "fox": "Fox",
+        "wolf": "Wolf",
+        "panda": "Panda",
+        "otter": "Otter",
+        "owl": "Owl",
+        "edit-name": "Edit display name",
+        "local-only": "Avatar and view preferences stay on this device. The existing display name is shared with connected peers.",
+        "safety": "Classic transfers remain active. Optional social discovery, Bluetooth scanning, chat and broadcasting are not enabled.",
+        "devices": "Connected devices",
+        "switch-classic": "Classic",
+        "switch-discovery": "Discovery"
+    }
 }

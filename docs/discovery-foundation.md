@@ -30,3 +30,7 @@ The standalone feature flags are not loaded by classic UI. All optional Discover
 ## Browser automation
 
 See [the browser regression guide](discovery-browser-tests.md). Added an isolated Playwright test matrix. [Run 46605394884](https://github.com/D-Synx/PairDrop-Discovery/actions/runs/46605394884) passed both Node jobs and the dependency gate, but failed browser readiness because the header selector matched two elements. A scoped readiness correction is pending CI validation. No real browser transfer or geometry test has yet passed; no alpha release.
+
+## Verified browser baseline and parallel preview
+
+[Run 46640490308](https://github.com/D-Synx/PairDrop-Discovery/actions/runs/46640490308) passed all Chromium/Firefox browser checks, Node 22/24 and production dependency audit. Linux and macOS WebKit geometry passed but the independent data-channel probe and transfer checks failed. The experimental Discovery 0.2 presentation layer is developed separately; this does not relax the Foundation release gates.

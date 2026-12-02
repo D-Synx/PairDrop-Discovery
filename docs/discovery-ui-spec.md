@@ -24,3 +24,7 @@ Use available width rather than device brand. Orientation must preserve current 
 Classic discovery and transfer are the first flow. Later chat, rooms, history and stations use a consistent bottom bar on mobile and the sidebar/rail at larger widths. Additional stations are reached through a mode selector.
 
 Desktop editable SVG concepts are in [the gallery](concepts/README.md). Phone portrait, tablet portrait/landscape and dark-mode image concepts have been approved in the project conversation; the raster files are not yet in the repository. The design is not itself a working UI.
+
+## 0.2 experimental implementation
+
+The development branch adds an opt-in visual layer around the existing connected peer list. It includes a schematic radar with a live count (maximum 24 decorative markers, not signal strength or distance), local display name, six bundled selectable SVG avatars and responsive cards. The first visit stays in Classic; the explicit view preference persists locally. The avatar is not transmitted. The original transfer controls, pairing and network remain unchanged by the view. Full sidebar/bottom navigation, social adapters, Ghost controls and native discovery remain later work. Browser and physical-device validation are pending.

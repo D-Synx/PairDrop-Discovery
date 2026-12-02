@@ -41,9 +41,11 @@ Independent GPL-3.0 fork of [PairDrop](https://github.com/schlagmichdoch/PairDro
 - [ ] Prepare feature flag and transport interfaces without changing classic behavior (disabled flags and passive capability inspection added; transport interface pending).
 - [ ] Document self-hosting and supported platforms; produce 0.1.0 Alpha only after tests pass.
 
-Initial engineering work: [foundation audit and regression gates](discovery-foundation.md) · [responsive interface specification](discovery-ui-spec.md). [CI run 46606858781](https://github.com/D-Synx/PairDrop-Discovery/actions/runs/46606858781) passed Node 22/24, the production dependency gate and Classic responsive geometry in all three browser engines. Chromium/Firefox peer connections reached the compose-dialog test; WebKit did not display a connected peer. Transfer tests remain blocking. The revised suite isolates text and file cases and records signaling diagnostics. Physical device tests and the remaining audit are still open.
+Initial engineering work: [foundation audit and regression gates](discovery-foundation.md) · [responsive interface specification](discovery-ui-spec.md). [CI run 46640490308](https://github.com/D-Synx/PairDrop-Discovery/actions/runs/46640490308) passed Node 22/24, dependency auditing, all Chromium/Firefox tests (including file SHA-256 integrity and consent), and Classic geometry on WebKit Linux/macOS. The independent WebKit local data-channel probe still fails on both platforms. WebKit transfers and physical-device tests remain release gates. An experimental 0.2 presentation branch may progress in parallel without enabling social protocols or merging to master.
 
 ## 0.2–0.4 — Discovery, identity and protection
+
+Experimental 0.2 work: opt-in Classic/Discovery view switch, local avatar catalog (six original SVGs), schematic radar sourced from the live connected-device list, and responsive cards. These changes are implemented on the development branch, not yet validated or released. No new social scanning or advertising is enabled.
 
 Provide a local profile with a nickname, optional cartoon animal avatar, and pseudonymous cryptographic identity. Include a free, locally bundled SVG avatar catalog with documented licensing. The information switch toggles displayed metadata; consent to advertise information is a separate setting. Connection indicators use icons/text in addition to colors.
 

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <title>owl</title>
+  <rect width="120" height="120" rx="60" fill="#e4defa"/>
+  <path d="M25 45L21 17 45 32M75 32L99 17 95 45" fill="#9e89c7" stroke="#50406f" stroke-width="3"/>
+  <ellipse cx="60" cy="68" rx="43" ry="39" fill="#b09bd3" stroke="#52445d" stroke-width="2"/>
+  <circle cx="43" cy="61" r="20" fill="#fff3d4"/><circle cx="77" cy="61" r="20" fill="#fff3d4"/>
+  <circle cx="43" cy="63" r="6.5" fill="#292638"/><circle cx="77" cy="63" r="6.5" fill="#292638"/>
+  <circle cx="41" cy="61" r="2" fill="#fff"/><circle cx="75" cy="61" r="2" fill="#fff"/>
+  <path d="M54 76H66L60 85Z" fill="#b87835"/>
+</svg>

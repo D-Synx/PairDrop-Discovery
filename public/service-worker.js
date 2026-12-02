@@ -1,4 +1,4 @@
-const cacheVersion = 'v1.11.3-discovery-foundation-peer-actions1';
+const cacheVersion = 'v1.11.3-discovery-preview-1';
 const cacheTitle = `pairdrop-cache-${cacheVersion}`;
 const relativePathsToCache = [
     './',
@@ -6,6 +6,14 @@ const relativePathsToCache = [
     'manifest.json',
     'styles/styles-main.css',
     'styles/styles-deferred.css',
+    'styles/discovery-view.css',
+    'scripts/discovery/view.js',
+    'images/discovery/avatars/cat.svg',
+    'images/discovery/avatars/fox.svg',
+    'images/discovery/avatars/wolf.svg',
+    'images/discovery/avatars/panda.svg',
+    'images/discovery/avatars/otter.svg',
+    'images/discovery/avatars/owl.svg',
     'scripts/browser-tabs-connector.js',
     'scripts/localization.js',
     'scripts/main.js',

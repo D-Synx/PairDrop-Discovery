@@ -19,7 +19,9 @@
 
 ## Foundation progress
 
-In [CI run 46639478416](https://github.com/D-Synx/PairDrop-Discovery/actions/runs/46639478416), Node 22/24, dependency audit, Classic responsive geometry and independent WebRTC diagnostics on Chromium/Firefox passed. Transfer tests on these two engines reached open dialogs, but asserted visibility on their zero-size host elements. The test selectors now target the visible dialog content. The independent Linux WebKit probe failed before PairDrop was involved; macOS WebKit has been added to the test matrix without removing Linux coverage. Browser transfer validation remains pending. See the [browser test guide](docs/discovery-browser-tests.md). No alpha release yet.
+[CI run 46640490308](https://github.com/D-Synx/PairDrop-Discovery/actions/runs/46640490308) passed Node 22/24, dependency audit and all four Chromium/Firefox browser tests, including WebRTC Unicode text, consent and SHA-256 file integrity. WebKit geometry passes on Linux and macOS; independent WebRTC probes and transfers remain failing. No alpha release yet.
+
+The `discovery/0.2-interface` development branch adds an opt-in Discovery preview with a real connected-device count, schematic radar, responsive cards, a local profile and six bundled animal avatars. Classic is the default on first visit. The preview does not enable Bluetooth scanning, social discovery or broadcasting. New browser checks are pending. See the [UI specification](docs/discovery-ui-spec.md).
 
 ## What is PairDrop Discovery?
 

@@ -184,4 +184,26 @@
         "processing": "En cours…",
         "transferring": "Transfert en cours…"
     }
+,
+    "discovery": {
+        "preview": "Interface expérimentale · 0.2",
+        "subtitle": "Découvrez les appareils connectés et partagez via la connexion PairDrop existante.",
+        "radar": "Radar de découverte",
+        "connected": "appareils connectés",
+        "radar-note": "Vue schématique uniquement — aucune mesure de distance ou de position.",
+        "profile": "Votre profil local",
+        "avatar-label": "Choisir un avatar",
+        "cat": "Chat",
+        "fox": "Renard",
+        "wolf": "Loup",
+        "panda": "Panda",
+        "otter": "Loutre",
+        "owl": "Chouette",
+        "edit-name": "Modifier le pseudonyme",
+        "local-only": "L’avatar et les préférences d’affichage restent sur cet appareil. Le pseudonyme existant est partagé avec les appareils connectés.",
+        "safety": "Les transferts Classic restent actifs. La découverte sociale facultative, la recherche Bluetooth, le chat et la diffusion ne sont pas activés.",
+        "devices": "Appareils connectés",
+        "switch-classic": "Classic",
+        "switch-discovery": "Discovery"
+    }
 }

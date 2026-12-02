@@ -7,13 +7,15 @@ class PairDrop {
         this.$headerInstallBtn = $('install');
 
         this.deferredStyles = [
-            "styles/styles-deferred.css"
+            "styles/styles-deferred.css",
+            "styles/discovery-view.css"
         ];
         this.deferredScripts = [
             "scripts/browser-tabs-connector.js",
             "scripts/util.js",
             "scripts/network.js",
             "scripts/ui.js",
+            "scripts/discovery/view.js",
             "scripts/libs/heic2any.min.js",
             "scripts/libs/no-sleep.min.js",
             "scripts/libs/qr-code.min.js",
@@ -63,6 +65,13 @@ class PairDrop {
         console.log("Hydrate UI...");
         await this.hydrate();
         console.log("UI hydrated.");
+
+        // The optional presentation layer must not block Classic initialization.
+        try {
+            if (typeof DiscoveryView === "function") this.discoveryView = new DiscoveryView();
+        } catch (error) {
+            console.warn("Discovery preview unavailable", error);
+        }
 
         // Evaluate url params as soon as ws is connected
         console.log("Evaluate URL params as soon as websocket connection is established.");

@@ -11,7 +11,9 @@
 
 ## Avancement Foundation
 
-Lors du [lancement 46639478416](https://github.com/D-Synx/PairDrop-Discovery/actions/runs/46639478416), Node 22/24, audit npm, géométrie responsive classique et diagnostics WebRTC indépendants Chromium/Firefox ont réussi. Les tests de transfert sur ces deux moteurs atteignent les fenêtres ouvertes, mais mesuraient leurs conteneurs sans dimensions. Les assertions ciblent désormais leur contenu visible. Le diagnostic WebKit Linux échoue indépendamment de PairDrop ; WebKit sur macOS est ajouté sans supprimer la couverture Linux. La validation des transferts reste en attente. Voir le [guide des tests navigateur](discovery-browser-tests.md). Pas encore de release alpha.
+Le [lancement 46640490308](https://github.com/D-Synx/PairDrop-Discovery/actions/runs/46640490308) valide Node 22/24, l'audit npm et les quatre tests Chromium/Firefox, dont le texte Unicode, le consentement et l'intégrité SHA-256 des fichiers. La géométrie WebKit passe sous Linux et macOS ; les diagnostics WebRTC indépendants et les transferts WebKit restent en échec. Pas encore de release alpha.
+
+La branche `discovery/0.2-interface` ajoute un aperçu Discovery facultatif : compteur d'appareils réellement connectés, radar schématique, cartes responsives, profil local et six avatars animaliers intégrés. Classic reste le choix initial. Cet aperçu n'active ni la recherche Bluetooth, ni la découverte sociale, ni la diffusion. Nouveaux tests en attente. Voir la [spécification UI](discovery-ui-spec.md).
 
 ## Le projet
 

@@ -6,16 +6,57 @@
   <p>Beyond file sharing — a vision for an open, privacy-first proximity network.</p>
 
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-blue" alt="GPL-3.0 license"></a>
-  <a href="docs/discovery-roadmap.md"><img src="https://img.shields.io/badge/Status-Foundation%20%2F%20pre--alpha-8b949e" alt="Foundation, pre-alpha"></a>
+  <a href="docs/discovery-roadmap.md"><img src="https://img.shields.io/badge/Development-0.3%20Ghost%20%2F%20pre--alpha-8b949e" alt="Development 0.3 Ghost, pre-alpha"></a>
   <a href="https://github.com/schlagmichdoch/PairDrop"><img src="https://img.shields.io/badge/Upstream-PairDrop%201.11.3-4389ef" alt="Upstream PairDrop 1.11.3"></a>
   <a href="https://ko-fi.com/overstaz"><img src="https://img.shields.io/badge/Ko--fi-Support%20Discovery-FF5E5B?logo=ko-fi&amp;logoColor=white" alt="Support Discovery on Ko-fi"></a>
 
   <p><strong>English</strong> · <a href="docs/README.fr.md">Français</a></p>
-  <p><a href="#available-today">Available today</a> · <a href="#interface-concepts">Concept gallery</a> · <a href="#the-discovery-experience">Discovery vision</a> · <a href="#roadmap">Roadmap</a> · <a href="#getting-started">Getting started</a> · <a href="#support-the-projects">Support</a></p>
+  <p><a href="#development-progress">Development progress</a> · <a href="#available-today">Available today</a> · <a href="#interface-concepts">Concept gallery</a> · <a href="#the-discovery-experience">Discovery vision</a> · <a href="#roadmap">Roadmap</a> · <a href="#getting-started">Getting started</a> · <a href="#support-the-projects">Support</a></p>
 </div>
 
 > [!IMPORTANT]
-> **Development status: foundation / pre-alpha.** PairDrop Discovery is an independent fork of PairDrop. The inherited file-sharing features are present in the source; the new Discovery features below are planned, not released or verified. No Discovery-specific public service, native Bluetooth build or broadcast service is announced here.
+> **Current development milestone: 0.3 — Ghost Protection (pre-alpha).** The default branch (`master`) retains the inherited PairDrop baseline. New Discovery code is published on separate development branches, not merged into the default branch and not released as a stable build. Public social discovery, native Bluetooth/Wi-Fi scanning and broadcasting remain disabled or unimplemented.
+
+## Development progress
+
+**Last verified: 2 December 2026.** Development has progressed from interface concepts to working-code previews of the radar, cryptographic identity, persistent blocking and protected paired-device conversations.
+
+| Milestone | Implemented on development branches | Validation / next gate |
+| :--- | :--- | :--- |
+| **0.1 — Foundation** | Classic file/text transfers, signaling regression tests, room authorization and runtime checks | Node.js 22/24 and Chromium/Firefox regression checks pass; WebKit and release checks remain open |
+| **0.2 — Discovery interface** | Classic/Discovery switch, responsive navigation, light/dark themes, interactive live-peer radar, 28 decorative particles, sweep and waves, local profile and 12 bundled avatars | Core UI and animation tests pass on all four browser environments in the latest run |
+| **0.3 — Ghost Protection** | Scoped ECDSA P-256 identity, IndexedDB blocklist, authenticated capability negotiation, mutual consent, bounded anti-spam, Ghost settings and paired private-session preview | Identity, storage and isolated protected WebRTC tests pass on Chromium/Firefox; two new application integration tests fail |
+| **0.4 — Native discovery** | Next milestone: permission-aware Wi-Fi and BLE adapters | Not started |
+| **0.5 — Social** | Experimental private text sessions between already paired devices (part of 0.3) | Complete messaging experience, rooms and moderation remain to be developed |
+
+### Latest automated validation
+
+[GitHub Actions — run 46829424930](https://github.com/D-Synx/PairDrop-Discovery/actions/runs/46829424930), completed on 2 December 2026, testing [commit 14450e3](https://github.com/D-Synx/PairDrop-Discovery/commit/14450e34c8d3e4c3f61bb3c41f4fe50e1e7d8a48).
+
+| Environment | Result |
+| :--- | :--- |
+| Chromium / Linux | 10 / 12 browser tests |
+| Firefox / Linux | 10 / 12 browser tests |
+| WebKit / macOS | 5 / 12 browser tests |
+| WebKit / Linux | 5 / 12 browser tests |
+| Node.js 22 and 24 | Passed |
+| Production dependency audit | Passed |
+
+**Known blockers:** both Chromium and Firefox fail the new Ghost-settings and paired-conversation integration tests at a checkbox state change. WebKit additionally fails six WebRTC-dependent scenarios, including an independent transport probe. Existing Classic transfers remain validated on Chromium and Firefox, but the complete paired-conversation UI flow is not yet validated. The dependency audit is not a comprehensive security review.
+
+### What Ghost currently protects
+
+The experimental social channel is separate from Classic transfers. A session is intended to require an existing pairing, an explicitly open protection panel, an invitation accepted by the recipient and mutual confirmation of verified pseudonymous keys. Ghost and local blocking are designed to stop these social sessions. **Ghost does not hide Classic presence or radio signals**, and re-pairing or resetting identity storage can change the scoped identity. There is no public advertising, automatic identity disclosure or persistent conversation history. The integration remains under test.
+
+### Development branches and next steps
+
+- [0.1 Foundation](https://github.com/D-Synx/PairDrop-Discovery/tree/discovery/0.1-foundation) — network and regression baseline.
+- [0.2 Interface](https://github.com/D-Synx/PairDrop-Discovery/tree/discovery/0.2-interface) — responsive Discovery view and animated radar.
+- [0.3 Protection — active development](https://github.com/D-Synx/PairDrop-Discovery/tree/discovery/0.3-protection) — identity, blocklist, protected sessions and Ghost controls.
+
+Immediate priorities: correct the privacy-control state updates; validate the full invitation, consent, messaging, blocking and revocation flow; then begin native Wi-Fi/BLE adapter development. No stable release or merge to `master` is claimed.
+
+Technical references: [UI specification](https://github.com/D-Synx/PairDrop-Discovery/blob/14450e34c8d3e4c3f61bb3c41f4fe50e1e7d8a48/docs/discovery-ui-spec.md) · [Identity](https://github.com/D-Synx/PairDrop-Discovery/blob/14450e34c8d3e4c3f61bb3c41f4fe50e1e7d8a48/docs/discovery-identity.md) · [Protection](https://github.com/D-Synx/PairDrop-Discovery/blob/14450e34c8d3e4c3f61bb3c41f4fe50e1e7d8a48/docs/discovery-protection.md) · [Protected sessions](https://github.com/D-Synx/PairDrop-Discovery/blob/14450e34c8d3e4c3f61bb3c41f4fe50e1e7d8a48/docs/discovery-social-session.md) · [Development roadmap](https://github.com/D-Synx/PairDrop-Discovery/blob/14450e34c8d3e4c3f61bb3c41f4fe50e1e7d8a48/docs/discovery-roadmap.md).
 
 ## What is PairDrop Discovery?
 
@@ -48,7 +89,7 @@ For detailed inherited functionality, read the [original PairDrop README at the 
 
 ## Interface concepts
 
-**Design mockups — planned, not implemented.** The visual direction for Discovery includes a nearby-device radar, free animal avatars and privacy-first controls.
+**Design mockups — target appearance, not screenshots of the current application.** The radar, local avatars and privacy controls have experimental implementations on development branches; the full visual concepts and future modules are not released.
 
 ![PairDrop Discovery dashboard — planned interface](docs/concepts/01-discovery.svg)
 
@@ -64,11 +105,11 @@ For detailed inherited functionality, read the [original PairDrop README at the 
 
 ## The Discovery experience
 
-All capabilities in this section are **planned**.
+This section describes the **target capabilities**, not the current release. See [development progress](#development-progress) for implemented previews and test status.
 
 | Module | What it is designed to do |
 | :--- | :--- |
-| **Discovery** | One ON/OFF switch for optional Wi-Fi and Bluetooth discovery, depending on platform capabilities. Animated particles identify nearby peers and connection types. |
+| **Discovery** | One ON/OFF switch for optional Wi-Fi and Bluetooth discovery, depending on platform capabilities. Interactive radar markers represent connected peers; animated particles are decorative. Native connection-type and proximity indicators are planned. |
 | **Identity & avatars** | A nickname, free locally bundled cartoon animal avatars (cats, wolves, foxes, pandas and more), and an optional pseudonymous profile. |
 | **Information** | A switch to display available device information, transport type, signal strength and broad proximity estimates. A separate setting controls what you share. |
 | **Passive Ghost Protection** | Hide social presence, refuse unwanted contact, silently block/unblock peers and suppress mutual visibility within cooperating Discovery clients where supported. |
@@ -109,18 +150,18 @@ Development proceeds in order. Each milestone must pass regression, privacy, sec
 
 | Version | Priority | Milestone | Status |
 | :--- | :--- | :--- | :--- |
-| 0.1.0 Alpha | P0 | Foundation, audit, reproducible build and regression baseline | In preparation |
-| 0.2 | P1 | Discovery switches, identity, free animal avatars and particle indicators | Planned |
-| 0.3 | P1 | Ghost Protection, blocking, consent and anti-spam | Planned |
-| 0.4 | P1 | Native Bluetooth/Wi-Fi discovery and broad proximity | Planned |
-| 0.5 | P2 | Private messaging and moderated social rooms | Planned |
+| 0.1.0 Alpha | P0 | Foundation, audit, reproducible build and regression baseline | Implemented baseline; release gates open |
+| 0.2 | P1 | Discovery switches, identity, free animal avatars and particle indicators | Experimental UI implemented; core UI tests pass |
+| 0.3 | P1 | Ghost Protection, blocking, consent and anti-spam | Active development; integration fixes needed |
+| 0.4 | P1 | Native Bluetooth/Wi-Fi discovery and broad proximity | Next; not started |
+| 0.5 | P2 | Private messaging and moderated social rooms | Early paired-session prototype; rooms planned |
 | 0.6 | P2 | Data Broadcast and opt-in document catalogs | Planned |
 | 0.7 | P3 | Radio Broadcast and audio playlists | Planned |
 | 0.8 | P3 | Opt-in Internet broadcasting and scalable relays | Planned |
 | 0.9 | P4 | Video, images and slideshows | Planned |
 | 1.0 | Release | Cross-platform validation, accessibility and stable packaging | Planned |
 
-Read the [detailed engineering roadmap](docs/discovery-roadmap.md) for milestones, design constraints and release gates.
+Read the [detailed engineering roadmap](https://github.com/D-Synx/PairDrop-Discovery/blob/14450e34c8d3e4c3f61bb3c41f4fe50e1e7d8a48/docs/discovery-roadmap.md) for milestones, design constraints and release gates.
 
 ## Architecture and platform targets
 
@@ -149,7 +190,19 @@ npm start
 
 Open `http://localhost:3000` on the host. For other devices and features that require a secure context, configure a reachable HTTPS endpoint, following the [self-hosting guide](docs/host-your-own.md). That guide is inherited; its published container-image examples point to the original PairDrop project, not a Discovery release.
 
-Development branch: [discovery/0.1-foundation](https://github.com/D-Synx/PairDrop-Discovery/tree/discovery/0.1-foundation).
+### Test the experimental development branch locally
+
+For developers and testers only, use Node.js 22 or 24 and a separate checkout. The latest preview has unresolved integration and WebKit failures; do not expose it as a production service.
+
+```bash
+git clone --branch discovery/0.3-protection https://github.com/D-Synx/PairDrop-Discovery.git PairDrop-Discovery-dev
+cd PairDrop-Discovery-dev
+npm ci
+npm test
+npm start -- --localhost-only
+```
+
+Open `http://localhost:3000` on the host. The Discovery interface is optional. For multi-device testing, follow the development [foundation notes](https://github.com/D-Synx/PairDrop-Discovery/blob/14450e34c8d3e4c3f61bb3c41f4fe50e1e7d8a48/docs/discovery-foundation.md) and configure a suitable secure local endpoint. The published branch is a pre-alpha development preview, not a packaged release.
 
 ## Contributing
 

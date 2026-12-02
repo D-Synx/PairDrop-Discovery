@@ -34,3 +34,7 @@ See [the browser regression guide](discovery-browser-tests.md). Added an isolate
 ## Verified browser baseline and parallel preview
 
 [Run 46640490308](https://github.com/D-Synx/PairDrop-Discovery/actions/runs/46640490308) passed all Chromium/Firefox browser checks, Node 22/24 and production dependency audit. Linux and macOS WebKit geometry passed but the independent data-channel probe and transfer checks failed. The experimental Discovery 0.2 presentation layer is developed separately; this does not relax the Foundation release gates.
+
+## Room authorization hardening (development preview)
+
+Before adding Ghost or social protocols, the Discovery 0.2 branch applies typed room identifier checks, rejects non-object/malformed message shapes, requires both relay endpoints to be current members of the claimed scope, and restricts secret-room deletion/regeneration to existing members. Internal room dictionaries have null prototypes. Public rooms preserve the five-letter format and pairing keys preserve six decimal digits. Existing secret formats and valid Classic flows are retained. The Node suite adds direct policy checks and a three-client loopback regression covering malformed input, unauthorized relays and room mutations, followed by authorized relay, regeneration and deletion. CI results are pending. This is not a complete security audit: proxy trust, bearer-secret lifecycle, rate limits, resource limits, durable identity and Ghost enforcement remain open. No new social capability is enabled.

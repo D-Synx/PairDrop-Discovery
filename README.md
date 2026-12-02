@@ -21,7 +21,7 @@
 
 [CI run 46808368387](https://github.com/D-Synx/PairDrop-Discovery/actions/runs/46808368387) passed Node 22/24, dependency audit and all six Chromium/Firefox tests, including interactive radar, local details and real text/file transfers. WebKit macOS passed UI-only tests but not WebRTC; the Linux job was cancelled. No alpha release yet.
 
-The `discovery/0.2-interface` branch now adds 28 decorative radar particles, a slow sweep, expanding waves and a persistent local motion switch. Effects stop outside Discovery, when off-screen, in a hidden document or under reduced motion. Real connected-peer markers stay independent. The existing avatar catalog is unchanged. No Ghost or social protocol is enabled. Animation regression tests are pending. See the [UI specification](docs/discovery-ui-spec.md).
+The `discovery/0.2-interface` branch now adds 28 decorative radar particles, a slow sweep, expanding waves and a persistent local motion switch. Effects stop outside Discovery, when off-screen, in a hidden document or under reduced motion. Real connected-peer markers stay independent. The existing avatar catalog is unchanged. Server-side room authorization now requires current membership for relays and secret-room changes; typed input checks reject malformed messages. This is a prerequisite for Ghost, not a complete privacy feature. No Ghost or social protocol is enabled. Animation and authorization regression tests are pending. See the [UI specification](docs/discovery-ui-spec.md).
 
 ## What is PairDrop Discovery?
 

@@ -3,16 +3,17 @@ import crypto from "crypto"
 
 import Peer from "./peer.js";
 import {hasher, randomizer} from "./helper.js";
+import {isRoomSecret, isPairKey, isPublicRoomId, isRoomMember} from "./room-policy.js";
 
 export default class PairDropWsServer {
 
     constructor(server, conf) {
         this._conf = conf
 
-        this._rooms = {}; // { roomId: peers[] }
+        this._rooms = Object.create(null); // { roomId: peers[] }
 
-        this._roomSecrets = {}; // { pairKey: roomSecret }
-        this._keepAliveTimers = {};
+        this._roomSecrets = Object.create(null); // { pairKey: roomSecret }
+        this._keepAliveTimers = Object.create(null);
         this._activePeers = new Map();
 
         this._wss = new WebSocketServer({ server });
@@ -58,6 +59,8 @@ export default class PairDropWsServer {
             console.warn("WS: Received JSON is malformed");
             return;
         }
+
+        if (!message || typeof message !== 'object' || Array.isArray(message) || typeof message.type !== 'string') return;
 
         switch (message.type) {
             case 'disconnect':
@@ -121,21 +124,21 @@ export default class PairDropWsServer {
     }
 
     _signalAndRelay(sender, message) {
-        const room = message.roomType === 'ip'
-            ? sender.ip
-            : message.roomId;
+        const roomId = message.roomType === 'ip' ? sender.ip : message.roomId;
 
-        // relay message to recipient
-        if (message.to && Peer.isValidUuid(message.to) && this._rooms[room]) {
-            const recipient = this._rooms[room][message.to];
-            delete message.to;
-            // add sender
-            message.sender = {
-                id: sender.id,
-                rtcSupported: sender.rtcSupported
-            };
-            this._send(recipient, message);
-        }
+        // Both endpoints must be actual members of the specified room and scope.
+        // Never trust a client-provided sender identity or room reference alone.
+        if (!isRoomMember(this._rooms, sender, message.roomType, roomId)) return;
+        if (typeof message.to !== 'string' || !Peer.isValidUuid(message.to)) return;
+
+        const recipient = this._rooms[roomId][message.to];
+        if (!isRoomMember(this._rooms, recipient, message.roomType, roomId)) return;
+        delete message.to;
+        message.sender = {
+            id: sender.id,
+            rtcSupported: sender.rtcSupported
+        };
+        this._send(recipient, message);
     }
 
     _onDisconnect(sender) {
@@ -160,20 +163,15 @@ export default class PairDropWsServer {
     }
 
     _onRoomSecrets(sender, message) {
-        if (!message.roomSecrets) return;
-
-        const roomSecrets = message.roomSecrets.filter(roomSecret => {
-            return /^[\x00-\x7F]{64,256}$/.test(roomSecret);
-        })
-
-        if (!roomSecrets) return;
-
+        if (!Array.isArray(message.roomSecrets)) return;
+        const roomSecrets = [...new Set(message.roomSecrets.filter(isRoomSecret))];
         this._joinSecretRooms(sender, roomSecrets);
     }
 
     _onRoomSecretsDeleted(sender, message) {
-        for (let i = 0; i<message.roomSecrets.length; i++) {
-            this._deleteSecretRoom(message.roomSecrets[i]);
+        if (!Array.isArray(message.roomSecrets)) return;
+        for (const secret of new Set(message.roomSecrets.filter(isRoomSecret))) {
+            if (isRoomMember(this._rooms, sender, 'secret', secret)) this._deleteSecretRoom(secret);
         }
     }
 
@@ -216,7 +214,7 @@ export default class PairDropWsServer {
             return;
         }
 
-        if (!this._roomSecrets[message.pairKey] || sender.id === this._roomSecrets[message.pairKey].creator.id) {
+        if (!isPairKey(message.pairKey) || !this._roomSecrets[message.pairKey] || sender.id === this._roomSecrets[message.pairKey].creator.id) {
             this._send(sender, { type: 'pair-device-join-key-invalid' });
             return;
         }
@@ -251,7 +249,10 @@ export default class PairDropWsServer {
     }
 
     _onCreatePublicRoom(sender) {
-        let publicRoomId = randomizer.getRandomString(5, true).toLowerCase();
+        let publicRoomId;
+        do {
+            publicRoomId = randomizer.getRandomString(5, true).toLowerCase();
+        } while (this._rooms[publicRoomId]);
 
         this._send(sender, {
             type: 'public-room-created',
@@ -267,7 +268,12 @@ export default class PairDropWsServer {
             return;
         }
 
-        if (!this._rooms[message.publicRoomId] && !message.createIfInvalid) {
+        if (!isPublicRoomId(message.publicRoomId)) {
+            this._send(sender, { type: 'public-room-id-invalid', publicRoomId: '' });
+            return;
+        }
+
+        if (!this._rooms[message.publicRoomId] && message.createIfInvalid !== true) {
             this._send(sender, { type: 'public-room-id-invalid', publicRoomId: message.publicRoomId });
             return;
         }
@@ -283,6 +289,7 @@ export default class PairDropWsServer {
 
     _onRegenerateRoomSecret(sender, message) {
         const oldRoomSecret = message.roomSecret;
+        if (!isRoomMember(this._rooms, sender, 'secret', oldRoomSecret)) return;
         const newRoomSecret = randomizer.getRandomString(256);
 
         // notify all other peers
@@ -349,7 +356,7 @@ export default class PairDropWsServer {
 
         // if room doesn't exist, create it
         if (!this._rooms[roomId]) {
-            this._rooms[roomId] = {};
+            this._rooms[roomId] = Object.create(null);
         }
 
         this._notifyPeers(peer, roomType, roomId);

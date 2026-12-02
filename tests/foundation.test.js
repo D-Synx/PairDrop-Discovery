@@ -195,3 +195,75 @@ test('Abrupt socket closure removes the peer from every room and permits a clean
   next.send({ type: 'text', roomType: 'ip', to: a.identity.peerId, text: 'still-connected' });
   assert.equal((await a.take('text')).text, 'still-connected');
 });
+
+test('Malformed requests and non-members cannot relay or modify another room', { timeout: 35000 }, async t => {
+  const endpoint = await startServer(t);
+  const a = await connect(t, endpoint.ws);
+  const b = await connect(t, endpoint.ws);
+  const outsider = await connect(t, endpoint.ws);
+  a.send({ type: 'join-ip-room' });
+  await a.take('peers', m => m.roomType === 'ip');
+  b.send({ type: 'join-ip-room' });
+  await b.take('peers', m => m.roomType === 'ip');
+  await a.take('peer-joined', m => m.roomType === 'ip');
+  const secret = 's'.repeat(64);
+  a.send({ type: 'room-secrets', roomSecrets: [secret] });
+  await a.take('peers', m => m.roomId === secret);
+  b.send({ type: 'room-secrets', roomSecrets: [secret] });
+  await b.take('peers', m => m.roomId === secret);
+  await a.take('peer-joined', m => m.roomId === secret);
+  a.send({ type: 'create-public-room' });
+  const { roomId } = await a.take('public-room-created');
+  await a.take('peers', m => m.roomType === 'public-id');
+  b.send({ type: 'join-public-room', publicRoomId: roomId });
+  await b.take('peers', m => m.roomId === roomId);
+  await a.take('peer-joined', m => m.roomId === roomId);
+
+  // The fixture uses only synthetic local peers and synthetic messages.
+  outsider.send(null);
+  outsider.send([]);
+  outsider.send('not an object');
+  outsider.send({ type: 'room-secrets', roomSecrets: {} });
+  outsider.send({ type: 'room-secrets-deleted', roomSecrets: null });
+  outsider.send({ type: 'room-secrets', roomSecrets: [[secret]] });
+  outsider.send({ type: 'pair-device-join', pairKey: 'constructor' });
+  await outsider.take('pair-device-join-key-invalid');
+  outsider.send({ type: 'join-public-room', publicRoomId: '__proto__', createIfInvalid: true });
+  await outsider.take('public-room-id-invalid');
+
+  // Knowledge of a room or recipient is not itself membership.
+  for (const scope of [{ roomType: 'ip' }, { roomType: 'secret', roomId: secret }, { roomType: 'public-id', roomId }]) {
+    outsider.send({ type: 'text', ...scope, to: b.identity.peerId, text: 'unauthorized' });
+  }
+  outsider.send({ type: 'signal', roomType: 'secret', roomId: secret, to: b.identity.peerId, sdp: { type: 'offer', sdp: 'unauthorized' } });
+  outsider.send({ type: 'room-secrets-deleted', roomSecrets: [secret] });
+  outsider.send({ type: 'regenerate-room-secret', roomSecret: secret });
+  outsider.send({ type: 'leave-public-room' });
+  await outsider.take('public-room-left'); // ordered processing barrier
+
+  a.send({ type: 'text', roomType: 'invalid-scope', roomId: secret, to: b.identity.peerId, text: 'invalid-scope' });
+  for (const scope of [{ roomType: 'ip' }, { roomType: 'secret', roomId: secret }, { roomType: 'public-id', roomId }]) {
+    a.send({ type: 'text', ...scope, to: b.identity.peerId, text: 'authorized-' + scope.roomType });
+    const relayed = await b.take('text');
+    assert.equal(relayed.text, 'authorized-' + scope.roomType);
+    assert.equal(relayed.sender.id, a.identity.peerId);
+  }
+  a.send({ type: 'signal', roomType: 'secret', roomId: secret, to: b.identity.peerId, sdp: { type: 'offer', sdp: 'authorized' } });
+  const signal = await b.take('signal');
+  assert.equal(signal.sdp.sdp, 'authorized');
+  assert.equal(signal.sender.id, a.identity.peerId);
+
+  // A real member retains the existing secret regeneration and deletion behavior.
+  a.send({ type: 'regenerate-room-secret', roomSecret: secret });
+  const regenerated = await b.take('room-secret-regenerated');
+  assert.equal(regenerated.oldRoomSecret, secret);
+  assert.equal(regenerated.newRoomSecret.length, 256);
+  const newSecret = regenerated.newRoomSecret;
+  a.send({ type: 'room-secrets', roomSecrets: [newSecret] });
+  await a.take('peers', m => m.roomId === newSecret);
+  b.send({ type: 'room-secrets', roomSecrets: [newSecret] });
+  await b.take('peers', m => m.roomId === newSecret);
+  await a.take('peer-joined', m => m.roomId === newSecret);
+  a.send({ type: 'room-secrets-deleted', roomSecrets: [newSecret] });
+  assert.equal((await b.take('secret-room-deleted')).roomSecret, newSecret);
+});

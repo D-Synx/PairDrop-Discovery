@@ -13,7 +13,7 @@
 
 Le [lancement 46808368387](https://github.com/D-Synx/PairDrop-Discovery/actions/runs/46808368387) valide Node 22/24, l'audit npm et les six tests Chromium/Firefox, dont le radar interactif, les détails locaux et les transferts réels. WebKit macOS valide l'interface seule mais pas WebRTC ; le job Linux a été annulé. Pas encore de release alpha.
 
-La branche `discovery/0.2-interface` ajoute 28 particules décoratives, un balayage lent, des ondes et un réglage local persistant des animations. Les effets s'arrêtent hors de Discovery, hors écran, lorsque le document est masqué ou si la réduction des animations est demandée. Les repères des appareils réels restent indépendants. Le catalogue d'avatars est inchangé. Aucun protocole Ghost ou social n'est activé. Tests d'animation en attente. Voir la [spécification UI](discovery-ui-spec.md).
+La branche `discovery/0.2-interface` ajoute 28 particules décoratives, un balayage lent, des ondes et un réglage local persistant des animations. Les effets s'arrêtent hors de Discovery, hors écran, lorsque le document est masqué ou si la réduction des animations est demandée. Les repères des appareils réels restent indépendants. Le catalogue d'avatars est inchangé. Le serveur vérifie désormais l’appartenance effective aux salons pour les relais et les modifications de salons secrets, et rejette les messages mal formés. C’est un préalable à Ghost, pas une protection complète. Aucun protocole Ghost ou social n'est activé. Tests d'animation et d'autorisation en attente. Voir la [spécification UI](discovery-ui-spec.md).
 
 ## Le projet
 

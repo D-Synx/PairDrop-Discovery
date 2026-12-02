@@ -11,7 +11,19 @@ class DiscoveryView {
         this.radarNumber = document.getElementById('discovery-radar-number');
         this.dots = document.getElementById('discovery-radar-dots');
         this.localName = document.getElementById('discovery-local-name');
-        this.avatarIds = ['cat', 'fox', 'wolf', 'panda', 'otter', 'owl'];
+        this.avatarIds = Array.from(this.avatar.options, option => option.value);
+        this.nav = document.getElementById('discovery-nav');
+        this.center = document.getElementById('center');
+        this.avatarGrid = document.getElementById('discovery-avatar-grid');
+        this.renderAvatarGallery();
+        this.navButtons = Array.from(this.nav.querySelectorAll('[data-discovery-target]'));
+        this.navButtons.forEach(button => button.addEventListener('click', () => this.goToSection(button)));
+        document.getElementById('discovery-nav-rooms').addEventListener('click', () => {
+            if (!Dialog.anyDialogShown()) document.getElementById('join-public-room').click();
+        });
+        // Desktop rail fits exactly inside the existing scrollable workspace.
+        this.layoutObserver = new ResizeObserver(() => this.updateRailGeometry());
+        this.layoutObserver.observe(this.center);
 
         this.avatar.value = this.validAvatar(this.readPreference('discovery.avatar'));
         this.updateAvatar();
@@ -24,7 +36,11 @@ class DiscoveryView {
             this.name.focus();
         });
         this.toggle.addEventListener('click', () => this.setEnabled(!this.enabled));
-        Events.on('translation-loaded', () => this.updateLabels());
+        Events.on('translation-loaded', () => {
+            this.updateLabels();
+            this.updateAvatarLabels();
+        });
+        Events.on('header-changed', () => this.updateRailGeometry());
         // Count only connected peers actually represented in Classic's live device list.
         this.peerObserver = new MutationObserver(() => this.renderPeers());
         this.peerObserver.observe(this.peers, { childList: true });
@@ -51,6 +67,58 @@ class DiscoveryView {
     updateAvatar() {
         this.avatar.value = this.validAvatar(this.avatar.value);
         this.preview.src = 'images/discovery/avatars/' + this.avatar.value + '.svg';
+        this.avatarGrid.querySelectorAll('button[data-avatar]').forEach(button => {
+            button.setAttribute('aria-pressed', String(button.dataset.avatar === this.avatar.value));
+        });
+    }
+
+    renderAvatarGallery() {
+        const fragment = document.createDocumentFragment();
+        for (const id of this.avatarIds) {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.dataset.avatar = id;
+            button.setAttribute('aria-pressed', 'false');
+            const image = document.createElement('img');
+            image.src = 'images/discovery/avatars/' + id + '.svg';
+            image.alt = '';
+            image.width = 52;
+            image.height = 52;
+            const label = document.createElement('span');
+            button.append(image, label);
+            button.addEventListener('click', () => {
+                this.avatar.value = id;
+                this.updateAvatar();
+                this.writePreference('discovery.avatar', id);
+            });
+            fragment.appendChild(button);
+        }
+        this.avatarGrid.replaceChildren(fragment);
+        this.updateAvatarLabels();
+    }
+
+    updateAvatarLabels() {
+        for (const button of this.avatarGrid.querySelectorAll('button[data-avatar]')) {
+            button.querySelector('span').textContent = Localization.getTranslation('discovery.' + button.dataset.avatar);
+        }
+    }
+
+    updateRailGeometry() {
+        if (!this.enabled) return;
+        const bounds = this.center.getBoundingClientRect();
+        this.nav.style.setProperty('--discovery-nav-top', Math.max(0, bounds.top) + 'px');
+        this.nav.style.setProperty('--discovery-nav-height', Math.max(0, bounds.height) + 'px');
+    }
+
+    goToSection(button) {
+        const target = document.getElementById(button.dataset.discoveryTarget);
+        if (!target || !this.enabled || Dialog.anyDialogShown()) return;
+        this.navButtons.forEach(item => {
+            if (item === button) item.setAttribute('aria-current', 'location');
+            else item.removeAttribute('aria-current');
+        });
+        target.scrollIntoView({ block: 'start', behavior: 'instant' });
+        target.focus({ preventScroll: true });
     }
 
     updateLabels() {
@@ -60,12 +128,14 @@ class DiscoveryView {
     setEnabled(enabled, persist = true) {
         this.enabled = Boolean(enabled);
         this.workspace.hidden = !this.enabled;
+        this.nav.hidden = !this.enabled;
         document.body.classList.toggle('discovery-view', this.enabled);
         this.toggle.setAttribute('aria-pressed', String(this.enabled));
         this.updateLabels();
         if (persist) this.writePreference('discovery.view', this.enabled ? 'discovery' : 'classic');
         Events.fire('resize');
         Events.fire('redraw-canvas');
+        this.updateRailGeometry();
     }
 
     renderName() {

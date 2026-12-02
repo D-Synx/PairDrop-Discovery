@@ -45,7 +45,7 @@ Initial engineering work: [foundation audit and regression gates](discovery-foun
 
 ## 0.2–0.4 — Discovery, identity and protection
 
-Experimental 0.2 work: opt-in Classic/Discovery view switch, local avatar catalog (six original SVGs), schematic radar sourced from the live connected-device list, and responsive cards. These changes are implemented on the development branch, not yet validated or released. No new social scanning or advertising is enabled.
+Experimental 0.2 work: opt-in Classic/Discovery view switch, local avatar catalog (six original SVGs), schematic radar sourced from the live connected-device list, and responsive cards. The initial view, avatar persistence, responsive geometry and Classic transfers passed all five Chromium and Firefox browser checks in run 46806721128. The next revision adds bottom/rail navigation, a twelve-avatar visual catalog, and real-peer radar/transfer regression coverage; its tests are pending. Nothing is released. No new social scanning or advertising is enabled.
 
 Provide a local profile with a nickname, optional cartoon animal avatar, and pseudonymous cryptographic identity. Include a free, locally bundled SVG avatar catalog with documented licensing. The information switch toggles displayed metadata; consent to advertise information is a separate setting. Connection indicators use icons/text in addition to colors.
 

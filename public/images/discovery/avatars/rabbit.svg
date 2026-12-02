@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <title>rabbit</title><rect width="120" height="120" rx="60" fill="#fce4e8"/>
+  <ellipse cx="40" cy="32" rx="12" ry="26" fill="#d2a7c0" stroke="#75576f" stroke-width="2"/><ellipse cx="80" cy="32" rx="12" ry="26" fill="#d2a7c0" stroke="#75576f" stroke-width="2"/><ellipse cx="40" cy="28" rx="5" ry="17" fill="#f1b8c5"/><ellipse cx="80" cy="28" rx="5" ry="17" fill="#f1b8c5"/>
+  <ellipse cx="60" cy="68" rx="43" ry="39" fill="#e6c6d4" stroke="#52445d" stroke-width="2"/>
+  <ellipse cx="60" cy="84" rx="22" ry="15" fill="#fff1ed"/><rect x="54" y="88" width="12" height="9" rx="2" fill="#fff"/>
+  <circle cx="43" cy="63" r="6.5" fill="#292638"/><circle cx="77" cy="63" r="6.5" fill="#292638"/>
+  <circle cx="41" cy="61" r="2" fill="#fff"/><circle cx="75" cy="61" r="2" fill="#fff"/>
+  <path d="M54 76Q60 72 66 76L60 83Z" fill="#594258"/><path d="M60 83Q55 90 50 85M60 83Q65 90 70 85" fill="none" stroke="#594258" stroke-width="2" stroke-linecap="round"/>
+</svg>

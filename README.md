@@ -19,9 +19,9 @@
 
 ## Foundation progress
 
-[CI run 46640490308](https://github.com/D-Synx/PairDrop-Discovery/actions/runs/46640490308) passed Node 22/24, dependency audit and all four Chromium/Firefox browser tests, including WebRTC Unicode text, consent and SHA-256 file integrity. WebKit geometry passes on Linux and macOS; independent WebRTC probes and transfers remain failing. No alpha release yet.
+[CI run 46806721128](https://github.com/D-Synx/PairDrop-Discovery/actions/runs/46806721128) passed Node 22/24, dependency audit and all five Chromium/Firefox tests, including WebRTC transfer integrity and the first opt-in Discovery view. WebKit checks are still unresolved. No alpha release yet.
 
-The `discovery/0.2-interface` development branch adds an opt-in Discovery preview with a real connected-device count, schematic radar, responsive cards, a local profile and six bundled animal avatars. Classic is the default on first visit. The preview does not enable Bluetooth scanning, social discovery or broadcasting. New browser checks are pending. See the [UI specification](docs/discovery-ui-spec.md).
+The `discovery/0.2-interface` branch now adds a desktop navigation rail / mobile bottom bar, a schematic radar based on real connected peers, local profile and twelve bundled animal avatars with a visual gallery. Classic remains the default. The Rooms command opens the existing PairDrop room dialog; new social discovery, Bluetooth scanning and broadcasting remain disabled. The new navigation, gallery and connected-peer tests are pending. See the [UI specification](docs/discovery-ui-spec.md).
 
 ## What is PairDrop Discovery?
 

@@ -6,6 +6,7 @@ test('Discovery is an opt-in view with a local avatar and a reversible Classic l
     await expect(toggle).toBeVisible();
     await expect(toggle).toHaveAttribute('aria-pressed', 'false');
     await expect(page.locator('#discovery-workspace')).toBeHidden();
+    await expect(page.locator('#discovery-nav')).toBeHidden();
     await toggle.click();
     await expect(toggle).toHaveAttribute('aria-pressed', 'true');
     await expect(page.locator('#discovery-workspace')).toBeVisible();
@@ -13,9 +14,19 @@ test('Discovery is an opt-in view with a local avatar and a reversible Classic l
     await expect(page.locator('#discovery-radar-dots circle')).toHaveCount(0);
     await page.locator('#discovery-avatar').selectOption('fox');
     await expect(page.locator('#discovery-avatar-preview')).toHaveAttribute('src', 'images/discovery/avatars/fox.svg');
+    const nav = page.locator('#discovery-nav');
+    await expect(nav).toBeVisible();
+    await nav.locator('[data-discovery-target="discovery-profile-heading"]').click();
+    await expect(page.locator('#discovery-profile-heading')).toBeFocused();
+    await page.locator('#discovery-avatar-gallery summary').click();
+    await expect(page.locator('#discovery-avatar-grid button')).toHaveCount(12);
+    const rabbit = page.locator('#discovery-avatar-grid button[data-avatar="rabbit"]');
+    await rabbit.click();
+    await expect(rabbit).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('#discovery-avatar')).toHaveValue('rabbit');
     await page.reload();
     await expect(toggle).toHaveAttribute('aria-pressed', 'true');
-    await expect(page.locator('#discovery-avatar')).toHaveValue('fox');
+    await expect(page.locator('#discovery-avatar')).toHaveValue('rabbit');
     for (const scheme of ['light', 'dark']) {
         await page.emulateMedia({ colorScheme: scheme, reducedMotion: 'reduce' });
         for (const [width, height] of [[320, 640], [390, 844], [844, 390], [768, 1024], [1440, 900]]) {
@@ -25,7 +36,24 @@ test('Discovery is an opt-in view with a local avatar and a reversible Classic l
                 const workspace = document.getElementById('discovery-workspace');
                 return center.scrollWidth <= center.clientWidth + 1 &&
                     workspace.scrollWidth <= workspace.clientWidth + 1 &&
-                    document.documentElement.scrollWidth <= innerWidth + 1;
+                    document.documentElement.scrollWidth <= innerWidth + 1 &&
+                    center.clientHeight > 0;
+            })).toBe(true);
+            const rail = await nav.evaluate(el => {
+                const r = el.getBoundingClientRect();
+                const c = document.querySelector('#center').getBoundingClientRect();
+                return { layout: getComputedStyle(el).position, inside: r.left >= -1 && r.right <= innerWidth + 1 && r.top >= -1 && r.bottom <= innerHeight + 1,
+                    nonoverlap: r.right <= c.left + 1 || r.left >= c.right - 1 || r.top >= c.bottom - 1 };
+            });
+            expect(rail.inside).toBe(true);
+            expect(rail.nonoverlap).toBe(true);
+            expect(rail.layout).toBe(width >= 900 ? 'absolute' : 'static');
+            await nav.locator('[data-discovery-target="discovery-peers-heading"]').click();
+            await expect(page.locator('#discovery-peers-heading')).toBeFocused();
+            await expect(nav.locator('[data-discovery-target="discovery-peers-heading"]')).toHaveAttribute('aria-current', 'location');
+            await expect.poll(() => page.locator('#discovery-peers-heading').evaluate(el => {
+                const r = el.getBoundingClientRect(), c = document.querySelector('#center').getBoundingClientRect();
+                return r.top >= c.top - 2 && r.bottom <= c.bottom + 2;
             })).toBe(true);
         }
     }
@@ -33,5 +61,6 @@ test('Discovery is an opt-in view with a local avatar and a reversible Classic l
     await toggle.click();
     await expect(toggle).toHaveAttribute('aria-pressed', 'false');
     await expect(page.locator('#discovery-workspace')).toBeHidden();
+    await expect(page.locator('#discovery-nav')).toBeHidden();
     await expect(page.locator('body')).not.toHaveClass(/discovery-view/);
 });

@@ -1,4 +1,4 @@
-const cacheVersion = 'v1.11.3-discovery-preview-1';
+const cacheVersion = 'v1.11.3-discovery-preview-2';
 const cacheTitle = `pairdrop-cache-${cacheVersion}`;
 const relativePathsToCache = [
     './',
@@ -14,6 +14,12 @@ const relativePathsToCache = [
     'images/discovery/avatars/panda.svg',
     'images/discovery/avatars/otter.svg',
     'images/discovery/avatars/owl.svg',
+    'images/discovery/avatars/rabbit.svg',
+    'images/discovery/avatars/bear.svg',
+    'images/discovery/avatars/tiger.svg',
+    'images/discovery/avatars/koala.svg',
+    'images/discovery/avatars/raccoon.svg',
+    'images/discovery/avatars/frog.svg',
     'scripts/browser-tabs-connector.js',
     'scripts/localization.js',
     'scripts/main.js',

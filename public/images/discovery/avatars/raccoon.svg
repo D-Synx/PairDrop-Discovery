@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <title>raccoon</title><rect width="120" height="120" rx="60" fill="#d9e8f4"/>
+  <path d="M21 45L21 18 47 35M73 35L99 18 99 45" fill="#667186" stroke="#45495d" stroke-width="2"/>
+  <ellipse cx="60" cy="68" rx="43" ry="39" fill="#a0a9b5" stroke="#52445d" stroke-width="2"/>
+  <path d="M20 54Q36 43 60 59Q84 43 100 54L96 76Q82 84 60 68Q38 84 24 76Z" fill="#484c61"/><ellipse cx="60" cy="86" rx="22" ry="13" fill="#e4e6ed"/>
+  <circle cx="43" cy="63" r="6.5" fill="#292638"/><circle cx="77" cy="63" r="6.5" fill="#292638"/>
+  <circle cx="41" cy="61" r="2" fill="#fff"/><circle cx="75" cy="61" r="2" fill="#fff"/>
+  <path d="M54 76Q60 72 66 76L60 83Z" fill="#594258"/><path d="M60 83Q55 90 50 85M60 83Q65 90 70 85" fill="none" stroke="#594258" stroke-width="2" stroke-linecap="round"/>
+</svg>

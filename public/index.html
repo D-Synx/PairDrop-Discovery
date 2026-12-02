@@ -104,13 +104,31 @@
             </svg>
         </div>
     </header>
+    <nav id="discovery-nav" data-i18n-key="discovery.navigation" data-i18n-attrs="aria-label" hidden>
+        <button type="button" data-discovery-target="discovery-heading" aria-current="location">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 12L19 5"/></svg>
+            <span data-i18n-key="discovery.nav-radar" data-i18n-attrs="text"></span>
+        </button>
+        <button type="button" data-discovery-target="discovery-peers-heading">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="13" height="10" rx="2"/><path d="M5 18H12M8.5 14V18"/><rect x="16" y="9" width="6" height="12" rx="2"/></svg>
+            <span data-i18n-key="discovery.nav-devices" data-i18n-attrs="text"></span>
+        </button>
+        <button type="button" data-discovery-target="discovery-profile-heading">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21V19A8 8 0 0 1 20 19V21"/></svg>
+            <span data-i18n-key="discovery.nav-profile" data-i18n-attrs="text"></span>
+        </button>
+        <button type="button" id="discovery-nav-rooms">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5H21V18H13L8 22V18H3Z"/><path d="M8 11H16"/></svg>
+            <span data-i18n-key="discovery.nav-rooms" data-i18n-attrs="text"></span>
+        </button>
+    </nav>
     <!-- Center -->
     <div id="center" class="opacity-0">
         <section id="discovery-workspace" aria-labelledby="discovery-heading" hidden>
             <div class="discovery-intro">
                 <div>
                     <p class="discovery-kicker" data-i18n-key="discovery.preview" data-i18n-attrs="text"></p>
-                    <h1 id="discovery-heading">PairDrop Discovery</h1>
+                    <h1 id="discovery-heading" tabindex="-1">PairDrop Discovery</h1>
                     <p data-i18n-key="discovery.subtitle" data-i18n-attrs="text"></p>
                 </div>
             </div>
@@ -132,7 +150,7 @@
                     <p class="discovery-note" data-i18n-key="discovery.radar-note" data-i18n-attrs="text"></p>
                 </section>
                 <section class="discovery-card discovery-profile" aria-labelledby="discovery-profile-heading">
-                    <h2 id="discovery-profile-heading" data-i18n-key="discovery.profile" data-i18n-attrs="text"></h2>
+                    <h2 id="discovery-profile-heading" tabindex="-1" data-i18n-key="discovery.profile" data-i18n-attrs="text"></h2>
                     <img id="discovery-avatar-preview" src="images/discovery/avatars/cat.svg" width="88" height="88" alt="">
                     <strong id="discovery-local-name" class="discovery-local-name"></strong>
                     <label for="discovery-avatar" data-i18n-key="discovery.avatar-label" data-i18n-attrs="text"></label>
@@ -143,13 +161,23 @@
                         <option value="panda" data-i18n-key="discovery.panda" data-i18n-attrs="text"></option>
                         <option value="otter" data-i18n-key="discovery.otter" data-i18n-attrs="text"></option>
                         <option value="owl" data-i18n-key="discovery.owl" data-i18n-attrs="text"></option>
+                        <option value="rabbit" data-i18n-key="discovery.rabbit" data-i18n-attrs="text"></option>
+                        <option value="bear" data-i18n-key="discovery.bear" data-i18n-attrs="text"></option>
+                        <option value="tiger" data-i18n-key="discovery.tiger" data-i18n-attrs="text"></option>
+                        <option value="koala" data-i18n-key="discovery.koala" data-i18n-attrs="text"></option>
+                        <option value="raccoon" data-i18n-key="discovery.raccoon" data-i18n-attrs="text"></option>
+                        <option value="frog" data-i18n-key="discovery.frog" data-i18n-attrs="text"></option>
                     </select>
+                    <details id="discovery-avatar-gallery">
+                        <summary data-i18n-key="discovery.avatar-gallery" data-i18n-attrs="text"></summary>
+                        <div id="discovery-avatar-grid" role="group" data-i18n-key="discovery.avatar-label" data-i18n-attrs="aria-label"></div>
+                    </details>
                     <button id="discovery-edit-name" type="button" data-i18n-key="discovery.edit-name" data-i18n-attrs="text"></button>
                     <p class="discovery-note" data-i18n-key="discovery.local-only" data-i18n-attrs="text"></p>
                 </section>
             </div>
             <p class="discovery-safety" data-i18n-key="discovery.safety" data-i18n-attrs="text"></p>
-            <h2 id="discovery-peers-heading" data-i18n-key="discovery.devices" data-i18n-attrs="text"></h2>
+            <h2 id="discovery-peers-heading" tabindex="-1" data-i18n-key="discovery.devices" data-i18n-attrs="text"></h2>
         </section>
         <!-- Peers -->
         <x-peers class="center grow-5"></x-peers>

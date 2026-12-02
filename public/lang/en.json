@@ -185,6 +185,18 @@
     }
 ,
     "discovery": {
+        "navigation": "Discovery navigation",
+        "nav-radar": "Discovery",
+        "nav-devices": "Devices",
+        "nav-profile": "Profile",
+        "nav-rooms": "Rooms",
+        "avatar-gallery": "Browse all avatars",
+        "rabbit": "Rabbit",
+        "bear": "Bear",
+        "tiger": "Tiger",
+        "koala": "Koala",
+        "raccoon": "Raccoon",
+        "frog": "Frog",
         "preview": "Experimental interface · 0.2",
         "subtitle": "Discover connected devices and share using the existing PairDrop connection.",
         "radar": "Discovery radar",

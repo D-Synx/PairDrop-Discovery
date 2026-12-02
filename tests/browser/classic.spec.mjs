@@ -215,3 +215,29 @@ test('Classic layout: narrow phones, landscape, tablets, desktop and both system
         }
     }
 });
+
+test('Discovery radar follows real peer connections and keeps the original text flow', async ({ browser }, info) => {
+    const peers = await pair(browser, info);
+    const { a, b } = peers;
+    try {
+        await a.bringToFront();
+        await a.locator('#discovery-view-toggle').click();
+        await expect(a.locator('#discovery-peer-count')).toHaveText('1');
+        await expect(a.locator('#discovery-radar-dots circle')).toHaveCount(1);
+        await a.locator('#discovery-nav [data-discovery-target="discovery-peers-heading"]').click();
+        const action = a.locator('x-peer .peer-action-text');
+        await expect(action).toBeEnabled();
+        await action.click();
+        const send = a.locator('#send-text-dialog[show] x-paper');
+        await expect(send).toBeVisible();
+        const message = 'Discovery view keeps Classic transfers';
+        await send.locator('[contenteditable]').fill(message);
+        await send.locator('button[type="submit"]').click();
+        await expect(b.locator('#receive-text-dialog[show] #text')).toHaveText(message);
+        await b.close();
+        await expect(a.locator('#discovery-peer-count')).toHaveText('0');
+        await expect(a.locator('#discovery-radar-dots circle')).toHaveCount(0);
+    } finally {
+        await peers.close();
+    }
+});

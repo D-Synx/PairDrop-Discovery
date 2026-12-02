@@ -28,3 +28,7 @@ Desktop editable SVG concepts are in [the gallery](concepts/README.md). Phone po
 ## 0.2 experimental implementation
 
 The development branch adds an opt-in visual layer around the existing connected peer list. It includes a schematic radar with a live count (maximum 24 decorative markers, not signal strength or distance), local display name, six bundled selectable SVG avatars and responsive cards. The first visit stays in Classic; the explicit view preference persists locally. The avatar is not transmitted. The original transfer controls, pairing and network remain unchanged by the view. Full sidebar/bottom navigation, social adapters, Ghost controls and native discovery remain later work. Browser and physical-device validation are pending.
+
+### Navigation and avatar catalog
+
+The next preview adds a four-button navigation rail at 900 CSS pixels and above, and a bottom navigation bar at smaller widths. Discovery, Devices and Profile scroll to real workspace sections and focus the destination heading; Rooms opens the inherited PairDrop room dialog. The rail reserves workspace width; mobile navigation remains in the normal layout flow with safe-area padding. The catalog now contains twelve local illustrations, with a visual selection gallery and native select synchronized. The original connected peer list is retained, and a browser test checks radar addition/removal with real peers and sending text from Discovery. No new social module has been enabled. New results pending.

@@ -11,9 +11,9 @@
 
 ## Avancement Foundation
 
-Le [lancement 46640490308](https://github.com/D-Synx/PairDrop-Discovery/actions/runs/46640490308) valide Node 22/24, l'audit npm et les quatre tests Chromium/Firefox, dont le texte Unicode, le consentement et l'intégrité SHA-256 des fichiers. La géométrie WebKit passe sous Linux et macOS ; les diagnostics WebRTC indépendants et les transferts WebKit restent en échec. Pas encore de release alpha.
+Le [lancement 46806721128](https://github.com/D-Synx/PairDrop-Discovery/actions/runs/46806721128) valide Node 22/24, l'audit npm et les cinq tests Chromium/Firefox, dont l'intégrité des transferts WebRTC et le premier aperçu Discovery facultatif. WebKit reste à résoudre. Pas encore de release alpha.
 
-La branche `discovery/0.2-interface` ajoute un aperçu Discovery facultatif : compteur d'appareils réellement connectés, radar schématique, cartes responsives, profil local et six avatars animaliers intégrés. Classic reste le choix initial. Cet aperçu n'active ni la recherche Bluetooth, ni la découverte sociale, ni la diffusion. Nouveaux tests en attente. Voir la [spécification UI](discovery-ui-spec.md).
+La branche `discovery/0.2-interface` propose désormais une barre latérale sur ordinateur et une navigation inférieure sur mobile, un radar schématique fondé sur les appareils réellement connectés, un profil local et douze avatars animaliers intégrés avec galerie visuelle. Classic reste le choix initial. Le bouton Salons ouvre la fenêtre PairDrop existante ; les nouvelles fonctions sociales, Bluetooth et diffusion restent désactivées. Les nouveaux tests de navigation, de galerie et de radar connecté sont en attente. Voir la [spécification UI](discovery-ui-spec.md).
 
 ## Le projet
 

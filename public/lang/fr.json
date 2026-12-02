@@ -186,6 +186,18 @@
     }
 ,
     "discovery": {
+        "navigation": "Navigation Discovery",
+        "nav-radar": "Discovery",
+        "nav-devices": "Appareils",
+        "nav-profile": "Profil",
+        "nav-rooms": "Salons",
+        "avatar-gallery": "Parcourir les avatars",
+        "rabbit": "Lapin",
+        "bear": "Ours",
+        "tiger": "Tigre",
+        "koala": "Koala",
+        "raccoon": "Raton laveur",
+        "frog": "Grenouille",
         "preview": "Interface expérimentale · 0.2",
         "subtitle": "Découvrez les appareils connectés et partagez via la connexion PairDrop existante.",
         "radar": "Radar de découverte",

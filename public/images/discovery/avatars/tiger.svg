@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <title>tiger</title><rect width="120" height="120" rx="60" fill="#ffe1aa"/>
+  <circle cx="25" cy="31" r="16" fill="#b97739" stroke="#604430" stroke-width="2"/><circle cx="95" cy="31" r="16" fill="#b97739" stroke="#604430" stroke-width="2"/>
+  <ellipse cx="60" cy="68" rx="43" ry="39" fill="#eca24b" stroke="#52445d" stroke-width="2"/>
+  <path d="M48 30L60 46 72 30M19 54L39 59 20 62M101 54L81 59 100 62M20 74L38 78 24 84M100 74L82 78 96 84" fill="#5c4335"/><ellipse cx="60" cy="84" rx="23" ry="16" fill="#fff0d6"/>
+  <circle cx="43" cy="63" r="6.5" fill="#292638"/><circle cx="77" cy="63" r="6.5" fill="#292638"/>
+  <circle cx="41" cy="61" r="2" fill="#fff"/><circle cx="75" cy="61" r="2" fill="#fff"/>
+  <path d="M54 76Q60 72 66 76L60 83Z" fill="#594258"/><path d="M60 83Q55 90 50 85M60 83Q65 90 70 85" fill="none" stroke="#594258" stroke-width="2" stroke-linecap="round"/>
+</svg>

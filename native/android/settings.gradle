@@ -6,3 +6,5 @@ dependencyResolutionManagement {
     repositories { google(); mavenCentral() }
 }
 rootProject.name = 'pairdrop-discovery-native'
+
+include ':app'

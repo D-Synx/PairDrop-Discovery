@@ -37,8 +37,9 @@ export class NativeDiscoveryBridge {
     }
 
     request(op, run = null, transport = 'wifi') {
-        if (this.#closed || !['wifi','ble'].includes(transport) || !['status','start','poll','stop'].includes(op) ||
-            (op === 'status' ? run !== null : typeof run !== 'string' || !ID.test(run)) ||
+        if (this.#closed || !['wifi','ble'].includes(transport) || !['status','start','poll','stop','policy-allow','policy-deny'].includes(op) ||
+            (['status','policy-allow','policy-deny'].includes(op) ? run !== null : typeof run !== 'string' || !ID.test(run)) ||
+            (op.startsWith('policy-') && transport !== 'wifi') ||
             this.#pending.size >= MAX_PENDING) return Promise.reject(new Error('Native request refused'));
         const id = randomId();
         return new Promise((resolve, reject) => {
@@ -54,6 +55,11 @@ export class NativeDiscoveryBridge {
                 reject(error);
             }
         });
+    }
+
+    async setPagePolicy(allow) {
+        if (typeof allow !== 'boolean') return false;
+        try { const result = await this.request(allow ? 'policy-allow' : 'policy-deny'); return allow && result.allowed === true; } catch { return false; }
     }
 
     async capabilities(transport = 'wifi') {

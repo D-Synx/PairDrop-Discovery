@@ -29,6 +29,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.function.BooleanSupplier;
 
 /** Foreground-only BLE discovery, independent of Wi-Fi and Classic. Main-thread API.
  * No GATT connection, device address, device name, location or identity lookup.
@@ -39,6 +40,7 @@ final class BleDiscovery implements AutoCloseable {
     private static final int CAP = 128, MAX_SELF = 16, MAX_ADVERTISE_MS = 30000;
     private static final long SELF_TTL = 60000;
     private final Context context;
+    private final BooleanSupplier pagePolicy;
     private final BluetoothManager manager;
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final SecureRandom random = new SecureRandom();
@@ -60,8 +62,9 @@ final class BleDiscovery implements AutoCloseable {
         Observation(int rssi, long expires) { this.rssi = rssi; this.expires = expires; }
     }
 
-    BleDiscovery(Context context) {
+    BleDiscovery(Context context, BooleanSupplier pagePolicy) {
         this.context = context;
+        this.pagePolicy = pagePolicy;
         manager = (BluetoothManager) context.getSystemService(Context.BLUETOOTH_SERVICE);
     }
 
@@ -84,14 +87,14 @@ final class BleDiscovery implements AutoCloseable {
         } catch (RuntimeException e) { return null; }
     }
     void consent(boolean value) {
-        consent = value && !closed && !scanFault;
+        consent = value && !closed && !scanFault && pagePolicy.getAsBoolean();
         if (!consent) stopScan();
     }
     private String scanState() { return scanFault ? "faulted" : scanCallback != null ? "running" : "idle"; }
     String presenceState() { return advertiseFault ? "faulted" : adCallback == null ? "idle" : adStopping ? "stopping" : adStarted ? "running" : "starting"; }
     private boolean scanAllowed() {
         long now = SystemClock.elapsedRealtime();
-        return !closed && !scanFault && consent && scanPermission() && activeAdapter() != null &&
+        return !closed && !scanFault && consent && pagePolicy.getAsBoolean() && scanPermission() && activeAdapter() != null &&
             now < deadline && now < hardDeadline;
     }
     private void prune() {
@@ -119,7 +122,7 @@ final class BleDiscovery implements AutoCloseable {
     JSONObject handle(String op, String requested) throws Exception {
         if ("status".equals(op)) {
             return new JSONObject().put("platform","android").put("wifi",false)
-                .put("ble",supported()).put("permission",scanPermission()).put("consent",consent && !scanFault)
+                .put("ble",supported()).put("permission",scanPermission()).put("consent",consent && !scanFault && pagePolicy.getAsBoolean())
                 .put("radioEnabled",activeAdapter()!=null).put("state",scanState());
         }
         switch (op) {
@@ -150,7 +153,7 @@ final class BleDiscovery implements AutoCloseable {
     }
 
     private boolean startScan(String requested) {
-        if (closed || scanFault || scanCallback != null || !consent || !scanPermission()) return false;
+        if (closed || scanFault || scanCallback != null || !consent || !pagePolicy.getAsBoolean() || !scanPermission()) return false;
         BluetoothAdapter adapter = activeAdapter();
         if (adapter == null) return false;
         try { scanner = adapter.getBluetoothLeScanner(); } catch (RuntimeException e) { return false; }
@@ -214,14 +217,14 @@ final class BleDiscovery implements AutoCloseable {
     }
 
     private boolean adAllowed() {
-        return !closed && !advertiseFault && !adStopping && advertisePermission() &&
+        return !closed && !advertiseFault && !adStopping && pagePolicy.getAsBoolean() && advertisePermission() &&
             activeAdapter()!=null && SystemClock.elapsedRealtime() < adDeadline;
     }
 
     boolean startPresence(boolean explicitConsent) {
         prune();
         if (!explicitConsent || closed || advertiseFault || adCallback != null ||
-            self.size() >= MAX_SELF || !advertisePermission()) return false;
+            self.size() >= MAX_SELF || !pagePolicy.getAsBoolean() || !advertisePermission()) return false;
         BluetoothAdapter adapter = activeAdapter();
         if (adapter == null) return false;
         try { advertiser = adapter.getBluetoothLeAdvertiser(); } catch (RuntimeException e) { return false; }

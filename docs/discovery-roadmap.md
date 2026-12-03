@@ -45,7 +45,7 @@ Initial engineering work: [foundation audit and regression gates](discovery-foun
 
 ## 0.2–0.4 — Discovery, identity and protection
 
-Experimental 0.2–0.4 work: [run 47041351286](https://github.com/D-Synx/PairDrop-Discovery/actions/runs/47041351286) passed Android compilation and Java tests, both Node jobs, dependency audit and Chromium/Firefox; WebKit RTC remains unresolved. The [native foundation](discovery-native.md) now includes foreground BLE scanning/one-shot advertising, separate permissions and consent, scoped tokens and dual-transport JS bridge. Two additional Node and three Java tests pending. No APK, physical-device validation, native consent UI, authorized endpoint or radar integration yet.
+Experimental 0.2–0.4 work: [run 47051188285](https://github.com/D-Synx/PairDrop-Discovery/actions/runs/47051188285) passed Android BLE compilation and Java tests, both Node jobs, dependency audit and Chromium/Firefox; WebKit RTC remains unresolved. The [native foundation](discovery-native.md) now integrates unverified observations into a separate radar count/list, enforces a foreground protection lease and adds an Android debug test shell with native permissions and consent. Two new browser tests and APK build pending. Physical tests, authenticated Wi-Fi publishing endpoint and production Android integration remain.
 
 Provide a local profile with a nickname, optional cartoon animal avatar, and pseudonymous cryptographic identity. Include a free, locally bundled SVG avatar catalog with documented licensing. The information switch toggles displayed metadata; consent to advertise information is a separate setting. Connection indicators use icons/text in addition to colors.
 

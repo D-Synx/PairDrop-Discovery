@@ -79,6 +79,16 @@ class PairDrop {
                             translate: key => Localization.getTranslation('discovery.' + key)
                         });
                         this.discoverySocial.setViewEnabled(this.discoveryView.enabled);
+                        // No native UI or polling in ordinary browsers.
+                        if (window.PairDropDiscoveryNative) {
+                            import(new URL('scripts/discovery/native-controller.js', document.baseURI).href)
+                                .then(({ NativeDiscoveryController }) => {
+                                    this.discoveryNative = NativeDiscoveryController.mount({
+                                        social: this.discoverySocial,
+                                        translate: key => Localization.getTranslation('discovery.' + key)
+                                    });
+                                }).catch(error => console.warn('Native discovery unavailable', error));
+                        }
                     })
                     .catch(error => console.warn('Discovery protection unavailable', error));
             }

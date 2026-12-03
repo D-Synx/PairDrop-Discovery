@@ -182,8 +182,7 @@
         "waiting": "Waiting…",
         "processing": "Processing…",
         "transferring": "Transferring…"
-    }
-,
+    },
     "discovery": {
         "protection-saving": "Saving protection settings…",
         "protection-title": "Ghost Protection · paired conversations",
@@ -251,7 +250,7 @@
         "koala": "Koala",
         "raccoon": "Raccoon",
         "frog": "Frog",
-        "preview": "Experimental interface · 0.3",
+        "preview": "Experimental interface · 0.4",
         "subtitle": "Discover connected devices and share using the existing PairDrop connection.",
         "radar": "Discovery radar",
         "connected": "connected devices",
@@ -266,9 +265,26 @@
         "owl": "Owl",
         "edit-name": "Edit display name",
         "local-only": "Avatar and view preferences stay on this device. The existing display name is shared with connected peers.",
-        "safety": "Classic transfers remain active. Protected paired-device conversations are experimental. Public discovery, Bluetooth scanning and broadcasting are disabled.",
+        "safety": "Classic transfers remain active. Protected paired conversations and native discovery are experimental. Normal browsers cannot scan the native radios. Public broadcasting remains disabled.",
         "devices": "Connected devices",
         "switch-classic": "Classic",
-        "switch-discovery": "Discovery"
+        "switch-discovery": "Discovery",
+        "native-title": "Native discovery (Android preview)",
+        "native-note": "Open Ghost Protection and enable paired conversations; grant Wi-Fi or Bluetooth consent in the native app, then start a scan. Diamonds are unverified observations, not connected peers or measured locations.",
+        "native-policy-off": "Native discovery disabled by protection or foreground policy.",
+        "native-ready": "Choose an authorized transport, then start.",
+        "native-refused": "Scan refused. Check native consent, radio and permissions.",
+        "native-running": "Native scan active.",
+        "native-working": "Changing native scan state…",
+        "native-faulted": "Stop could not be confirmed. Recover the native host before restarting.",
+        "native-wifi": "Wi-Fi",
+        "native-ble": "Bluetooth LE",
+        "native-start": "Start scan",
+        "native-stop": "Stop scan",
+        "native-detected": "unverified observations",
+        "native-signal-unknown": "signal unknown",
+        "native-signal-strong": "strong signal",
+        "native-signal-medium": "medium signal",
+        "native-signal-weak": "weak signal"
     }
 }

@@ -115,7 +115,14 @@ jobs:
           packages: 'platform-tools platforms;android-36 build-tools;35.0.0'
       - name: Compile experimental native library
         working-directory: native/android
-        run: gradle --no-daemon assembleDebug testDebugUnitTest
+        run: gradle --no-daemon :assembleDebug :testDebugUnitTest :app:assembleDebug
+      - name: Preserve experimental debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: pairdrop-discovery-0.4-preview-apk
+          path: native/android/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 14
       - name: Preserve Android unit test report
         if: always()
         uses: actions/upload-artifact@v4

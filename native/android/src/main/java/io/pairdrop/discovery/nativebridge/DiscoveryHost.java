@@ -46,7 +46,9 @@ public final class DiscoveryHost implements AutoCloseable {
     private final BleDiscovery ble;
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final LinkedHashMap<String, Long> observations = new LinkedHashMap<>();
-    private boolean consent, closed, stopSent, faulted;
+    private boolean consent, closed, stopSent, faulted, foreground;
+    private long pagePolicyDeadline;
+    private final Runnable pagePolicyExpiry = () -> { if (!pagePolicyActive()) revokeConsent(); };
     private String run;
     private String state = "idle";
     private long deadline, hardDeadline;
@@ -56,7 +58,7 @@ public final class DiscoveryHost implements AutoCloseable {
     private final Runnable watchdog = new Runnable() {
         @Override public void run() {
             if (listener == null) return;
-            if (closed || !consent || !permission() || !sameNetwork() ||
+            if (closed || !consent || !pagePolicyActive() || !permission() || !sameNetwork() ||
                 SystemClock.elapsedRealtime() >= deadline || SystemClock.elapsedRealtime() >= hardDeadline) {
                 consent = false;
                 requestStop();
@@ -75,8 +77,8 @@ public final class DiscoveryHost implements AutoCloseable {
         context = webView.getContext().getApplicationContext();
         nsd = (NsdManager) context.getSystemService(Context.NSD_SERVICE);
         connectivity = (ConnectivityManager) context.getSystemService(Context.CONNECTIVITY_SERVICE);
-        publisher = new WifiPresencePublisher(context, nsd, () -> closed || faulted ? null : wifiNetwork());
-        ble = new BleDiscovery(context);
+        publisher = new WifiPresencePublisher(context, nsd, () -> closed || faulted || !pagePolicyActive() ? null : wifiNetwork());
+        ble = new BleDiscovery(context, this::pagePolicyActive);
         WebViewCompat.addWebMessageListener(view, OBJECT, Collections.singleton(origin),
             (v, message, sourceOrigin, isMainFrame, reply) -> {
                 if (closed || !isMainFrame || !origin.equals(safeOrigin(sourceOrigin))) return;
@@ -106,21 +108,40 @@ public final class DiscoveryHost implements AutoCloseable {
     /** Call only from a real native user action; the web bridge cannot grant consent. */
     public void setForegroundConsent(boolean enabled) {
         mainThread();
-        consent = enabled && !closed && !faulted;
+        consent = enabled && !closed && !faulted && pagePolicyActive();
         if (!consent) requestStop();
     }
 
     /** The Activity calls this before any top-level navigation and from onPause(). */
     public void revokeConsent() {
         mainThread();
+        pagePolicyDeadline = 0;
+        handler.removeCallbacks(pagePolicyExpiry);
         setForegroundConsent(false);
         publisher.stop();
         ble.consent(false);
         ble.stopPresence();
     }
 
-    public void setBleScanConsent(boolean enabled) { mainThread(); ble.consent(enabled && !closed); }
-    public boolean startBlePresence(boolean explicitConsent) { mainThread(); return !closed && ble.startPresence(explicitConsent); }
+    public void setHostForeground(boolean active) {
+        mainThread(); foreground = active && !closed;
+        if (!foreground) revokeConsent();
+    }
+
+    public boolean pagePolicyActive() {
+        return foreground && !closed && SystemClock.elapsedRealtime() < pagePolicyDeadline;
+    }
+
+    private boolean refreshPagePolicy(boolean allow) {
+        if (!allow || !foreground || closed) { revokeConsent(); return false; }
+        pagePolicyDeadline = SystemClock.elapsedRealtime() + 4000;
+        handler.removeCallbacks(pagePolicyExpiry);
+        handler.postDelayed(pagePolicyExpiry, 4000);
+        return true;
+    }
+
+    public void setBleScanConsent(boolean enabled) { mainThread(); ble.consent(enabled && !closed && pagePolicyActive()); }
+    public boolean startBlePresence(boolean explicitConsent) { mainThread(); return !closed && pagePolicyActive() && ble.startPresence(explicitConsent); }
     public void stopBlePresence() { mainThread(); ble.stopPresence(); }
     public String blePresenceState() { mainThread(); return ble.presenceState(); }
 
@@ -130,7 +151,7 @@ public final class DiscoveryHost implements AutoCloseable {
      */
     public boolean startWifiPresence(int servicePort, boolean explicitConsent) {
         mainThread();
-        if (closed || faulted) return false;
+        if (closed || faulted || !pagePolicyActive()) return false;
         return publisher.start(servicePort, explicitConsent);
     }
 
@@ -158,14 +179,14 @@ public final class DiscoveryHost implements AutoCloseable {
     private boolean sameNetwork() { return network != null && network.equals(wifiNetwork()); }
     private boolean allowed() {
         long now = SystemClock.elapsedRealtime();
-        return consent && !closed && !faulted && permission() && sameNetwork() &&
+        return consent && !closed && !faulted && pagePolicyActive() && permission() && sameNetwork() &&
             now < deadline && now < hardDeadline;
     }
     private String visibleState() { return faulted ? "faulted" : state; }
 
     private JSONObject status() throws Exception {
         return new JSONObject().put("platform","android").put("wifi",nsd != null && wifiNetwork() != null)
-            .put("ble",false).put("permission",permission()).put("consent",consent && !faulted)
+            .put("ble",false).put("permission",permission()).put("consent",consent && !faulted && pagePolicyActive())
             .put("state",visibleState());
     }
 
@@ -180,6 +201,11 @@ public final class DiscoveryHost implements AutoCloseable {
             String op = request.optString("op","");
             String requested = request.optString("run","");
             JSONObject result;
+            if ("wifi".equals(transport) && ("policy-allow".equals(op) || "policy-deny".equals(op))) {
+                result = new JSONObject().put("allowed",refreshPagePolicy("policy-allow".equals(op)));
+                respond(reply,id,true,result);
+                return;
+            }
             if ("ble".equals(transport)) {
                 if (!"status".equals(op) && !ID.matcher(requested).matches()) return;
                 result = ble.handle(op, requested);
@@ -238,7 +264,7 @@ public final class DiscoveryHost implements AutoCloseable {
     }
 
     private boolean start(String requested) {
-        if (listener != null || faulted || closed || !consent || nsd == null || !permission()) return false;
+        if (listener != null || faulted || closed || !consent || !pagePolicyActive() || nsd == null || !permission()) return false;
         network = wifiNetwork();
         if (network == null) return false;
         run = requested;

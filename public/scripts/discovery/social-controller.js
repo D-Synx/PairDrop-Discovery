@@ -223,6 +223,11 @@ export class DiscoverySocialController {
     }
 
     render() {
+        const gate = this.enabled();
+        if (this.lastNativeGate !== gate) {
+            this.lastNativeGate = gate;
+            window.dispatchEvent(new CustomEvent('discovery-native-policy-changed', { detail: gate }));
+        }
         const displayed = this.pendingSettings || this.settings;
         this.social.checked = displayed.socialEnabled;
         this.ghost.checked = displayed.ghost;

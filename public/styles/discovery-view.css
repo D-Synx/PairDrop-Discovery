@@ -505,3 +505,13 @@ body.discovery-view x-peer:focus-visible { outline: 3px solid var(--discovery-ac
 #discovery-blocklist { list-style: none; padding: 0; margin: 8px 0; max-height: 280px; overflow: auto; }
 #discovery-blocklist li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; border-top: 1px solid var(--discovery-border); padding: 6px 0; }
 #discovery-blocklist li span { flex: 1 1 180px; min-width: 0; }
+
+/* Native observations: separate from the numbered connected-peer controls. */
+.discovery-native-observation { fill: none; stroke: var(--discovery-accent); stroke-width: 2; }
+.discovery-native-panel { width: 100%; max-width: 100%; border-top: 1px solid var(--discovery-border); padding-top: 8px; overflow-wrap: anywhere; }
+.discovery-native-panel summary { min-height: 44px; padding: 10px 0; color: var(--discovery-accent); cursor: pointer; font-weight: 600; }
+.discovery-native-panel .discovery-details-control { min-height: 44px; }
+.discovery-native-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.discovery-native-actions button { min-height: 44px; padding: 8px 12px; font: inherit; border: 1px solid var(--discovery-border); border-radius: 10px; background: var(--discovery-radar); color: var(--discovery-ink); cursor: pointer; }
+.discovery-native-actions button:disabled { opacity: .6; cursor: default; }
+#discovery-native-list { max-height: 168px; overflow: auto; margin: 8px 0 0; padding-inline-start: 20px; color: var(--discovery-muted); }

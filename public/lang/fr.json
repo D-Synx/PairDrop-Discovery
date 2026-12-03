@@ -183,8 +183,7 @@
         "waiting": "En attente…",
         "processing": "En cours…",
         "transferring": "Transfert en cours…"
-    }
-,
+    },
     "discovery": {
         "protection-saving": "Enregistrement des réglages de protection…",
         "protection-title": "Ghost Protection · conversations appairées",
@@ -252,7 +251,7 @@
         "koala": "Koala",
         "raccoon": "Raton laveur",
         "frog": "Grenouille",
-        "preview": "Interface expérimentale · 0.3",
+        "preview": "Interface expérimentale · 0.4",
         "subtitle": "Découvrez les appareils connectés et partagez via la connexion PairDrop existante.",
         "radar": "Radar de découverte",
         "connected": "appareils connectés",
@@ -267,9 +266,26 @@
         "owl": "Chouette",
         "edit-name": "Modifier le pseudonyme",
         "local-only": "L’avatar et les préférences d’affichage restent sur cet appareil. Le pseudonyme existant est partagé avec les appareils connectés.",
-        "safety": "Les transferts Classic restent actifs. Les conversations protégées entre appareils appairés sont expérimentales. La découverte publique, la recherche Bluetooth et la diffusion sont désactivées.",
+        "safety": "Les transferts Classic restent actifs. Les conversations protégées appairées et la découverte native sont expérimentales. Les navigateurs ordinaires ne peuvent pas rechercher via les radios natives. La diffusion publique reste désactivée.",
         "devices": "Appareils connectés",
         "switch-classic": "Classic",
-        "switch-discovery": "Discovery"
+        "switch-discovery": "Discovery",
+        "native-title": "Découverte native (aperçu Android)",
+        "native-note": "Ouvrez Ghost Protection et activez les conversations appairées ; autorisez le Wi-Fi ou Bluetooth dans l’application native, puis lancez la recherche. Les losanges sont des observations non vérifiées, pas des appareils connectés ni des positions mesurées.",
+        "native-policy-off": "Découverte native désactivée par la protection ou le premier plan.",
+        "native-ready": "Choisissez un transport autorisé, puis lancez la recherche.",
+        "native-refused": "Recherche refusée. Vérifiez le consentement natif, la radio et les permissions.",
+        "native-running": "Recherche native active.",
+        "native-working": "Changement de l’état de recherche…",
+        "native-faulted": "Arrêt non confirmé. Rétablissez l’hôte natif avant de recommencer.",
+        "native-wifi": "Wi-Fi",
+        "native-ble": "Bluetooth LE",
+        "native-start": "Lancer la recherche",
+        "native-stop": "Arrêter la recherche",
+        "native-detected": "observations non vérifiées",
+        "native-signal-unknown": "signal inconnu",
+        "native-signal-strong": "signal fort",
+        "native-signal-medium": "signal moyen",
+        "native-signal-weak": "signal faible"
     }
 }

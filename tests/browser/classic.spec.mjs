@@ -279,7 +279,7 @@ test('Paired social preview uses real invitation, bilateral consent, text and bl
             await expect.poll(() => page.evaluate(async () => (await PersistentStorage.getAllRoomSecrets()).length)).toBe(1);
             await expect(page.locator('#pair-device-dialog[show]')).toHaveCount(0);
             await page.locator('#discovery-view-toggle').click();
-            await page.locator('#discovery-protection summary').click();
+            await page.locator('#discovery-protection > summary').click();
             await expect(page.locator('#discovery-social-enabled')).toBeEnabled();
             await page.locator('#discovery-social-enabled').check();
             await expect(page.locator('#discovery-social-enabled')).toBeEnabled();
@@ -345,7 +345,7 @@ test('Paired social preview uses real invitation, bilateral consent, text and bl
         await expect(b.locator('#discovery-social-invite')).toBeDisabled();
         await b.reload();
         await expect(b.locator('#discovery-view-toggle')).toHaveAttribute('aria-pressed', 'true');
-        await b.locator('#discovery-protection summary').click();
+        await b.locator('#discovery-protection > summary').click();
         await expect(b.locator('#discovery-ghost')).toBeChecked();
         await expect(b.locator('#discovery-blocklist li')).toHaveCount(1);
         await b.locator('#discovery-blocklist li button').click();

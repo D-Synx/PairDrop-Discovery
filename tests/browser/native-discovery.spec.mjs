@@ -32,7 +32,7 @@ test('Synthetic native host drives separate observations and Ghost removes them 
     await page.goto('/');
     await expect(page.locator('#discovery-view-toggle')).toBeVisible();
     await page.locator('#discovery-view-toggle').click();
-    await page.locator('#discovery-protection summary').click();
+    await page.locator('#discovery-protection > summary').click();
     await expect(page.locator('#discovery-social-enabled')).toBeEnabled();
     await page.locator('#discovery-social-enabled').check();
     await page.locator('#discovery-native-panel summary').click();

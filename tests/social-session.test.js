@@ -6,6 +6,7 @@ import { DiscoveryIdentityVault, randomIdentityToken } from '../public/scripts/d
 import { DiscoveryProtectionPolicy } from '../public/scripts/discovery/protection.js';
 import { ProtectedSocialSession, deriveRtcBinding, deriveRtcContext, SOCIAL_CHANNEL } from '../public/scripts/discovery/social-session.js';
 import { SocialAdmission, SOCIAL_LIMITS } from '../public/scripts/discovery/social-admission.js';
+import { signBondCommand } from '../public/scripts/discovery/dropbond.js';
 
 class MemoryStore {
     records = new Map();
@@ -61,7 +62,7 @@ async function waitFor(predicate) {
     }
     assert.fail('Session state timed out');
 }
-async function pair(t, { differentBinding = false, pinMismatch = false, preblocked = false } = {}) {
+async function pair(t, { differentBinding = false, pinMismatch = false, preblocked = false, bondsA = false, bondsB = false } = {}) {
     const [ca, cb] = channels();
     const [ia, ib] = await Promise.all([new DiscoveryIdentityVault({ store: new MemoryStore() }).getOrCreate('local:session'),
         new DiscoveryIdentityVault({ store: new MemoryStore() }).getOrCreate('local:session')]);
@@ -69,10 +70,10 @@ async function pair(t, { differentBinding = false, pinMismatch = false, preblock
     if (preblocked) pa.blocks.add(ib.fingerprint);
     const binding = randomIdentityToken(webcrypto);
     const a = new ProtectedSocialSession({ channel: ca, binding, transportKey: binding, admission: new SocialAdmission(), identity: ia, policy: pa.policy,
-        expectedFingerprint: pinMismatch ? randomIdentityToken(webcrypto) : ib.fingerprint });
+        expectedFingerprint: pinMismatch ? randomIdentityToken(webcrypto) : ib.fingerprint, allowBonds:bondsA });
     const b = new ProtectedSocialSession({ channel: cb, binding: differentBinding ? randomIdentityToken(webcrypto) : binding,
         transportKey: binding, admission: new SocialAdmission(),
-        identity: ib, policy: pb.policy, expectedFingerprint: ia.fingerprint });
+        identity: ib, policy: pb.policy, expectedFingerprint: ia.fingerprint, allowBonds:bondsB });
     t.after(() => { a.close(); b.close(); });
     return { a, b, ca, cb, ia, ib, pa, pb };
 }
@@ -205,4 +206,45 @@ test('Social text throttling refuses local excess and closes a flooding inbound 
     p.ca.send(JSON.stringify({ version: 2, type: 'text', text: 'flood' }));
     await waitFor(() => p.b.state === 'closed');
     assert.equal(received.length, SOCIAL_LIMITS.textsPerIdentity);
+});
+
+
+test('DropBond capability interoperates with older text-only sessions without sending contact commands',async t=>{
+    const p=await pair(t,{bondsA:true});
+    await consent(p);
+    assert.deepEqual(p.a.negotiatedCapabilities,['text-v1']);
+    assert.deepEqual(p.b.negotiatedCapabilities,['text-v1']);
+    const command=await signBondCommand(p.ia,p.ib,{action:'invite',id:randomIdentityToken(),expiresAt:Date.now()+60000});
+    assert.equal(await p.a.sendBondCommand(command),false);
+    assert.equal(p.ca.sent.some(frame=>frame.type==='bond'),false);
+    assert.equal(await p.a.sendText('compatible'),true);
+});
+
+test('Signed contact frames require mutual consent, authentic recipient binding and current policy',async t=>{
+    const p=await pair(t,{bondsA:true,bondsB:true});
+    const command=await signBondCommand(p.ia,p.ib,{action:'invite',id:randomIdentityToken(),expiresAt:Date.now()+60000});
+    assert.equal(await p.a.sendBondCommand(command),false);
+    await consent(p);
+    assert.deepEqual(p.a.negotiatedCapabilities,['bond-v1','text-v1']);
+    const received=[];
+    p.b.addEventListener('bond-command',e=>received.push(e.detail));
+    assert.equal(await p.a.sendBondCommand({...command,action:'accept'}),false);
+    assert.equal(await p.a.sendBondCommand(command),true);
+    await waitFor(()=>received.length===1);
+    assert.deepEqual(received[0],command);
+    p.pb.settings.ghost=true;
+    await p.a.sendBondCommand(command);
+    await waitFor(()=>p.b.state==='closed');
+    assert.equal(received.length,1);
+});
+
+test('Forged inbound contact command closes the dedicated channel without dispatching',async t=>{
+    const p=await pair(t,{bondsA:true,bondsB:true});
+    await consent(p);
+    let received=false;
+    p.b.addEventListener('bond-command',()=>received=true);
+    const command=await signBondCommand(p.ia,p.ib,{action:'invite',id:randomIdentityToken(),expiresAt:Date.now()+60000});
+    p.ca.send(JSON.stringify({version:2,type:'bond',command:{...command,recipient:p.ia.fingerprint}}));
+    await waitFor(()=>p.b.state==='closed');
+    assert.equal(received,false);
 });

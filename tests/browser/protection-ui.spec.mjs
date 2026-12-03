@@ -7,7 +7,7 @@ test('Ghost settings are opt-in, persistent across tabs and do not alter Classic
         for (const p of [page, other]) {
             await expect(p.locator('#discovery-view-toggle')).toBeVisible();
             if (await p.locator('#discovery-view-toggle').getAttribute('aria-pressed') !== 'true') await p.locator('#discovery-view-toggle').click();
-            await p.locator('#discovery-protection summary').click();
+            await p.locator('#discovery-protection > summary').click();
             await expect(p.locator('#discovery-ghost')).toBeEnabled();
             await expect(p.locator('#discovery-social-enabled')).not.toBeChecked();
             await expect(p.locator('#discovery-ghost')).not.toBeChecked();
@@ -30,7 +30,7 @@ test('Pending and failed protection writes never grant provisional social admiss
     const mode = page.locator('#discovery-view-toggle');
     await expect(mode).toBeVisible();
     if (await mode.getAttribute('aria-pressed') !== 'true') await mode.click();
-    await page.locator('#discovery-protection summary').click();
+    await page.locator('#discovery-protection > summary').click();
     const social = page.locator('#discovery-social-enabled');
     const ghost = page.locator('#discovery-ghost');
     const status = page.locator('#discovery-protection-status');

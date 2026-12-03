@@ -3,7 +3,7 @@ import { IndexedDbDropBondStore, signBondCommand, BOND_INVITE_TTL } from './drop
 import { randomIdentityToken } from './identity.js';
 
 const el=id=>document.getElementById(id);
-const same=(record,context)=>!!context&&record.scope===context.local.scope&&
+const same=(record,context)=>!!record&&!!context&&record.scope===context.local.scope&&
     record.localFingerprint===context.local.fingerprint&&record.peerFingerprint===context.remote.fingerprint;
 const terminal=record=>['revoked','declined','expired'].includes(record.state);
 

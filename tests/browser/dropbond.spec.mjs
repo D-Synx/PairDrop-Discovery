@@ -14,8 +14,8 @@ test('DropBond ledger persists signed bilateral consent and revocation across ta
         try{
             const records=await ledger.list();
             if(op==='list')return records;
-            if(op==='rename')return ledger.rename(records[0].id,'Local label only');
-            if(op==='revoke-local')return ledger.revokeLocal(records[0].id);
+            if(op==='rename')return await ledger.rename(records[0].id,'Local label only');
+            if(op==='revoke-local')return await ledger.revokeLocal(records[0].id);
             const id=records[0]?.id||randomIdentityToken(),expiresAt=records[0]?.expiresAt||Date.now()+120000;
             const cmd=await signBondCommand(op==='invite'||op==='revoke'?a:b,op==='invite'||op==='revoke'?b:a,
                 {id,expiresAt,action:op==='ghost'?'accept':op});

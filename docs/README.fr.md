@@ -101,6 +101,12 @@ Les droits du salon sont distincts des liens personnels DropBond ; le serveur de
 
 **Ajouté à la feuille de route 0.5 Social. Fonction planifiée, non implémentée.** Voir la [spécification DropRooms](https://github.com/D-Synx/PairDrop-Discovery/blob/a742d21a711a0711f7181ea82a4087ae94e4866f/docs/discovery-droprooms.md).
 
+### Admirateur secret — participation anonyme (prévu)
+
+Rejoignez un DropRoom sous un pseudonyme temporaire propre au salon, avec un avatar neutre, plutôt que sous votre profil habituel, lorsque le propriétaire l'autorise. Celui-ci peut autoriser ou interdire les admirateurs secrets avant l'ouverture du salon ou pendant la discussion. L'admission anonyme est désactivée par défaut. La désactiver expulse automatiquement les admirateurs secrets déjà présents et refuse les nouvelles demandes anonymes, sans révéler leur pseudonyme habituel. Revenir en mode normal nécessite un accord explicite et une nouvelle admission autorisée. Les modérateurs peuvent toujours rendre muet, expulser ou bannir ces membres grâce à des références opaques propres au salon. Il s'agit d'une pseudonymité vis-à-vis des autres participants, pas d'une garantie d'anonymat envers le service d'hébergement.
+
+**Prévu pour la 0.5 Social ; non implémenté.** Voir la [spécification Admirateur secret](https://github.com/D-Synx/PairDrop-Discovery/blob/18631b23c35e48815ae946d971e3fec7d777e3ab/docs/discovery-secret-admirer.md).
+
 ## Fonctionnalités prévues
 
 Ce tableau décrit les capacités cibles du projet, et non une version disponible. Voir l'[avancement du développement](#avancement-du-développement) pour distinguer les prototypes codés des fonctions planifiées.

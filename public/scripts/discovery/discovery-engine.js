@@ -110,6 +110,9 @@ export class DiscoveryCoordinator {
                 if (run.abort.signal.aborted) return false;
                 const cleanup = await adapter.start({
                     signal: run.abort.signal,
+                    fail: () => {
+                        if (this.#run === run && !run.abort.signal.aborted) void this.#stopRun(run);
+                    },
                     observe: value => {
                         if (this.#run !== run || run.phase !== 'running' || run.abort.signal.aborted) return false;
                         try { return this.#registry.observe(adapter.transport, value); } catch { return false; }
@@ -124,7 +127,10 @@ export class DiscoveryCoordinator {
             if (!await this.#allowed() || run.abort.signal.aborted) return false;
             run.phase = 'running';
             return true;
-        }).catch(() => false);
+        }).catch(error => {
+            if (error?.cleanupUncertain === true) this.#fault = true;
+            return false;
+        });
         const started = await run.startup;
         if (!started || run.abort.signal.aborted) {
             await this.#stopRun(run);

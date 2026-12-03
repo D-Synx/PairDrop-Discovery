@@ -45,7 +45,7 @@ Initial engineering work: [foundation audit and regression gates](discovery-foun
 
 ## 0.2–0.4 — Discovery, identity and protection
 
-Experimental 0.2 and 0.3 work: [run 46857382326](https://github.com/D-Synx/PairDrop-Discovery/actions/runs/46857382326) passed Node 22/24, dependency audit and all 13 Chromium/Firefox tests, including the complete paired-session flow and privacy-write regression. Linux WebKit passed 7/13; six RTC tests remain unresolved; macOS WebKit was cancelled. The new 0.4 native branch adds the [permission-gated adapter lifecycle and ephemeral observation registry](discovery-native.md), with six new unit tests pending. No native scanner, public discovery or advertising is enabled; avatar expansion remains deferred.
+Experimental 0.2–0.4 work: [run 47031662683](https://github.com/D-Synx/PairDrop-Discovery/actions/runs/47031662683) passed 36/36 Node tests (22/24), dependency audit and 13/13 Chromium/Firefox browser tests; both WebKit jobs passed 7/13, failing six RTC establishment checks. The [native foundation](discovery-native.md) now adds an origin-restricted Android WebView host and a foreground Wi-Fi DNS-SD service browser for Android 13+, plus a bounded JS bridge and compile gate. No packaged native app, advertiser, BLE scanner or live radar integration yet. Five JS tests and Android compilation pending. 0.5 proposals remain planned; no public social discovery enabled.
 
 Provide a local profile with a nickname, optional cartoon animal avatar, and pseudonymous cryptographic identity. Include a free, locally bundled SVG avatar catalog with documented licensing. The information switch toggles displayed metadata; consent to advertise information is a separate setting. Connection indicators use icons/text in addition to colors.
 

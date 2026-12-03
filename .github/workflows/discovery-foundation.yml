@@ -93,3 +93,24 @@ jobs:
             tests/browser/results/
           if-no-files-found: warn
           retention-days: 14
+
+  android-native-compile:
+    name: Android native bridge compile (API 36)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.13'
+      - name: Install Android SDK
+        run: sdkmanager "platforms;android-36"
+      - name: Compile experimental native library
+        working-directory: native/android
+        run: gradle --no-daemon assembleDebug

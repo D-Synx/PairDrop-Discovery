@@ -1,0 +1,83 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { NativeDiscoveryBridge, createAndroidWifiAdapter } from '../public/scripts/discovery/native-bridge.js';
+import { DiscoveryCoordinator } from '../public/scripts/discovery/discovery-engine.js';
+
+const token = 'a'.repeat(32);
+class Port extends EventTarget {
+    sent = [];
+    consent = true;
+    state = 'idle';
+    run = null;
+    failStop = false;
+    postMessage(data) {
+        const q = JSON.parse(data); this.sent.push(q);
+        let result;
+        if (q.op === 'status') result = { platform: 'android', wifi: true, ble: false, permission: true, consent: this.consent, state: this.state };
+        else if (q.op === 'start') { this.run = q.run; this.state = 'running'; result = { state: this.state }; }
+        else if (q.op === 'poll') result = { state: this.state, observations: [{ token, ip: 'not retained' }, { token: 'bad' }] };
+        else if (q.op === 'stop') { this.state = this.failStop ? 'faulted' : 'idle'; result = { state: this.state }; }
+        queueMicrotask(() => this.dispatchEvent(new MessageEvent('message', { data: JSON.stringify({ v: 1, id: q.id, ok: true, result }) })));
+    }
+}
+const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
+async function until(predicate) { for (let i=0;i<80;i++) { if (predicate()) return; await pause(25); } assert.fail('Timed out'); }
+
+test('Native bridge is passive in ordinary or insecure web pages; denied consent never starts NSD', async () => {
+    assert.equal(NativeDiscoveryBridge.fromEnvironment({ isSecureContext: false }), null);
+    const port = new Port(); port.consent = false;
+    const bridge = new NativeDiscoveryBridge(port);
+    const coordinator = new DiscoveryCoordinator({ adapters: [createAndroidWifiAdapter(bridge)], canScan: () => true });
+    assert.equal(await coordinator.start({ allowScan: true }), false);
+    assert.deepEqual(port.sent.map(x=>x.op), ['status']);
+    bridge.close();
+});
+
+test('Native adapter polls only scoped tokens and stops on policy revocation', async () => {
+    const port = new Port(), bridge = new NativeDiscoveryBridge(port);
+    let allowed = true;
+    const coordinator = new DiscoveryCoordinator({ adapters: [createAndroidWifiAdapter(bridge,{pollMs:50})], canScan: () => allowed });
+    try {
+        assert.equal(await coordinator.start({allowScan:true}), true);
+        await until(()=>coordinator.snapshot().length===1);
+        assert.deepEqual(coordinator.snapshot(), [{ transport:'wifi', token, proximity:'unknown', status:'detected' }]);
+        allowed = false;
+        assert.equal(await coordinator.recheckPolicy(),false);
+        assert.equal(port.state,'idle');
+        assert.equal(coordinator.state,'idle');
+        assert.deepEqual(coordinator.snapshot(),[]);
+    } finally { await coordinator.stop(); bridge.close(); }
+});
+
+test('Unconfirmed hardware stop locks the coordinator closed', async () => {
+    const port = new Port(), bridge = new NativeDiscoveryBridge(port);
+    const coordinator = new DiscoveryCoordinator({adapters:[createAndroidWifiAdapter(bridge,{pollMs:50})],canScan:()=>true});
+    try {
+        assert.equal(await coordinator.start({allowScan:true}),true);
+        port.failStop=true;
+        assert.equal(await coordinator.stop(),false);
+        assert.equal(coordinator.state,'faulted');
+        assert.equal(await coordinator.start({allowScan:true}),false);
+    } finally { bridge.close(); }
+});
+
+test('Loss of native scan ends the active local generation', async () => {
+    const port = new Port(), bridge = new NativeDiscoveryBridge(port);
+    const coordinator = new DiscoveryCoordinator({adapters:[createAndroidWifiAdapter(bridge,{pollMs:50})],canScan:()=>true});
+    try {
+        assert.equal(await coordinator.start({allowScan:true}),true);
+        port.state='idle';
+        await until(()=>coordinator.state==='idle');
+        assert.deepEqual(coordinator.snapshot(),[]);
+    } finally { await coordinator.stop(); bridge.close(); }
+});
+
+test('Bridge rejects malformed operations and times out unmatched responses', async () => {
+    const silent = new class extends EventTarget { postMessage() {} };
+    const bridge = new NativeDiscoveryBridge(silent,{timeoutMs:60});
+    await assert.rejects(bridge.request('arbitrary','x'));
+    await assert.rejects(bridge.request('status'),/timeout/);
+    const pending = bridge.request('status');
+    bridge.close();
+    await assert.rejects(pending,/closed/);
+});

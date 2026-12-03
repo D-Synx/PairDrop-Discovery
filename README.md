@@ -19,9 +19,9 @@
 
 ## Foundation progress
 
-[CI run 46857382326](https://github.com/D-Synx/PairDrop-Discovery/actions/runs/46857382326) passed Node 22/24, dependency audit and all 13 Chromium/Firefox tests, including the paired private conversation and failed-write protection. Linux WebKit passed seven of thirteen; six transport checks fail. macOS WebKit was cancelled. No stable release yet.
+[CI run 47031662683](https://github.com/D-Synx/PairDrop-Discovery/actions/runs/47031662683) passed 36/36 Node tests (22/24), production dependency audit and 13/13 Chromium/Firefox browser tests. Linux and macOS WebKit each passed 7/13; six RTC establishment scenarios remain unresolved.
 
-The new `discovery/0.4-native` development branch adds a standalone adapter lifecycle, explicit consent and policy gate, cancellation/rollback and a bounded ephemeral observation registry with broad BLE signal bands. The module is not initialized by the application and no native scanner or advertising is implemented. Six new Node unit tests are pending validation. See [native discovery foundation](docs/discovery-native.md).
+The 0.4 branch now includes the first Android 13+ native host library and a real Wi-Fi DNS-SD service-browser implementation, restricted to the Discovery service type and ephemeral tokens. Origin-bound WebView messaging, native foreground consent, network/permission checks and scan lease limit the bridge. Five JS bridge tests and an Android library compile gate have been added. Results pending. No APK, BLE adapter, advertisement, real device validation or live radar integration yet. See [native discovery](docs/discovery-native.md).
 
 ## What is PairDrop Discovery?
 

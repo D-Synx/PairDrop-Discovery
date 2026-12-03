@@ -50,6 +50,14 @@ Voir le [README original au point de départ du fork](https://github.com/D-Synx/
 
 Prévu pour la **0.5 Social**. DropBond n'est pas encore implémenté. Voir la [spécification technique en anglais](discovery-dropbond.md).
 
+## DropRooms — canaux de discussion modérés (prévu)
+
+Créez un canal de discussion privé et invitez des participants. Le propriétaire peut sélectionner des contacts DropBond vérifiés et de confiance comme modérateurs ; chacun doit accepter ce rôle. Les modérateurs pourront retirer des messages, rendre temporairement muet un membre perturbateur, l'expulser ou le bannir du canal, même en l'absence du propriétaire lorsqu'un service de salon autorisé reste joignable. Le propriétaire garde le contrôle des rôles et peut les révoquer à tout moment. Un modérateur ne pourra ni s'attribuer davantage de droits ni agir contre le propriétaire ou un autre modérateur.
+
+Les droits du salon sont distincts des liens personnels DropBond. Le service de salon de confiance devra vérifier les autorisations à chaque action ; Ghost et le blocage personnel restent des protections indépendantes. Les canaux sont privés par défaut ; l'ouverture publique nécessitera des validations de sécurité et de modération supplémentaires.
+
+**Prévu pour la 0.5 Social ; non implémenté.** Voir la [spécification technique DropRooms](discovery-droprooms.md).
+
 ## Fonctionnalités prévues
 
 | Module | Description |
@@ -76,7 +84,7 @@ La distance Bluetooth sera approximative, jamais assimilée à une localisation 
 | 0.2 | P1 | Discovery, pseudonymes, avatars et particules | Planifié |
 | 0.3 | P1 | Ghost, blocage, consentement et anti-spam | Planifié |
 | 0.4 | P1 | Découverte native Bluetooth/Wi-Fi, proximité | Planifié |
-| 0.5 | P2 | Messagerie, contacts DropBond et salons sociaux | Planifié ; prototype de sessions appairées existant |
+| 0.5 | P2 | Messagerie, contacts DropBond et DropRooms | Planifié ; prototype de sessions appairées existant |
 | 0.6 | P2 | Diffusion de données | Planifié |
 | 0.7 | P3 | Radio et playlists | Planifié |
 | 0.8 | P3 | Diffusion sur Internet | Planifié |

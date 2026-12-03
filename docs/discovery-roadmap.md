@@ -21,7 +21,7 @@ Independent GPL-3.0 fork of [PairDrop](https://github.com/schlagmichdoch/PairDro
 | 0.2 | P1 | Discovery switches, pseudonym, free animal avatars, visual particles and optional metadata |
 | 0.3 | P1 | Ghost mode, persistent blocking, anti-spam, consent and privacy |
 | 0.4 | P1 | Native Wi-Fi/BLE discovery adapters and coarse proximity |
-| 0.5 | P2 | Private conversations, DropBond persistent contacts and moderated chat rooms |
+| 0.5 | P2 | Private conversations, DropBond persistent contacts and moderated DropRooms |
 | 0.6 | P2 | Data broadcast: opt-in file catalogs and downloads |
 | 0.7 | P3 | Radio stations and audio playlists |
 | 0.8 | P3 | Opt-in internet broadcasting, links/QR and scalable relays |
@@ -60,6 +60,10 @@ Reuse existing text transfer and room/pairing mechanisms where appropriate. Add 
 ### DropBond — durable contacts (proposed)
 
 [DropBond specification](discovery-dropbond.md), originally proposed as Chaining-Drop: preserve a consensual contact relationship after a nearby encounter and reconnect through a compatible Internet signaling service when both contacts are reachable. Manual acceptance by default, configurable auto-acceptance initially restricted to explicitly trusted verified devices. Ghost, blocking, revocation and remote opt-out override all acceptance rules. Keep relationship state separate from availability and live connection state. No public follower graph, forced remote connectivity, automatic file receipt or guaranteed offline delivery. Background/push and encrypted offline messages are separate later work. This feature builds on but does not silently convert Classic pairings; the current 0.4 native discovery work continues first.
+
+### DropRooms — moderated discussion channels (proposed)
+
+[Feature specification](discovery-droprooms.md): create private invitation-only channels, nominate verified DropBond contacts as moderators with their consent, and allow authorized message removal, temporary mute, kick and room-scoped ban. Only the owner assigns/revokes roles; moderators cannot act against the owner or other moderators or elevate privileges. Persistent authenticated room authorization must enforce roles, membership and bans on every action, including reconnects and revocation while the owner is offline. Personal blocks and Ghost remain independent. Remote moderation requires a reachable authorized room service; public channels require separate abuse-control validation. Planned for 0.5; no change to 0.4 development order.
 
 ## 0.6–0.9 — Broadcast
 

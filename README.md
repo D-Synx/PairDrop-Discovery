@@ -74,6 +74,14 @@ For detailed inherited functionality, read the [original PairDrop README at the 
 
 Planned for **0.5 Social**. No DropBond feature is enabled yet. See the [feature specification](docs/discovery-dropbond.md).
 
+## DropRooms — moderated discussion channels (planned)
+
+Create private discussion channels and invite people to join. The owner can select trusted, verified DropBond contacts as moderators; each moderator must accept the role. Moderators can remove messages, temporarily mute disruptive members, kick them out or ban them from the room, even while the owner is offline when an authorized room service is available. The owner retains control of role assignments and can revoke them at any time. Moderators cannot elevate their own privileges or act against the owner or other moderators.
+
+Room permissions and personal DropBond relationships are separate. Room authorization must be verified by the trusted room service on every action; Ghost and personal blocking remain independent safeguards. Private by default, with public channels subject to later security and abuse-control validation.
+
+**Planned for 0.5 Social; not yet implemented.** See the [DropRooms specification](docs/discovery-droprooms.md).
+
 ## The Discovery experience
 
 All capabilities in this section are **planned**.
@@ -125,7 +133,7 @@ Development proceeds in order. Each milestone must pass regression, privacy, sec
 | 0.2 | P1 | Discovery switches, identity, free animal avatars and particle indicators | Planned |
 | 0.3 | P1 | Ghost Protection, blocking, consent and anti-spam | Planned |
 | 0.4 | P1 | Native Bluetooth/Wi-Fi discovery and broad proximity | Planned |
-| 0.5 | P2 | Private messaging, DropBond durable contacts and moderated social rooms | Planned; paired-session preview exists |
+| 0.5 | P2 | Private messaging, DropBond durable contacts and DropRooms | Planned; paired-session preview exists |
 | 0.6 | P2 | Data Broadcast and opt-in document catalogs | Planned |
 | 0.7 | P3 | Radio Broadcast and audio playlists | Planned |
 | 0.8 | P3 | Opt-in Internet broadcasting and scalable relays | Planned |

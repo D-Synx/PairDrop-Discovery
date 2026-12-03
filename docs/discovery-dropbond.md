@@ -43,3 +43,7 @@ The contact record should contain only the relationship identifier, scoped verif
 6. Reconnect attempts and requests are bounded. Both endpoints retain communication consent and permission controls; a relationship cannot bypass file-transfer consent or public-broadcast settings.
 
 Dependencies: 0.3 protection, 0.4 verified transport integration, authenticated remote signaling and revocation design. The 0.8 Internet Broadcast milestone remains distinct: DropBond is person-to-person contact, not broadcasting. This proposal does not change the current 0.4 implementation order.
+
+## Relationship to DropRooms
+
+Verified accepted DropBond contacts may be invited to become moderators of a [DropRooms discussion channel](discovery-droprooms.md). Accepting a contact relationship never grants room membership or moderation automatically; the room owner must explicitly appoint the contact, who must accept. Ending the contact revokes moderator eligibility without granting any new permissions. Room bans and personal blocks remain distinct.

@@ -36,8 +36,8 @@ export class NativeDiscoveryBridge {
         try { return new NativeDiscoveryBridge(environment.PairDropDiscoveryNative); } catch { return null; }
     }
 
-    request(op, run = null) {
-        if (this.#closed || !['status','start','poll','stop'].includes(op) ||
+    request(op, run = null, transport = 'wifi') {
+        if (this.#closed || !['wifi','ble'].includes(transport) || !['status','start','poll','stop'].includes(op) ||
             (op === 'status' ? run !== null : typeof run !== 'string' || !ID.test(run)) ||
             this.#pending.size >= MAX_PENDING) return Promise.reject(new Error('Native request refused'));
         const id = randomId();
@@ -47,7 +47,7 @@ export class NativeDiscoveryBridge {
                 reject(new Error('Native response timeout'));
             }, this.#timeoutMs);
             this.#pending.set(id, { resolve, reject, timer });
-            try { this.#port.postMessage(JSON.stringify({ v: 1, id, op, run, transport: 'wifi' })); }
+            try { this.#port.postMessage(JSON.stringify({ v: 1, id, op, run, transport })); }
             catch (error) {
                 this.#pending.delete(id);
                 clearTimeout(timer);
@@ -56,9 +56,9 @@ export class NativeDiscoveryBridge {
         });
     }
 
-    async capabilities() {
+    async capabilities(transport = 'wifi') {
         try {
-            const result = await this.request('status');
+            const result = await this.request('status', null, transport);
             return Object.freeze({ platform: result.platform === 'android' ? 'android' : 'unknown',
                 wifi: result.wifi === true, ble: result.ble === true,
                 permission: result.permission === true, consent: result.consent === true,
@@ -78,17 +78,17 @@ export class NativeDiscoveryBridge {
     }
 }
 
-export function createAndroidWifiAdapter(bridge, { pollMs = 1500, startupMs = 8000, stopMs = 8000 } = {}) {
+function createAndroidAdapter(transport, bridge, { pollMs = 1500, startupMs = 8000, stopMs = 8000 } = {}) {
     if (!bridge || typeof bridge.request !== 'function' ||
         !Number.isSafeInteger(pollMs) || pollMs < 50 || pollMs > 3000 ||
         !Number.isSafeInteger(startupMs) || startupMs < 100 || startupMs > 12000 ||
-        !Number.isSafeInteger(stopMs) || stopMs < 100 || stopMs > 12000) throw new TypeError('Invalid Wi-Fi adapter');
+        !Number.isSafeInteger(stopMs) || stopMs < 100 || stopMs > 12000) throw new TypeError('Invalid native adapter');
     return Object.freeze({
-        transport: 'wifi',
+        transport,
         async start({ signal, observe, fail }) {
             const run = randomId();
-            const status = await bridge.capabilities();
-            if (signal.aborted || status.platform !== 'android' || !status.wifi ||
+            const status = await bridge.capabilities(transport);
+            if (signal.aborted || status.platform !== 'android' || !status[transport] ||
                 !status.permission || !status.consent || status.state !== 'idle') throw new Error('Native consent or permission required');
             let stopping = null, timer = null, cancelled = false;
             const cleanup = () => {
@@ -99,7 +99,7 @@ export function createAndroidWifiAdapter(bridge, { pollMs = 1500, startupMs = 80
                 stopping = (async () => {
                     const deadline = performance.now() + stopMs;
                     do {
-                        const reply = await bridge.request('stop', run);
+                        const reply = await bridge.request('stop', run, transport);
                         if (reply.state === 'idle') return;
                         if (reply.state !== 'stopping' && reply.state !== 'starting') break;
                         await delay(pollMs);
@@ -112,11 +112,15 @@ export function createAndroidWifiAdapter(bridge, { pollMs = 1500, startupMs = 80
             const poll = async () => {
                 if (cancelled || signal.aborted) return;
                 try {
-                    const reply = await bridge.request('poll', run);
+                    const reply = await bridge.request('poll', run, transport);
                     if (cancelled || signal.aborted) return;
                     if (reply.state !== 'running' || !Array.isArray(reply.observations) || reply.observations.length > 128) throw new Error('Native scan ended');
                     for (const item of reply.observations) {
-                        if (item && typeof item.token === 'string' && ID.test(item.token)) observe({ token: item.token });
+                        if (item && typeof item.token === 'string' && ID.test(item.token)) {
+                            const value = { token: item.token };
+                            if (transport === 'ble' && Number.isInteger(item.rssiDbm) && item.rssiDbm >= -127 && item.rssiDbm <= 0) value.rssiDbm = item.rssiDbm;
+                            observe(value);
+                        }
                     }
                     timer = setTimeout(poll, pollMs);
                 } catch {
@@ -128,12 +132,12 @@ export function createAndroidWifiAdapter(bridge, { pollMs = 1500, startupMs = 80
             };
             signal.addEventListener('abort', onAbort, { once: true });
             try {
-                let reply = await bridge.request('start', run);
+                let reply = await bridge.request('start', run, transport);
                 const deadline = performance.now() + startupMs;
                 while (reply.state === 'starting' && !signal.aborted && performance.now() < deadline) {
                     await delay(pollMs);
                     if (signal.aborted) break;
-                    reply = await bridge.request('poll', run);
+                    reply = await bridge.request('poll', run, transport);
                 }
                 if (signal.aborted || reply.state !== 'running') throw new Error('Native scan not started');
                 timer = setTimeout(poll, pollMs);
@@ -149,3 +153,6 @@ export function createAndroidWifiAdapter(bridge, { pollMs = 1500, startupMs = 80
         }
     });
 }
+
+export const createAndroidWifiAdapter = (bridge, options) => createAndroidAdapter('wifi', bridge, options);
+export const createAndroidBleAdapter = (bridge, options) => createAndroidAdapter('ble', bridge, options);

@@ -11,9 +11,9 @@
 
 ## Avancement Foundation
 
-Le [lancement 47039654386](https://github.com/D-Synx/PairDrop-Discovery/actions/runs/47039654386) valide la compilation de la bibliothèque Android SDK 36, les 41 tests Node sur les deux versions, Firefox et l'audit npm. Chromium valide 12/13 (échec intermittent de l'appairage) ; WebKit reste à résoudre.
+Le [lancement 47041351286](https://github.com/D-Synx/PairDrop-Discovery/actions/runs/47041351286) valide compilation Android, tests Java, les deux tâches Node, l'audit npm et Chromium/Firefox. WebKit RTC reste à résoudre.
 
-Cette révision implémente l'annonce Wi-Fi native sur consentement distinct, avec identifiants temporaires aléatoires, durée maximale de 30 secondes et retrait. L'hôte doit fournir un véritable service local et appliquer la politique Ghost/confidentialité. Cinq tests Java et un correctif de synchronisation du test d'appairage sont ajoutés ; validation en attente. Aucun APK, service de connexion, BLE ou essai physique à ce stade. Voir la [découverte native](discovery-native.md).
+Cette révision ajoute le scanner BLE Android, l'annonce temporaire non connectable, les consentements et permissions distincts, le pont JS à deux transports et cinq nouveaux tests. Compilation et tests en attente. Aucun APK, interface native de consentement, service local, raccordement au radar ou essai physique à ce stade. Voir la [découverte native](discovery-native.md).
 
 ## Le projet
 

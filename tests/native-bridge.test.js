@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { NativeDiscoveryBridge, createAndroidWifiAdapter } from '../public/scripts/discovery/native-bridge.js';
+import { NativeDiscoveryBridge, createAndroidWifiAdapter, createAndroidBleAdapter } from '../public/scripts/discovery/native-bridge.js';
 import { DiscoveryCoordinator } from '../public/scripts/discovery/discovery-engine.js';
 
 const token = 'a'.repeat(32);
@@ -80,4 +80,41 @@ test('Bridge rejects malformed operations and times out unmatched responses', as
     const pending = bridge.request('status');
     bridge.close();
     await assert.rejects(pending,/closed/);
+});
+
+test('Wi-Fi and BLE use independent native generations and never merge equal tokens', async () => {
+    const port = new class extends EventTarget {
+        states = {wifi:'idle',ble:'idle'};
+        runs = {};
+        postMessage(data) {
+            const q = JSON.parse(data); const t=q.transport;
+            let result;
+            if(q.op==='status') result={platform:'android',wifi:t==='wifi',ble:t==='ble',permission:true,consent:true,state:this.states[t]};
+            if(q.op==='start') { this.runs[t]=q.run; this.states[t]='running'; result={state:'running'}; }
+            if(q.op==='poll') { assert.equal(q.run,this.runs[t]); result={state:this.states[t],observations:[{token,rssiDbm:-55,address:'not retained'}]}; }
+            if(q.op==='stop') { assert.equal(q.run,this.runs[t]); this.states[t]='idle'; result={state:'idle'}; }
+            queueMicrotask(()=>this.dispatchEvent(new MessageEvent('message',{data:JSON.stringify({v:1,id:q.id,ok:true,result})})));
+        }
+    };
+    const bridge=new NativeDiscoveryBridge(port);
+    const coordinator=new DiscoveryCoordinator({adapters:[createAndroidWifiAdapter(bridge,{pollMs:50}),createAndroidBleAdapter(bridge,{pollMs:50})],canScan:()=>true});
+    try {
+        assert.equal(await coordinator.start({allowScan:true}),true);
+        await until(()=>coordinator.snapshot().length===2);
+        assert.notEqual(port.runs.wifi,port.runs.ble);
+        assert.deepEqual(coordinator.snapshot().sort ? [...coordinator.snapshot()].sort((a,b)=>a.transport.localeCompare(b.transport)) : [],[
+            {transport:'ble',token,proximity:'strong',status:'detected'},
+            {transport:'wifi',token,proximity:'unknown',status:'detected'}
+        ]);
+        assert.equal(await coordinator.stop(),true);
+        assert.deepEqual(port.states,{wifi:'idle',ble:'idle'});
+    } finally { await coordinator.stop(); bridge.close(); }
+});
+
+test('Unsupported BLE cannot start and does not request permissions', async () => {
+    const port=new Port(), bridge=new NativeDiscoveryBridge(port);
+    const coordinator=new DiscoveryCoordinator({adapters:[createAndroidBleAdapter(bridge)],canScan:()=>true});
+    assert.equal(await coordinator.start({allowScan:true}),false);
+    assert.deepEqual(port.sent.map(x=>[x.transport,x.op]),[['ble','status']]);
+    bridge.close();
 });

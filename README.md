@@ -19,9 +19,9 @@
 
 ## Foundation progress
 
-[CI run 47039654386](https://github.com/D-Synx/PairDrop-Discovery/actions/runs/47039654386) compiled the Android SDK 36 library, passed 41 Node tests on both versions, Firefox and dependency audit. Chromium passed 12/13 (intermittent pairing test); WebKit remains unresolved.
+[CI run 47041351286](https://github.com/D-Synx/PairDrop-Discovery/actions/runs/47041351286) passed Android compilation and Java tests, both Node jobs, dependency audit and Chromium/Firefox. WebKit RTC remains unresolved.
 
-This revision implements native-only Wi-Fi presence registration with independently granted consent, fresh ephemeral tokens, a 30-second lifetime and cleanup. The trusted host must supply a real endpoint and apply privacy/Ghost policy. Five Java tests and a paired-test synchronization correction have been added; validation pending. No APK, endpoint, BLE or physical-device validation yet. See [native discovery](docs/discovery-native.md).
+This revision adds the Android BLE scanner and temporary nonconnectable presence advertiser, separate scan/publish consent and permission checks, dual-transport JS bridge and five new regression tests. Compilation and tests pending. No APK, native consent UI, local endpoint, live radar integration or physical-device validation yet. See [native discovery](docs/discovery-native.md).
 
 ## What is PairDrop Discovery?
 

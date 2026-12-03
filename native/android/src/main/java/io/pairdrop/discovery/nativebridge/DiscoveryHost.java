@@ -43,6 +43,7 @@ public final class DiscoveryHost implements AutoCloseable {
     private final NsdManager nsd;
     private final ConnectivityManager connectivity;
     private final WifiPresencePublisher publisher;
+    private final BleDiscovery ble;
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final LinkedHashMap<String, Long> observations = new LinkedHashMap<>();
     private boolean consent, closed, stopSent, faulted;
@@ -75,6 +76,7 @@ public final class DiscoveryHost implements AutoCloseable {
         nsd = (NsdManager) context.getSystemService(Context.NSD_SERVICE);
         connectivity = (ConnectivityManager) context.getSystemService(Context.CONNECTIVITY_SERVICE);
         publisher = new WifiPresencePublisher(context, nsd, () -> closed || faulted ? null : wifiNetwork());
+        ble = new BleDiscovery(context);
         WebViewCompat.addWebMessageListener(view, OBJECT, Collections.singleton(origin),
             (v, message, sourceOrigin, isMainFrame, reply) -> {
                 if (closed || !isMainFrame || !origin.equals(safeOrigin(sourceOrigin))) return;
@@ -113,7 +115,14 @@ public final class DiscoveryHost implements AutoCloseable {
         mainThread();
         setForegroundConsent(false);
         publisher.stop();
+        ble.consent(false);
+        ble.stopPresence();
     }
+
+    public void setBleScanConsent(boolean enabled) { mainThread(); ble.consent(enabled && !closed); }
+    public boolean startBlePresence(boolean explicitConsent) { mainThread(); return !closed && ble.startPresence(explicitConsent); }
+    public void stopBlePresence() { mainThread(); ble.stopPresence(); }
+    public String blePresenceState() { mainThread(); return ble.presenceState(); }
 
     /** Native host only: explicit, independent presence consent and a real endpoint port.
      * The Activity must check its social/Ghost policy before calling this method,
@@ -166,11 +175,18 @@ public final class DiscoveryHost implements AutoCloseable {
         try {
             JSONObject request = new JSONObject(data);
             id = request.optString("id","");
-            if (!ID.matcher(id).matches() || request.optInt("v",-1) != 1 ||
-                !"wifi".equals(request.optString("transport"))) return;
+            if (!ID.matcher(id).matches() || request.optInt("v",-1) != 1) return;
+            String transport = request.optString("transport","");
             String op = request.optString("op","");
             String requested = request.optString("run","");
             JSONObject result;
+            if ("ble".equals(transport)) {
+                if (!"status".equals(op) && !ID.matcher(requested).matches()) return;
+                result = ble.handle(op, requested);
+                respond(reply,id,result != null,result);
+                return;
+            }
+            if (!"wifi".equals(transport)) return;
             if ("status".equals(op)) result = status();
             else {
                 if (!ID.matcher(requested).matches()) return;
@@ -349,6 +365,7 @@ public final class DiscoveryHost implements AutoCloseable {
         closed = true;
         revokeConsent();
         publisher.close();
+        ble.close();
         if (faulted && listener != null) {
             try { nsd.stopServiceDiscovery(listener); } catch (RuntimeException ignored) {}
         }

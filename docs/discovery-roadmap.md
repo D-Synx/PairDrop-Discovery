@@ -21,7 +21,7 @@ Independent GPL-3.0 fork of [PairDrop](https://github.com/schlagmichdoch/PairDro
 | 0.2 | P1 | Discovery switches, pseudonym, free animal avatars, visual particles and optional metadata |
 | 0.3 | P1 | Ghost mode, persistent blocking, anti-spam, consent and privacy |
 | 0.4 | P1 | Native Wi-Fi/BLE discovery adapters and coarse proximity |
-| 0.5 | P2 | Private conversations, DropBond persistent contacts and moderated chat rooms |
+| 0.5 | P2 | Private conversations, DropBond persistent contacts and moderated DropRooms |
 | 0.6 | P2 | Data broadcast: opt-in file catalogs and downloads |
 | 0.7 | P3 | Radio stations and audio playlists |
 | 0.8 | P3 | Opt-in internet broadcasting, links/QR and scalable relays |
@@ -56,6 +56,10 @@ Reuse existing text transfer and room/pairing mechanisms where appropriate. Add 
 ### DropBond — durable contacts (proposed)
 
 [Feature specification](https://github.com/D-Synx/PairDrop-Discovery/blob/85e3a5fc7a48e86e12c0930276bbf58c3274e39a/docs/discovery-dropbond.md): create a private consensual relationship after meeting nearby and reconnect through a compatible Internet signaling service when both contacts are reachable. Manual acceptance by default, configurable auto-acceptance initially limited to explicitly trusted verified devices. Ghost, blocking, unlinking and remote opt-out override acceptance and reconnection. No public follower count, automatic file receipt or guaranteed offline delivery. DropBond is planned for 0.5, distinct from 0.8 Internet broadcasting, and does not change the ongoing 0.4 native discovery implementation order.
+
+### DropRooms — moderated discussion channels (proposed)
+
+[Feature specification](https://github.com/D-Synx/PairDrop-Discovery/blob/a742d21a711a0711f7181ea82a4087ae94e4866f/docs/discovery-droprooms.md): private channels, owner-appointed verified DropBond moderators with explicit consent, message removal, temporary mute, kick and room-scoped bans. Only owners assign and revoke roles. Moderator permissions and bans must be enforced by an authenticated room authority on every action and reconnect, including while the owner is offline if the service remains reachable. No automatic promotion from a contact relationship, no client-only authorization, and no global ban. Public channels require additional safety validation. Planned for 0.5, without changing 0.4 development order.
 
 ## 0.6–0.9 — Broadcast
 

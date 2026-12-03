@@ -11,34 +11,36 @@
 
 ## Avancement du développement
 
-**Actualisation du 3 décembre 2026.** L'intégration complète des conversations privées appairées et de Ghost Protection passe désormais les 13 tests navigateur sous Chromium et Firefox. La phase 0.4 comprend désormais le socle Wi-Fi compilé et un scanner/annonceur Bluetooth LE expérimental. Ces avancées concernent les branches de développement et non une version stable publiée.
+**Actualisation du 3 décembre 2026.** L'intégration complète des conversations privées appairées et de Ghost Protection passe désormais les 13 tests navigateur sous Chromium et Firefox. La phase 0.4 intègre désormais les observations Wi-Fi/BLE au radar et produit un APK Android expérimental. Ces avancées concernent les branches de développement et non une version stable publiée.
 
 | Version | Développements réalisés | Validation / étape restante |
 | :--- | :--- | :--- |
 | **0.1 — Foundation** | Transferts Classic, tests de signalisation, autorisation des salons et contrôles du moteur | Node.js 22/24 et régressions Chromium/Firefox validés ; WebKit et critères de publication à résoudre |
 | **0.2 — Discovery** | Commutation Classic/Discovery, navigation responsive, thèmes clair/sombre, radar interactif, 28 particules décoratives, balayage et ondes, profil local et 12 avatars intégrés | Tests principaux d'interface et d'animation réussis sous Chromium, Firefox et les deux environnements WebKit du dernier bilan terminé |
 | **0.3 — Ghost Protection** | Identité ECDSA P-256 par périmètre, blocage IndexedDB, capacités authentifiées, consentement mutuel, anti-spam, réglages Ghost et aperçu de conversations privées appairées | Parcours complet de conversation privée et régression des écritures de confidentialité validés sous Chromium/Firefox ; WebKit et appareils physiques restent à valider |
-| **0.4 — Découverte native** | [Pont Android, découverte/annonce Wi-Fi DNS-SD et recherche/annonce BLE](https://github.com/D-Synx/PairDrop-Discovery/blob/067e7fbd5be61c9caeec6d6fd8fc66f8f12d72f3/docs/discovery-native.md) | Compilation et tests Wi-Fi réussis ; validation BLE en attente ; interface native, radar et essais physiques à réaliser |
+| **0.4 — Découverte native** | [Recherche/annonce Wi-Fi/BLE, radar, consentement natif et APK debug](https://github.com/D-Synx/PairDrop-Discovery/blob/eecdb7fb5e54ab8cbe2d0d053aeb316ee093f29a/docs/discovery-native.md) | Premier APK compilé ; 43 tests Node et 15 tests par navigateur Chromium/Firefox réussis ; service Wi-Fi de test en validation ; essais physiques nécessaires |
 | **0.5 — Social** | Premier prototype de texte privé entre appareils déjà appairés (dans la phase 0.3) | Messagerie complète, salons et modération à développer |
 
 ### Derniers résultats des tests
 
-[Lancement 47041351286](https://github.com/D-Synx/PairDrop-Discovery/actions/runs/47041351286) — 3 décembre 2026.
+[Lancement 47053887266](https://github.com/D-Synx/PairDrop-Discovery/actions/runs/47053887266) — 3 décembre 2026.
 
 | Environnement | Résultat |
 | :--- | :--- |
-| Bibliothèque Android (SDK 36) | **Compilation et tests Java réussis** |
-| Node.js 22 et 24 | **41 / 41 tests réussis** sur chaque version |
-| Firefox / Linux | 13 / 13 tests navigateur réussis |
-| Chromium / Linux | 13 / 13 tests navigateur réussis |
+| Bibliothèque et APK debug Android (SDK 36) | **Compilation et tests Java réussis** |
+| Node.js 22 et 24 | **43 / 43 tests réussis** sur chaque version |
+| Firefox / Linux | **15 / 15 tests navigateur réussis** |
+| Chromium / Linux | **15 / 15 tests navigateur réussis** |
 | WebKit | Établissement WebRTC à résoudre |
 | Audit des dépendances de production | Réussi |
 
-### Nouveau développement — Bluetooth LE (3 décembre 2026)
+### Nouveau développement — APK Android et radar natif (3 décembre 2026)
 
-Le [commit 067e7fb](https://github.com/D-Synx/PairDrop-Discovery/commit/067e7fbd5be61c9caeec6d6fd8fc66f8f12d72f3) ajoute le scanner BLE natif Android et l'annonce temporaire non connectable, avec permissions distinctes et consentement natif explicite. Un UUID de service dédié et un identifiant aléatoire de 128 bits permettent de reconnaître les observations Discovery, sans pseudonyme ni adresse matérielle. L'annonce expire après 30 secondes ; la recherche utilise un bail renouvelable et une durée maximale. Les adaptateurs Wi-Fi et BLE partagent désormais le même coordinateur JS, sans fusionner les observations des deux transports. Deux tests Node et trois tests Java supplémentaires ont été ajoutés.
+Le [commit 594b2a1](https://github.com/D-Synx/PairDrop-Discovery/commit/594b2a10b8e7d117e5d9a03db400b958bcc2e828) raccorde le pont Wi-Fi/BLE natif au radar Discovery. Les observations non vérifiées ont un compteur, une liste et des losanges schématiques distincts des appareils connectés. Consentement natif, bail de confidentialité de quatre secondes au premier plan et révocation Ghost/Classic ; les navigateurs ordinaires n'initialisent aucune recherche native. Les deux nouveaux tests navigateur avec hôte simulé sont réussis sous Chromium et Firefox.
 
-Le [nouveau lancement CI](https://github.com/D-Synx/PairDrop-Discovery/actions/runs/47051188285) est en attente ou en cours lors de cette actualisation. Le BLE doit encore être validé sur appareils physiques, notamment l'assemblage des réponses de scan et le filtrage Android. L'interface native de consentement, l'APK, le service de connexion autorisé et le raccordement au radar restent à réaliser. Voir la [documentation native](https://github.com/D-Synx/PairDrop-Discovery/blob/067e7fbd5be61c9caeec6d6fd8fc66f8f12d72f3/docs/discovery-native.md).
+Le [premier APK debug](https://github.com/D-Synx/PairDrop-Discovery/actions/runs/47053887266/artifacts/15693328935) est disponible en artefact temporaire GitHub Actions (connexion GitHub éventuellement nécessaire ; décompresser le ZIP). Android 13+ ; nécessite un déploiement HTTPS de confiance de la branche de développement, saisi par le testeur. Aucun serveur public préconfiguré. L'application comprend les consentements natifs distincts et l'annonce BLE ; le [commit eecdb7f](https://github.com/D-Synx/PairDrop-Discovery/commit/eecdb7fb5e54ab8cbe2d0d053aeb316ee093f29a) ajoute un service local de test de présence Wi-Fi borné à 30 secondes, permettant de tester deux appareils sans annonceur externe. L'APK actualisé et le test Java de l'application sont en cours de [validation CI](https://github.com/D-Synx/PairDrop-Discovery/actions/runs/47054108988).
+
+Les essais radio physiques, la conception des connexions authentifiées, l'intégration Android de production et WebKit restent des conditions de publication. Le service de présence répond uniquement par une bannière de protocole fixe ; ce n'est pas un service authentifié de chat ou de transfert. Pas encore de version stable. Voir la [documentation native et les instructions de test](https://github.com/D-Synx/PairDrop-Discovery/blob/eecdb7fb5e54ab8cbe2d0d053aeb316ee093f29a/docs/discovery-native.md).
 
 ### Périmètre actuel de Ghost
 
@@ -50,11 +52,11 @@ Le canal social expérimental est distinct des transferts Classic. Une session d
 - [0.2 Interface](https://github.com/D-Synx/PairDrop-Discovery/tree/discovery/0.2-interface) — interface responsive et radar animé.
 - [0.3 Protection — intégration Chromium/Firefox validée](https://github.com/D-Synx/PairDrop-Discovery/tree/discovery/0.3-protection) — identité, blocage, sessions protégées et commandes Ghost.
 
-- [0.4 Découverte native — développement actif](https://github.com/D-Synx/PairDrop-Discovery/tree/discovery/0.4-native) — cycle de vie, pont Android, découverte/annonce Wi-Fi et BLE expérimental.
+- [0.4 Découverte native — développement actif](https://github.com/D-Synx/PairDrop-Discovery/tree/discovery/0.4-native) — cycle de vie, recherche/annonce Wi-Fi/BLE, radar natif et APK debug.
 
-Priorités immédiates : valider la compilation et les tests BLE, ajouter l'interface native de consentement et le service local autorisé, intégrer le radar et tester sur appareils physiques. Résoudre en parallèle les conditions de publication WebKit et sur appareils physiques. Aucune version stable ni fusion dans `master` n'est annoncée.
+Priorités immédiates : réaliser les essais radio et de cycle de vie sur deux appareils, revoir les connexions authentifiées et l'intégration Android de production. Résoudre en parallèle les conditions de publication WebKit et sur appareils physiques. Aucune version stable ni fusion dans `master` n'est annoncée.
 
-Documentation technique (en anglais) : [Interface](https://github.com/D-Synx/PairDrop-Discovery/blob/067e7fbd5be61c9caeec6d6fd8fc66f8f12d72f3/docs/discovery-ui-spec.md) · [Identité](https://github.com/D-Synx/PairDrop-Discovery/blob/067e7fbd5be61c9caeec6d6fd8fc66f8f12d72f3/docs/discovery-identity.md) · [Protection](https://github.com/D-Synx/PairDrop-Discovery/blob/067e7fbd5be61c9caeec6d6fd8fc66f8f12d72f3/docs/discovery-protection.md) · [Sessions protégées](https://github.com/D-Synx/PairDrop-Discovery/blob/067e7fbd5be61c9caeec6d6fd8fc66f8f12d72f3/docs/discovery-social-session.md) · [Feuille de route de développement](https://github.com/D-Synx/PairDrop-Discovery/blob/067e7fbd5be61c9caeec6d6fd8fc66f8f12d72f3/docs/discovery-roadmap.md).
+Documentation technique (en anglais) : [Interface](https://github.com/D-Synx/PairDrop-Discovery/blob/eecdb7fb5e54ab8cbe2d0d053aeb316ee093f29a/docs/discovery-ui-spec.md) · [Identité](https://github.com/D-Synx/PairDrop-Discovery/blob/eecdb7fb5e54ab8cbe2d0d053aeb316ee093f29a/docs/discovery-identity.md) · [Protection](https://github.com/D-Synx/PairDrop-Discovery/blob/eecdb7fb5e54ab8cbe2d0d053aeb316ee093f29a/docs/discovery-protection.md) · [Sessions protégées](https://github.com/D-Synx/PairDrop-Discovery/blob/eecdb7fb5e54ab8cbe2d0d053aeb316ee093f29a/docs/discovery-social-session.md) · [Feuille de route de développement](https://github.com/D-Synx/PairDrop-Discovery/blob/eecdb7fb5e54ab8cbe2d0d053aeb316ee093f29a/docs/discovery-roadmap.md).
 
 ## Le projet
 
@@ -132,7 +134,7 @@ La distance Bluetooth sera approximative, jamais assimilée à une localisation 
 | 0.1.0 Alpha | P0 | Fondations, audit, installation et tests de référence | Base implémentée ; critères de publication ouverts |
 | 0.2 | P1 | Discovery, pseudonymes, avatars et particules | Interface expérimentale implémentée ; tests UI réussis |
 | 0.3 | P1 | Ghost, blocage, consentement et anti-spam | Intégration Chromium/Firefox validée ; WebKit et appareils physiques à valider |
-| 0.4 | P1 | Découverte native Bluetooth/Wi-Fi, proximité | Wi-Fi compilé et testé ; code BLE ajouté ; intégration native et essais physiques à réaliser |
+| 0.4 | P1 | Découverte native Bluetooth/Wi-Fi, proximité | Wi-Fi/BLE et radar intégrés ; premier APK debug compilé ; essais physiques à réaliser |
 | 0.5 | P2 | Messagerie, contacts DropBond et DropRooms | Prototype appairé validé ; DropBond et salons planifiés |
 | 0.6 | P2 | Diffusion de données | Planifié |
 | 0.7 | P3 | Radio et playlists | Planifié |
@@ -140,7 +142,7 @@ La distance Bluetooth sera approximative, jamais assimilée à une localisation 
 | 0.9 | P4 | Vidéo, images et diaporamas | Planifié |
 | 1.0 | Stable | Sécurité, performances, accessibilité et distribution | Planifié |
 
-Voir la [feuille de route technique détaillée](https://github.com/D-Synx/PairDrop-Discovery/blob/067e7fbd5be61c9caeec6d6fd8fc66f8f12d72f3/docs/discovery-roadmap.md). Chaque version devra être testée avant de passer à la suivante.
+Voir la [feuille de route technique détaillée](https://github.com/D-Synx/PairDrop-Discovery/blob/eecdb7fb5e54ab8cbe2d0d053aeb316ee093f29a/docs/discovery-roadmap.md). Chaque version devra être testée avant de passer à la suivante.
 
 ## Architecture et démarrage
 
@@ -169,7 +171,7 @@ npm test
 npm start -- --localhost-only
 ```
 
-Ouvrir `http://localhost:3000` sur l'hôte. L'interface Discovery est facultative. Pour les essais entre plusieurs appareils, consulter les [notes Foundation](https://github.com/D-Synx/PairDrop-Discovery/blob/067e7fbd5be61c9caeec6d6fd8fc66f8f12d72f3/docs/discovery-foundation.md) et configurer un point d'accès local sécurisé approprié.
+Ouvrir `http://localhost:3000` sur l'hôte. L'interface Discovery est facultative. Pour les essais entre plusieurs appareils, consulter les [notes Foundation](https://github.com/D-Synx/PairDrop-Discovery/blob/eecdb7fb5e54ab8cbe2d0d053aeb316ee093f29a/docs/discovery-foundation.md) et configurer un point d'accès local sécurisé approprié.
 
 ## Participer et soutenir
 

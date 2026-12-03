@@ -33,9 +33,8 @@ import java.util.regex.Pattern;
  */
 public final class DiscoveryHost implements AutoCloseable {
     private static final String OBJECT = "PairDropDiscoveryNative";
-    public static final String SERVICE_TYPE = "_pdropdisc._tcp.";
+    public static final String SERVICE_TYPE = PresenceName.TYPE;
     private static final Pattern ID = Pattern.compile("[0-9a-f]{32}");
-    private static final Pattern SERVICE = Pattern.compile("pdrop-[0-9a-f]{32}");
     private static final long LEASE = 12000, MAX_SCAN = 120000, OBSERVATION_TTL = 30000;
     private static final int CAPACITY = 128;
     private final Context context;
@@ -43,6 +42,7 @@ public final class DiscoveryHost implements AutoCloseable {
     private final String origin;
     private final NsdManager nsd;
     private final ConnectivityManager connectivity;
+    private final WifiPresencePublisher publisher;
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final LinkedHashMap<String, Long> observations = new LinkedHashMap<>();
     private boolean consent, closed, stopSent, faulted;
@@ -74,6 +74,7 @@ public final class DiscoveryHost implements AutoCloseable {
         context = webView.getContext().getApplicationContext();
         nsd = (NsdManager) context.getSystemService(Context.NSD_SERVICE);
         connectivity = (ConnectivityManager) context.getSystemService(Context.CONNECTIVITY_SERVICE);
+        publisher = new WifiPresencePublisher(context, nsd, () -> closed || faulted ? null : wifiNetwork());
         WebViewCompat.addWebMessageListener(view, OBJECT, Collections.singleton(origin),
             (v, message, sourceOrigin, isMainFrame, reply) -> {
                 if (closed || !isMainFrame || !origin.equals(safeOrigin(sourceOrigin))) return;
@@ -108,7 +109,24 @@ public final class DiscoveryHost implements AutoCloseable {
     }
 
     /** The Activity calls this before any top-level navigation and from onPause(). */
-    public void revokeConsent() { setForegroundConsent(false); }
+    public void revokeConsent() {
+        mainThread();
+        setForegroundConsent(false);
+        publisher.stop();
+    }
+
+    /** Native host only: explicit, independent presence consent and a real endpoint port.
+     * The Activity must check its social/Ghost policy before calling this method,
+     * revoke on policy change, pause and navigation. No web message starts advertising.
+     */
+    public boolean startWifiPresence(int servicePort, boolean explicitConsent) {
+        mainThread();
+        if (closed || faulted) return false;
+        return publisher.start(servicePort, explicitConsent);
+    }
+
+    public void stopWifiPresence() { mainThread(); publisher.stop(); }
+    public String wifiPresenceState() { mainThread(); return publisher.state(); }
 
     private boolean permission() {
         // Android 17+ enforces the local-network runtime permission for target 37+.
@@ -228,10 +246,11 @@ public final class DiscoveryHost implements AutoCloseable {
             @Override public void onServiceFound(NsdServiceInfo info) {
                 if (listener != this || !"running".equals(state) || !allowed()) return;
                 String name = info.getServiceName();
-                if (name == null || !SERVICE.matcher(name).matches() ||
-                    !SERVICE_TYPE.equalsIgnoreCase(info.getServiceType())) return;
+                String token = PresenceName.token(name);
+                if (token == null || !PresenceName.validType(info.getServiceType()) ||
+                    (info.getNetwork() != null && !network.equals(info.getNetwork())) ||
+                    publisher.isOwnName(name)) return;
                 prune();
-                String token = name.substring(6);
                 if (observations.size() < CAPACITY || observations.containsKey(token)) {
                     observations.put(token,SystemClock.elapsedRealtime()+OBSERVATION_TTL);
                 }
@@ -240,7 +259,8 @@ public final class DiscoveryHost implements AutoCloseable {
             @Override public void onServiceLost(NsdServiceInfo info) {
                 if (listener != this) return;
                 String name = info.getServiceName();
-                if (name != null && SERVICE.matcher(name).matches()) observations.remove(name.substring(6));
+                String token = PresenceName.token(name);
+                if (token != null && PresenceName.validType(info.getServiceType())) observations.remove(token);
             }
             @Override public void onStartDiscoveryFailed(String type, int error) {
                 if (listener == this) finishStopped();
@@ -328,6 +348,7 @@ public final class DiscoveryHost implements AutoCloseable {
         if (closed) return;
         closed = true;
         revokeConsent();
+        publisher.close();
         if (faulted && listener != null) {
             try { nsd.stopServiceDiscovery(listener); } catch (RuntimeException ignored) {}
         }

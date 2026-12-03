@@ -11,9 +11,9 @@
 
 ## Avancement Foundation
 
-Le [lancement 47031662683](https://github.com/D-Synx/PairDrop-Discovery/actions/runs/47031662683) valide 36/36 tests Node (22/24), l'audit npm et 13/13 tests Chromium/Firefox. WebKit Linux et macOS réussissent chacun 7/13 ; six scénarios WebRTC restent en échec.
+Le [lancement 47039654386](https://github.com/D-Synx/PairDrop-Discovery/actions/runs/47039654386) valide la compilation de la bibliothèque Android SDK 36, les 41 tests Node sur les deux versions, Firefox et l'audit npm. Chromium valide 12/13 (échec intermittent de l'appairage) ; WebKit reste à résoudre.
 
-La branche 0.4 comprend une première bibliothèque native Android 13+ et un navigateur de services Wi-Fi DNS-SD réel, limité au service Discovery et aux identifiants temporaires. Pont WebView lié à une origine, consentement natif au premier plan, contrôles réseau/permissions et durée de scan bornée. Cinq tests JS et une compilation Android ont été ajoutés ; résultats en attente. Aucun APK, adaptateur BLE, annonce radio, test physique ou raccordement au radar à ce stade. Voir la [découverte native](discovery-native.md).
+Cette révision implémente l'annonce Wi-Fi native sur consentement distinct, avec identifiants temporaires aléatoires, durée maximale de 30 secondes et retrait. L'hôte doit fournir un véritable service local et appliquer la politique Ghost/confidentialité. Cinq tests Java et un correctif de synchronisation du test d'appairage sont ajoutés ; validation en attente. Aucun APK, service de connexion, BLE ou essai physique à ce stade. Voir la [découverte native](discovery-native.md).
 
 ## Le projet
 

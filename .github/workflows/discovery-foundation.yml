@@ -115,4 +115,12 @@ jobs:
           packages: 'platform-tools platforms;android-36 build-tools;35.0.0'
       - name: Compile experimental native library
         working-directory: native/android
-        run: gradle --no-daemon assembleDebug
+        run: gradle --no-daemon assembleDebug testDebugUnitTest
+      - name: Preserve Android unit test report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: discovery-android-unit-tests
+          path: native/android/build/reports/tests/
+          if-no-files-found: warn
+          retention-days: 14

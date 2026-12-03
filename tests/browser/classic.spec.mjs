@@ -267,7 +267,11 @@ test('Paired social preview uses real invitation, bilateral consent, text and bl
     try {
         await a.bringToFront();
         await a.locator('#pair-device').click();
-        const key = (await a.locator('#pair-device-dialog .key').innerText()).replace(/\D/g, '');
+        // Wait for the real server-issued pairing key; the hidden dialog contains
+        // a six-digit placeholder before the asynchronous response arrives.
+        await expect(a.locator('#pair-device-dialog[show]')).toHaveCount(1);
+        await expect(a.locator('#pair-device-dialog[show] .key')).toHaveText(/^\d{3} \d{3}$/);
+        const key = (await a.locator('#pair-device-dialog[show] .key').innerText()).replace(/\D/g, '');
         expect(key).toMatch(/^\d{6}$/);
         // Use the application's genuine pairing event, server exchange and storage.
         await b.evaluate(key => Events.fire('pair-device-join', key), key);

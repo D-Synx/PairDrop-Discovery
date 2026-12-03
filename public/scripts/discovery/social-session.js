@@ -2,9 +2,11 @@
 // RTCDataChannel. No Classic messages, signaling changes, or public discovery.
 import { randomIdentityToken, verifyIdentityProof } from './identity.js';
 import { socialAdmission } from './social-admission.js';
+import { verifyBondCommand } from './dropbond.js';
 
 export const SOCIAL_CHANNEL = 'pairdrop-discovery-social-v2';
 export const SOCIAL_CAPABILITIES = Object.freeze(['text-v1']);
+const BOND_CAPABILITIES = Object.freeze(['bond-v1','text-v1']);
 const PROTOCOL_VERSION = 2;
 const CAPABILITY = /^[a-z][a-z0-9-]{0,31}$/;
 function parseCapabilities(value) {
@@ -63,7 +65,7 @@ export async function deriveRtcBinding(pc, channel, crypto = globalThis.crypto) 
 
 export class ProtectedSocialSession extends EventTarget {
     #channel; #crypto; #binding; #identity; #policy; #expectedFingerprint; #lease;
-    #remoteCapabilities = null; #negotiated = Object.freeze([]);
+    #remoteCapabilities = null; #negotiated = Object.freeze([]); #capabilities;
     #localNonce = null; #remoteNonce = null; #remoteIdentity = null;
     #localAccepted = false; #remoteAccepted = false; #started = false;
     #state = 'idle'; #tail = Promise.resolve(); #pending = 0;
@@ -71,7 +73,7 @@ export class ProtectedSocialSession extends EventTarget {
     #timeoutMs; #onMessage; #onClose; #onError;
 
     constructor({ channel, binding, transportKey, identity, policy, expectedFingerprint, crypto = globalThis.crypto,
-        admission = socialAdmission, timeoutMs = 60000, initialFrame = null } = {}) {
+        admission = socialAdmission, timeoutMs = 60000, initialFrame = null, allowBonds = false } = {}) {
         super();
         if (!channel || channel.readyState !== 'open' || channel.label !== SOCIAL_CHANNEL ||
             channel.ordered !== true || channel.maxPacketLifeTime !== null || channel.maxRetransmits !== null ||
@@ -90,6 +92,7 @@ export class ProtectedSocialSession extends EventTarget {
         this.#expectedFingerprint = expectedFingerprint;
         this.#crypto = crypto;
         this.#timeoutMs = timeoutMs;
+        this.#capabilities = allowBonds === true ? BOND_CAPABILITIES : SOCIAL_CAPABILITIES;
         this.#lease = admission.reserve(transportKey);
         this.#onMessage = event => this.#receive(event.data);
         this.#onClose = () => this.close('transport-closed');
@@ -144,9 +147,13 @@ export class ProtectedSocialSession extends EventTarget {
 
     async #allowed() {
         if (this.#state === 'closed') return false;
-        const allowed = this.#remoteIdentity
-            ? await this.#policy.assessVerifiedPeer(this.#remoteIdentity) === 'consent-required'
-            : await this.#policy.canAdvertiseSocial() === true;
+        let timer;
+        const allowed = await Promise.race([
+            Promise.resolve().then(async () => this.#remoteIdentity
+                ? await this.#policy.assessVerifiedPeer(this.#remoteIdentity) === 'consent-required'
+                : await this.#policy.canAdvertiseSocial() === true).catch(() => false),
+            new Promise(resolve => { timer = setTimeout(() => resolve(false), 2000); })
+        ]).finally(() => clearTimeout(timer));
         if (!allowed) this.close('policy-denied');
         return allowed && this.#state !== 'closed';
     }
@@ -161,7 +168,7 @@ export class ProtectedSocialSession extends EventTarget {
             if (!await this.#allowed()) return false;
             this.#localNonce = randomIdentityToken(this.#crypto);
             this.#setState('handshake');
-            if (!this.#send({ type: 'hello', scope: this.#identity.scope, nonce: this.#localNonce, capabilities: SOCIAL_CAPABILITIES })) return false;
+            if (!this.#send({ type: 'hello', scope: this.#identity.scope, nonce: this.#localNonce, capabilities: this.#capabilities })) return false;
             if (this.#earlyHello) {
                 const hello = this.#earlyHello;
                 this.#earlyHello = null;
@@ -205,13 +212,13 @@ export class ProtectedSocialSession extends EventTarget {
                 if (this.#state !== 'handshake' || this.#remoteNonce || frame.scope !== this.#identity.scope ||
                     !isToken(frame.nonce) || frame.nonce === this.#localNonce) return this.close('invalid-hello');
                 const remoteCapabilities = parseCapabilities(frame.capabilities);
-                if (!remoteCapabilities || !SOCIAL_CAPABILITIES.some(capability => remoteCapabilities.includes(capability))) {
+                if (!remoteCapabilities || !this.#capabilities.some(capability => remoteCapabilities.includes(capability))) {
                     return this.close('incompatible-capabilities');
                 }
                 this.#remoteCapabilities = remoteCapabilities;
                 this.#remoteNonce = frame.nonce;
                 if (!await this.#allowed()) return;
-                const audience = await this.#audience(this.#remoteNonce, this.#localNonce, this.#remoteCapabilities, SOCIAL_CAPABILITIES);
+                const audience = await this.#audience(this.#remoteNonce, this.#localNonce, this.#remoteCapabilities, this.#capabilities);
                 const proof = await this.#identity.prove({ audience, challenge: this.#remoteNonce });
                 if (!await this.#allowed()) return;
                 this.#send({ type: 'proof', proof });
@@ -219,7 +226,7 @@ export class ProtectedSocialSession extends EventTarget {
             }
             case 'proof': {
                 if (this.#state !== 'handshake' || !this.#remoteNonce || this.#remoteIdentity) return this.close('unexpected-proof');
-                const audience = await this.#audience(this.#localNonce, this.#remoteNonce, SOCIAL_CAPABILITIES, this.#remoteCapabilities);
+                const audience = await this.#audience(this.#localNonce, this.#remoteNonce, this.#capabilities, this.#remoteCapabilities);
                 const verified = await verifyIdentityProof(frame.proof, {
                     scope: this.#identity.scope, audience, challenge: this.#localNonce,
                     fingerprint: this.#expectedFingerprint
@@ -229,7 +236,7 @@ export class ProtectedSocialSession extends EventTarget {
                 this.#remoteIdentity = verified;
                 if (!await this.#allowed()) return;
                 if (!this.#lease.bindIdentity(verified)) return this.close('admission-limited');
-                this.#negotiated = Object.freeze(SOCIAL_CAPABILITIES.filter(capability => this.#remoteCapabilities.includes(capability)));
+                this.#negotiated = Object.freeze(this.#capabilities.filter(capability => this.#remoteCapabilities.includes(capability)));
                 this.#setState('awaiting-consent');
                 return;
             }
@@ -246,6 +253,18 @@ export class ProtectedSocialSession extends EventTarget {
                 if (!this.#lease.allowText('in')) return this.close('rate-limited');
                 if (!await this.#allowed()) return;
                 this.dispatchEvent(new CustomEvent('text', { detail: frame.text }));
+                return;
+            }
+            case 'bond': {
+                if (this.#state !== 'active' || !this.#negotiated.includes('bond-v1') ||
+                    !frame.command || typeof frame.command !== 'object' ||
+                    !this.#lease.allowText('in')) return this.close('unexpected-content');
+                if (!await this.#allowed()) return;
+                if (!await verifyBondCommand(frame.command,this.#remoteIdentity,this.#identity,this.#crypto)) {
+                    return this.close('invalid-bond-proof');
+                }
+                if (!await this.#allowed()) return;
+                this.dispatchEvent(new CustomEvent('bond-command',{detail:frame.command}));
                 return;
             }
             default: this.close('unknown-frame');
@@ -277,6 +296,16 @@ export class ProtectedSocialSession extends EventTarget {
             if (this.#state !== 'active' || !this.#negotiated.includes('text-v1') || !await this.#allowed()) return false;
             if (!this.#lease.allowText('out')) return false;
             return this.#send({ type: 'text', text });
+        });
+    }
+
+    sendBondCommand(command) {
+        if(this.#state!=='active'||!this.#negotiated.includes('bond-v1'))return Promise.resolve(false);
+        return this.#queue(async()=>{
+            if(this.#state!=='active'||!await this.#allowed())return false;
+            if(!await verifyBondCommand(command,this.#identity,this.#remoteIdentity,this.#crypto))return false;
+            if(!await this.#allowed()||!this.#lease.allowText('out'))return false;
+            return this.#send({type:'bond',command});
         });
     }
 

@@ -301,6 +301,38 @@ test('Paired social preview uses real invitation, bilateral consent, text and bl
         await a.locator('#discovery-social-text').fill('Protected paired text 🐱');
         await a.locator('#discovery-social-send').click();
         await expect(b.locator('#discovery-social-log')).toContainText('Protected paired text 🐱');
+        // Real DropBond commands travel through the already authenticated and
+        // mutually consented RTC channel; they never replace Classic pairing.
+        for(const page of [a,b])await page.locator('#discovery-bonds summary').click();
+        await expect(a.locator('#discovery-bond-invite')).toBeEnabled();
+        await a.locator('#discovery-bond-invite').click();
+        await expect(a.locator('#discovery-bond-list li[data-state="pending"][data-direction="outgoing"]')).toHaveCount(1);
+        const incoming=b.locator('#discovery-bond-list li[data-state="pending"][data-direction="incoming"]');
+        await expect(incoming).toHaveCount(1);
+        await incoming.getByRole('button',{name:'Accept DropBond',exact:true}).click();
+        for(const page of [a,b])await expect(page.locator('#discovery-bond-list li[data-state="active"]')).toHaveCount(1);
+        const contact=a.locator('#discovery-bond-list li[data-state="active"]');
+        await contact.locator('input').fill('My trusted contact');
+        await contact.getByRole('button',{name:'Save label',exact:true}).click();
+        await expect(contact.locator('strong')).toHaveText('My trusted contact');
+        await expect(b.locator('#discovery-bond-list')).not.toContainText('My trusted contact');
+        await a.locator('#discovery-social-close').click();
+        for(const page of [a,b])await expect(page.locator('#discovery-social-session')).toBeHidden();
+        await expect(a.locator('#discovery-bond-list li[data-state="active"]')).toHaveCount(1);
+        // Revoke while no social session exists: it remains a local tombstone.
+        await a.locator('#discovery-bond-list li[data-state="active"]').getByRole('button',{name:'Remove link locally',exact:true}).click();
+        await expect(a.locator('#discovery-bond-list li[data-state="revoked"]')).toHaveCount(1);
+        await expect(b.locator('#discovery-bond-list li[data-state="active"]')).toHaveCount(1);
+        await a.locator('#discovery-social-peer').selectOption({index:1});
+        await a.locator('#discovery-social-invite').click();
+        await expect(b.locator('#discovery-social-accept-invite')).toBeVisible();
+        await b.locator('#discovery-social-accept-invite').click();
+        for(const page of [a,b])await expect(page.locator('#discovery-social-consent')).toBeVisible();
+        await a.locator('#discovery-social-consent').click();
+        await b.locator('#discovery-social-consent').click();
+        for(const page of [a,b])await expect(page.locator('#discovery-social-chat')).toBeVisible();
+        await a.locator('#discovery-bond-list li[data-state="revoked"]').getByRole('button',{name:'Resend signed command',exact:true}).click();
+        await expect(b.locator('#discovery-bond-list li[data-state="revoked"]')).toHaveCount(1);
         await b.locator('#discovery-social-block').click();
         for (const page of [a, b]) {
             await expect(page.locator('#discovery-social-session')).toBeHidden();

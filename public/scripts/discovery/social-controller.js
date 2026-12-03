@@ -3,6 +3,7 @@
 import { DiscoveryIdentityVault, randomIdentityToken } from './identity.js';
 import { IndexedDbProtectionStore, DiscoveryProtectionPolicy } from './protection.js';
 import { SOCIAL_CHANNEL, ProtectedSocialSession, deriveRtcContext } from './social-session.js';
+import { DropBondController } from './dropbond-controller.js';
 
 const TOKEN = /^[0-9a-f]{64}$/;
 const CONTROL_ACTIONS = new Set(['invite', 'accept', 'cancel']);
@@ -76,6 +77,7 @@ export class DiscoverySocialController {
         });
         window.addEventListener('pagehide', () => this.finish('session-closed'));
         this.panel.hidden = false;
+        try { this.bonds = new DropBondController(this); } catch { /* paired chat remains available */ }
     }
 
     runtime() { return this.viewEnabled && this.panel.open; }
@@ -97,7 +99,8 @@ export class DiscoverySocialController {
         }
         this.notice = '';
         void this.refresh();
-        this.interval = setInterval(() => { void this.refresh(); }, 1000);
+        this.interval = setInterval(() => { void this.refresh(); void this.bonds?.refresh(); }, 1000);
+        void this.bonds?.refresh();
     }
 
     transport(peer) {
@@ -223,6 +226,7 @@ export class DiscoverySocialController {
     }
 
     render() {
+        this.bonds?.render();
         const gate = this.enabled();
         if (this.lastNativeGate !== gate) {
             this.lastNativeGate = gate;
@@ -367,17 +371,18 @@ export class DiscoverySocialController {
                 const policy = {
                     canAdvertiseSocial: async () => {
                         if (this.record !== r || !this.enabled() || !this.currentTransport(r)) return false;
-                        const allowed = await this.policy.canAdvertiseSocial();
-                        return allowed && this.record === r && this.enabled() && !!this.currentTransport(r);
+                        return this.permitted(r);
                     },
                     assessVerifiedPeer: async identity => {
                         if (this.record !== r || !this.enabled() || !this.currentTransport(r)) return 'deny';
-                        const decision = await this.policy.assessVerifiedPeer(identity);
-                        return this.record === r && this.enabled() && this.currentTransport(r) ? decision : 'deny';
+                        const [entry,decision] = await Promise.all([this.getPairEntry(r.secret),this.policy.assessVerifiedPeer(identity)]);
+                        return entry && this.record === r && this.enabled() && this.currentTransport(r) ? decision : 'deny';
                     }
                 };
-                const session = new ProtectedSocialSession({ ...context, channel, identity, policy, initialFrame: buffered });
+                r.localIdentity = identity;
+                const session = new ProtectedSocialSession({ ...context, channel, identity, policy, initialFrame: buffered, allowBonds: !!this.bonds });
                 r.session = session;
+                session.addEventListener('bond-command',event=>{void this.bonds?.receive(r,event.detail);});
                 session.addEventListener('statechange', () => {
                     if (session.state === 'active') clearTimeout(r.timer);
                     this.render();

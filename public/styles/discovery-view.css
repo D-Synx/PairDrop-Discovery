@@ -515,3 +515,12 @@ body.discovery-view x-peer:focus-visible { outline: 3px solid var(--discovery-ac
 .discovery-native-actions button { min-height: 44px; padding: 8px 12px; font: inherit; border: 1px solid var(--discovery-border); border-radius: 10px; background: var(--discovery-radar); color: var(--discovery-ink); cursor: pointer; }
 .discovery-native-actions button:disabled { opacity: .6; cursor: default; }
 #discovery-native-list { max-height: 168px; overflow: auto; margin: 8px 0 0; padding-inline-start: 20px; color: var(--discovery-muted); }
+
+/* Local DropBond ledger. Labels are editable locally and never transmitted. */
+#discovery-bonds { border-top: 1px solid var(--discovery-border); margin: 10px 0; padding-top: 6px; }
+#discovery-bond-list { list-style: none; padding: 0; margin: 8px 0; max-height: 360px; overflow: auto; }
+#discovery-bond-list li { padding: 10px 0; border-top: 1px solid var(--discovery-border); overflow-wrap: anywhere; }
+#discovery-bond-list li strong { display: block; }
+.discovery-bond-state { margin: 4px 0; color: var(--discovery-muted); }
+.discovery-bond-buttons { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.discovery-bond-buttons input { flex: 1 1 140px; min-width: 0; max-width: 100%; min-height: 44px; font: inherit; border: 1px solid var(--discovery-border); border-radius: 10px; padding: 8px; background: var(--discovery-radar); color: var(--discovery-ink); }

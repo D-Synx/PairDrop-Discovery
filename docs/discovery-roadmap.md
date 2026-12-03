@@ -45,7 +45,7 @@ Initial engineering work: [foundation audit and regression gates](discovery-foun
 
 ## 0.2–0.4 — Discovery, identity and protection
 
-Experimental 0.2–0.4 work: [run 47051188285](https://github.com/D-Synx/PairDrop-Discovery/actions/runs/47051188285) passed Android BLE compilation and Java tests, both Node jobs, dependency audit and Chromium/Firefox; WebKit RTC remains unresolved. The [native foundation](discovery-native.md) now integrates unverified observations into a separate radar count/list, enforces a foreground protection lease and adds an Android debug test shell with native permissions and consent. Two new browser tests and APK build pending. A private, bounded Wi-Fi presence test endpoint now supports two-device announcement trials. Physical tests, authenticated peer-connection design and production Android integration remain.
+Experimental 0.2–0.4 work: the [native hardening run 47066424490](https://github.com/D-Synx/PairDrop-Discovery/actions/runs/47066424490) passed 47 Node tests on each runtime, 15/15 Chromium/Firefox, Android build/Java tests and the audit. Physical radio tests and WebKit remain open. On the separate 0.5 branch, [run 47066680247](https://github.com/D-Synx/PairDrop-Discovery/actions/runs/47066680247) passed 51/51 Node tests and 16/16 Chromium/Firefox, including the signed local DropBond ledger. The new paired-session UI and signed command capability are under test.
 
 Provide a local profile with a nickname, optional cartoon animal avatar, and pseudonymous cryptographic identity. Include a free, locally bundled SVG avatar catalog with documented licensing. The information switch toggles displayed metadata; consent to advertise information is a separate setting. Connection indicators use icons/text in addition to colors.
 
@@ -57,7 +57,7 @@ BLE can provide approximate signal strength or broad proximity bands, not reliab
 
 Reuse existing text transfer and room/pairing mechanisms where appropriate. Add opt-in private conversations, explicit invitations, optional local history, and public/private rooms with moderation, leaving and blocking. No unsolicited messages, files or silent auto-joining. Public social features require abuse controls before release.
 
-### DropBond — durable contacts (proposed)
+### DropBond — durable contacts (experimental implementation)
 
 [DropBond specification](discovery-dropbond.md), originally proposed as Chaining-Drop: preserve a consensual contact relationship after a nearby encounter and reconnect through a compatible Internet signaling service when both contacts are reachable. Manual acceptance by default, configurable auto-acceptance initially restricted to explicitly trusted verified devices. Ghost, blocking, revocation and remote opt-out override all acceptance rules. Keep relationship state separate from availability and live connection state. No public follower graph, forced remote connectivity, automatic file receipt or guaranteed offline delivery. Background/push and encrypted offline messages are separate later work. This feature builds on but does not silently convert Classic pairings; the current 0.4 native discovery work continues first.
 

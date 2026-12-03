@@ -58,8 +58,10 @@ function normalizeRecord(record) {
         record.localFingerprint===record.peerFingerprint || !STATES.has(record.state) ||
         !DIRECTIONS.has(record.direction) || !timestamp(record.expiresAt) ||
         (record.direction==='unknown' && record.state!=='revoked')) throw new Error('Invalid DropBond record');
+    const label=record.label===undefined?'':record.label;
+    if(typeof label!=='string'||label.length>80)throw new Error('Invalid local contact label');
     const {id,scope:scoped,localFingerprint,peerFingerprint,direction,state,expiresAt}=record;
-    return {id,scope:scoped,localFingerprint,peerFingerprint,direction,state,expiresAt};
+    return {id,scope:scoped,localFingerprint,peerFingerprint,direction,state,expiresAt,label};
 }
 
 // Only called after signature verification, with a pinned local and remote identity.
@@ -158,14 +160,14 @@ export class IndexedDbDropBondStore {
                     for(const record of changed.records){
                         const old=byId.get(record.id);
                         if(!old)store.add(record);
-                        else if(old.state!==record.state)store.put(record);
+                        else if(old.state!==record.state||old.label!==record.label)store.put(record);
                     }
                     result=changed.value;
                 }catch(e){error=e;tx.abort();}
             };
         });
     }
-    async applySigned(packet,{local,remote,localConsent=false}={}){
+    async applySigned(packet,{local,remote,localConsent=false,isCurrent=()=>true}={}){
         if(!pair(local,remote))return {accepted:false,reason:'identity-context-required'};
         const outgoing=packet?.sender===local.fingerprint;
         const event=await verifyBondCommand(packet,outgoing?local:remote,outgoing?remote:local,this.crypto);
@@ -177,8 +179,27 @@ export class IndexedDbDropBondStore {
         // The separate privacy DB can change while this local consent transaction
         // commits. Always re-check live policy when a future session is admitted.
         return this.transaction((records,now)=>{
+            if(isCurrent()!==true)return {records,value:{accepted:false,reason:'session-ended'}};
             const r=reduceVerifiedBond(records,event,{local,remote,now,capacity:this.capacity,localConsent,policyAllowed:allowed});
             return {records:r.records,value:{accepted:r.accepted,reason:r.reason}};
+        });
+    }
+    // Local revocation is always possible, even offline or with Ghost enabled.
+    // It does not imply the other endpoint has received the signed revocation.
+    async revokeLocal(id){
+        if(!token(id))throw new TypeError('Invalid bond ID');
+        return this.transaction(records=>{
+            const record=records.find(x=>x.id===id);
+            if(!record||terminal(record))return {records,value:false};
+            return {records:records.map(x=>x.id===id?{...x,state:'revoked'}:x),value:true};
+        });
+    }
+    async rename(id,label){
+        if(!token(id)||typeof label!=='string'||label.length>80)throw new TypeError('Invalid contact label');
+        return this.transaction(records=>{
+            const record=records.find(x=>x.id===id);
+            if(!record)return {records,value:false};
+            return {records:records.map(x=>x.id===id?{...x,label:label.trim()}:x),value:true};
         });
     }
     async list(){

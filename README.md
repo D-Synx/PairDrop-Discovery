@@ -21,7 +21,7 @@
 
 [CI run 47051188285](https://github.com/D-Synx/PairDrop-Discovery/actions/runs/47051188285) passed BLE compilation/Java tests, both Node jobs, dependency audit and Chromium/Firefox; WebKit RTC remains unresolved.
 
-This revision integrates Wi-Fi/BLE observations into a separate radar list/count and schematic diamonds, gated by explicit native consent and a foreground protection lease, and adds a debug Android test shell for a trusted HTTPS deployment. Two synthetic-host browser checks and APK compilation pending. Physical-device validation, Wi-Fi endpoint and production Android integration remain. See [native discovery](docs/discovery-native.md).
+This revision integrates Wi-Fi/BLE observations into a separate radar list/count and schematic diamonds, gated by explicit native consent and a foreground protection lease, and adds a debug Android test shell for a trusted HTTPS deployment. Two synthetic-host browser checks and APK compilation pending. A separate, bounded Wi-Fi presence-test endpoint now supports two-device trials without external fixtures. Physical-device validation, authenticated connections and production Android integration remain. See [native discovery](docs/discovery-native.md).
 
 ## What is PairDrop Discovery?
 

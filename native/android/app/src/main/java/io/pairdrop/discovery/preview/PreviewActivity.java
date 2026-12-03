@@ -5,6 +5,15 @@ import android.app.Activity;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.net.Uri;
+import android.net.ConnectivityManager;
+import android.net.LinkAddress;
+import android.net.LinkProperties;
+import android.net.Network;
+import android.net.NetworkCapabilities;
+import android.os.Handler;
+import android.os.Looper;
+import android.os.SystemClock;
+import java.net.Inet4Address;
 import android.os.Bundle;
 import android.view.View;
 import android.view.WindowInsets;
@@ -32,7 +41,20 @@ public final class PreviewActivity extends Activity {
     private WebView web;
     private DiscoveryHost host;
     private String origin;
-    private boolean resumed, pageReady;
+    private boolean resumed, pageReady, pageFailed;
+    private final Handler main = new Handler(Looper.getMainLooper());
+    private WifiProbeEndpoint wifiProbe;
+    private Network probeNetwork;
+    private long probeDeadline;
+    private final Runnable probeWatchdog = new Runnable() {
+        @Override public void run() {
+            if(wifiProbe==null)return;
+            if(host==null || !resumed || !pageReady || !host.pagePolicyActive() || !hasWindowFocus() ||
+               !probeNetwork.equals(activeWifi()) || SystemClock.elapsedRealtime()>=probeDeadline ||
+               "faulted".equals(host.wifiPresenceState())) { stopWifiProbe(); return; }
+            main.postDelayed(this,500);
+        }
+    };
     private boolean french;
 
     private String tr(String en,String fr) { return french ? fr : en; }
@@ -103,6 +125,7 @@ public final class PreviewActivity extends Activity {
             host.setBleScanConsent(true);
             note("BLE scan consent granted. Start in the web radar.","Recherche BLE autorisée. Lancez-la dans le radar web.");
         }));
+        bar.addView(button(tr("Announce Wi-Fi (30s)","Annonce Wi-Fi (30s)"),this::startWifiProbe));
         bar.addView(button(tr("Announce BLE (30s)","Annonce BLE (30s)"),()->{
             if(!gate()||!permissions(Manifest.permission.BLUETOOTH_ADVERTISE,Manifest.permission.BLUETOOTH_CONNECT))return;
             boolean requested=host.startBlePresence(true);
@@ -110,6 +133,7 @@ public final class PreviewActivity extends Activity {
             else note("Announcement refused or unavailable.","Annonce refusée ou indisponible.");
         }));
         bar.addView(button(tr("Stop all radios","Arrêter les radios"),()->{
+            stopWifiProbe();
             if(host!=null)host.revokeConsent();
             note("Native consent revoked.","Consentement natif révoqué.");
         }));
@@ -131,19 +155,22 @@ public final class PreviewActivity extends Activity {
                 return !sameOrigin(request.getUrl());
             }
             @Override public void onPageStarted(WebView v,String url,android.graphics.Bitmap icon){
-                pageReady=false;
+                if(v!=web)return;
+                pageReady=false;pageFailed=false;
+                stopWifiProbe();
                 if(host!=null)host.setHostForeground(false);
-                if(!sameOrigin(Uri.parse(url))) v.stopLoading();
+                if(!sameOrigin(Uri.parse(url))){pageFailed=true;v.stopLoading();}
             }
             @Override public void onPageFinished(WebView v,String url){
-                pageReady=sameOrigin(Uri.parse(url)) && sameOrigin(Uri.parse(v.getUrl()==null?"":v.getUrl()));
+                if(v!=web)return;
+                pageReady=!pageFailed && sameOrigin(Uri.parse(url)) && sameOrigin(Uri.parse(v.getUrl()==null?"":v.getUrl()));
                 if(host!=null)host.setHostForeground(resumed&&pageReady);
             }
             @Override public void onReceivedSslError(WebView v,android.webkit.SslErrorHandler handler,android.net.http.SslError error){
-                handler.cancel();pageReady=false;if(host!=null)host.setHostForeground(false);
+                handler.cancel();if(v!=web)return;pageFailed=true;pageReady=false;stopWifiProbe();if(host!=null)host.setHostForeground(false);
             }
             @Override public void onReceivedError(WebView v,WebResourceRequest request,android.webkit.WebResourceError error){
-                if(request.isForMainFrame()){pageReady=false;if(host!=null)host.setHostForeground(false);}
+                if(v==web&&request.isForMainFrame()){pageFailed=true;pageReady=false;stopWifiProbe();if(host!=null)host.setHostForeground(false);}
             }
         });
         try { host=new DiscoveryHost(web,origin); }
@@ -151,6 +178,49 @@ public final class PreviewActivity extends Activity {
         root.addView(web,new LinearLayout.LayoutParams(-1,0,1));
         web.loadUrl(origin+"/");
     }
+    private Network activeWifi() {
+        try {
+            ConnectivityManager cm=(ConnectivityManager)getSystemService(CONNECTIVITY_SERVICE);
+            if(cm==null)return null;
+            Network network=cm.getActiveNetwork();
+            NetworkCapabilities caps=cm.getNetworkCapabilities(network);
+            return caps!=null&&caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)?network:null;
+        }catch(RuntimeException e){return null;}
+    }
+    private void startWifiProbe() {
+        if(!gate()||wifiProbe!=null)return;
+        Network network=activeWifi();
+        if(network==null){note("Private Wi-Fi required.","Un réseau Wi-Fi privé est nécessaire.");return;}
+        try {
+            ConnectivityManager cm=(ConnectivityManager)getSystemService(CONNECTIVITY_SERVICE);
+            LinkProperties properties=cm.getLinkProperties(network);
+            if(properties==null)throw new IllegalStateException();
+            LinkAddress local=null;
+            for(LinkAddress entry:properties.getLinkAddresses()) {
+                if(entry.getAddress() instanceof Inet4Address && entry.getAddress().isSiteLocalAddress() &&
+                    entry.getPrefixLength()>=8 && entry.getPrefixLength()<=30){local=entry;break;}
+            }
+            if(local==null)throw new IllegalStateException();
+            final WifiProbeEndpoint probe=new WifiProbeEndpoint((Inet4Address)local.getAddress(),local.getPrefixLength());
+            wifiProbe=probe;probeNetwork=network;probeDeadline=SystemClock.elapsedRealtime()+30000;
+            probe.start(port->{
+                if(wifiProbe!=probe)return;
+                if(!gate()||!network.equals(activeWifi())||!host.startWifiPresence(port,true,network)){
+                    stopWifiProbe();note("Wi-Fi presence refused.","Annonce Wi-Fi refusée.");return;
+                }
+                note("Wi-Fi presence requested; registration pending.","Annonce Wi-Fi demandée ; inscription en attente.");
+            },()->{if(wifiProbe==probe)stopWifiProbe();});
+            main.postDelayed(probeWatchdog,500);
+        }catch(RuntimeException e){stopWifiProbe();note("Private IPv4 Wi-Fi endpoint unavailable.","Service Wi-Fi IPv4 privé indisponible.");}
+    }
+    private void stopWifiProbe() {
+        main.removeCallbacks(probeWatchdog);
+        if(wifiProbe==null)return;
+        WifiProbeEndpoint current=wifiProbe;wifiProbe=null;probeNetwork=null;
+        if(host!=null)host.stopWifiPresence();
+        current.close();
+    }
+
     private boolean gate() {
         if(host!=null&&resumed&&pageReady&&host.pagePolicyActive())return true;
         note("Open Discovery and Ghost Protection; enable paired conversations first.","Ouvrez Discovery et Ghost Protection ; activez d’abord les conversations appairées.");
@@ -165,13 +235,15 @@ public final class PreviewActivity extends Activity {
         return false;
     }
     @Override public void onResume(){super.onResume();resumed=true;if(host!=null)host.setHostForeground(pageReady);}
-    @Override public void onPause(){resumed=false;if(host!=null)host.setHostForeground(false);super.onPause();}
+    @Override public void onPause(){resumed=false;stopWifiProbe();if(host!=null)host.setHostForeground(false);super.onPause();}
     @Override public void onWindowFocusChanged(boolean focused){
         super.onWindowFocusChanged(focused);
+        if(!focused)stopWifiProbe();
         if(host!=null)host.setHostForeground(focused&&resumed&&pageReady);
     }
     private void disposeHost(){
         pageReady=false;
+        stopWifiProbe();
         if(host!=null){host.close();host=null;}
         if(web!=null){web.stopLoading();web.destroy();web=null;}
     }

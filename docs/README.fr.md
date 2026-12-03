@@ -13,7 +13,7 @@
 
 Le [lancement 47051188285](https://github.com/D-Synx/PairDrop-Discovery/actions/runs/47051188285) valide compilation BLE/tests Java, tâches Node, audit et Chromium/Firefox ; WebKit RTC reste à résoudre.
 
-Cette révision raccorde les observations Wi-Fi/BLE à une liste, un compteur et des losanges distincts sur le radar, avec consentement natif et bail de protection au premier plan. Une application Android de test pour un déploiement HTTPS de confiance est ajoutée. Deux tests navigateur simulés et compilation APK en attente. Essais physiques, service Wi-Fi autorisé et intégration Android de production restent nécessaires. Voir la [découverte native](discovery-native.md).
+Cette révision raccorde les observations Wi-Fi/BLE à une liste, un compteur et des losanges distincts sur le radar, avec consentement natif et bail de protection au premier plan. Une application Android de test pour un déploiement HTTPS de confiance est ajoutée. Deux tests navigateur simulés et compilation APK en attente. Un service de test de présence Wi-Fi borné permet désormais de tester deux appareils sans annonceur externe. Essais physiques, connexions authentifiées et intégration Android de production restent nécessaires. Voir la [découverte native](discovery-native.md).
 
 ## Le projet
 

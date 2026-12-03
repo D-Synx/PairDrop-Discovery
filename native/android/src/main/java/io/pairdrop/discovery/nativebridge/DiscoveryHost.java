@@ -150,8 +150,13 @@ public final class DiscoveryHost implements AutoCloseable {
      * revoke on policy change, pause and navigation. No web message starts advertising.
      */
     public boolean startWifiPresence(int servicePort, boolean explicitConsent) {
+        return startWifiPresence(servicePort, explicitConsent, wifiNetwork());
+    }
+
+    public boolean startWifiPresence(int servicePort, boolean explicitConsent, Network expectedNetwork) {
         mainThread();
-        if (closed || faulted || !pagePolicyActive()) return false;
+        if (closed || faulted || !pagePolicyActive() || expectedNetwork == null ||
+            !expectedNetwork.equals(wifiNetwork())) return false;
         return publisher.start(servicePort, explicitConsent);
     }
 

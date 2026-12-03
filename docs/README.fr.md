@@ -19,7 +19,7 @@
 | **0.2 — Discovery** | Commutation Classic/Discovery, navigation responsive, thèmes clair/sombre, radar interactif, 28 particules décoratives, balayage et ondes, profil local et 12 avatars intégrés | Tests principaux d'interface et d'animation réussis sous Chromium, Firefox et les deux environnements WebKit du dernier bilan terminé |
 | **0.3 — Ghost Protection** | Identité ECDSA P-256 par périmètre, blocage IndexedDB, capacités authentifiées, consentement mutuel, anti-spam, réglages Ghost et aperçu de conversations privées appairées | Parcours complet de conversation privée et régression des écritures de confidentialité validés sous Chromium/Firefox ; WebKit et appareils physiques restent à valider |
 | **0.4 — Découverte native** | [Recherche/annonce Wi-Fi/BLE, radar, consentement et APK debug consolidés](https://github.com/D-Synx/PairDrop-Discovery/blob/dbcf729fc601ea5d4acbe4b0bd97eb17039d85ec/docs/discovery-native.md) | 47 tests Node et 15 tests par navigateur Chromium/Firefox réussis ; APK compilé ; essais physiques nécessaires |
-| **0.5 — Social** | [Registre de consentement DropBond signé et isolé](https://github.com/D-Synx/PairDrop-Discovery/blob/f0d708253bad90102ea939c651e3f747291e3891/docs/discovery-dropbond.md) ; texte privé appairé de la 0.3 | Première implémentation en validation ; interface, rendez-vous Internet, DropRooms et modération à réaliser |
+| **0.5 — Social** | [Registre de consentement DropBond signé et isolé](https://github.com/D-Synx/PairDrop-Discovery/blob/f0d708253bad90102ea939c651e3f747291e3891/docs/discovery-dropbond.md) ; texte privé appairé de la 0.3 | Registre local validé sous Chromium/Firefox et Node ; interface, rendez-vous Internet, DropRooms et modération à réaliser |
 
 ### Derniers résultats des tests
 
@@ -46,7 +46,7 @@ Le [commit dbcf729](https://github.com/D-Synx/PairDrop-Discovery/commit/dbcf729f
 
 Un module DropBond isolé implémente les invitations, acceptations, refus et révocations signés, avec registre IndexedDB persistant et borné, expiration et protection contre la répétition des commandes. Les actions locales nécessitent un consentement explicite ; les nouvelles invitations et acceptations nécessitent l'autorisation de la politique de protection. Un lien enregistré n'est pas une autorisation de connexion distante. Le module n'est pas chargé dans l'application ; acceptation automatique, interface des contacts, rendez-vous Internet et reconnexion restent à développer.
 
-[Première CI DropBond](https://github.com/D-Synx/PairDrop-Discovery/actions/runs/47066680247) : 51/51 tests Node.js sur Node 22 et 24 ; test navigateur de persistance en attente. Voir la [spécification et les notes d'implémentation DropBond](https://github.com/D-Synx/PairDrop-Discovery/blob/f0d708253bad90102ea939c651e3f747291e3891/docs/discovery-dropbond.md). Cette branche indépendante ne dispense pas des essais physiques de la 0.4.
+[Première CI DropBond](https://github.com/D-Synx/PairDrop-Discovery/actions/runs/47066680247) : 51/51 tests Node.js sur Node 22 et 24 ; 16/16 tests navigateur réussis sous Chromium et Firefox, dont la persistance du consentement entre onglets. Voir la [spécification et les notes d'implémentation DropBond](https://github.com/D-Synx/PairDrop-Discovery/blob/f0d708253bad90102ea939c651e3f747291e3891/docs/discovery-dropbond.md). Cette branche indépendante ne dispense pas des essais physiques de la 0.4.
 
 ### Périmètre actuel de Ghost
 

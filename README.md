@@ -6,7 +6,7 @@
   <p>Beyond file sharing — a vision for an open, privacy-first proximity network.</p>
 
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-blue" alt="GPL-3.0 license"></a>
-  <a href="docs/discovery-roadmap.md"><img src="https://img.shields.io/badge/Development-0.3%20Ghost%20%2F%20pre--alpha-8b949e" alt="Development 0.3 Ghost, pre-alpha"></a>
+  <a href="docs/discovery-roadmap.md"><img src="https://img.shields.io/badge/Development-0.4%20Native%20foundations%20%2F%20pre--alpha-8b949e" alt="Development 0.4 Native foundations, pre-alpha"></a>
   <a href="https://github.com/schlagmichdoch/PairDrop"><img src="https://img.shields.io/badge/Upstream-PairDrop%201.11.3-4389ef" alt="Upstream PairDrop 1.11.3"></a>
   <a href="https://ko-fi.com/overstaz"><img src="https://img.shields.io/badge/Ko--fi-Support%20Discovery-FF5E5B?logo=ko-fi&amp;logoColor=white" alt="Support Discovery on Ko-fi"></a>
 
@@ -15,50 +15,56 @@
 </div>
 
 > [!IMPORTANT]
-> **Current development milestone: 0.3 — Ghost Protection (pre-alpha).** The default branch (`master`) retains the inherited PairDrop baseline. New Discovery code is published on separate development branches, not merged into the default branch and not released as a stable build. Public social discovery, native Bluetooth/Wi-Fi scanning and broadcasting remain disabled or unimplemented.
+> **Current development milestone: 0.4 — Native discovery foundations (pre-alpha).** The default branch (`master`) retains the inherited PairDrop baseline. New Discovery code is published on separate development branches, not merged into the default branch and not released as a stable build. Public social discovery, native Bluetooth/Wi-Fi scanning and broadcasting remain disabled or unimplemented.
 
 ## Development progress
 
-**Last verified: 2 December 2026.** Development has progressed from interface concepts to working-code previews of the radar, cryptographic identity, persistent blocking and protected paired-device conversations.
+**Development update — 3 December 2026.** Ghost Protection's complete paired-conversation integration now passes all 13 browser tests on Chromium and Firefox. Development has moved to the first 0.4 native discovery foundations. These are development-branch milestones, not stable releases.
 
 | Milestone | Implemented on development branches | Validation / next gate |
 | :--- | :--- | :--- |
 | **0.1 — Foundation** | Classic file/text transfers, signaling regression tests, room authorization and runtime checks | Node.js 22/24 and Chromium/Firefox regression checks pass; WebKit and release checks remain open |
-| **0.2 — Discovery interface** | Classic/Discovery switch, responsive navigation, light/dark themes, interactive live-peer radar, 28 decorative particles, sweep and waves, local profile and 12 bundled avatars | Core UI and animation tests pass on all four browser environments in the latest run |
-| **0.3 — Ghost Protection** | Scoped ECDSA P-256 identity, IndexedDB blocklist, authenticated capability negotiation, mutual consent, bounded anti-spam, Ghost settings and paired private-session preview | Identity, storage and isolated protected WebRTC tests pass on Chromium/Firefox; two new application integration tests fail |
-| **0.4 — Native discovery** | Next milestone: permission-aware Wi-Fi and BLE adapters | Not started |
+| **0.2 — Discovery interface** | Classic/Discovery switch, responsive navigation, light/dark themes, interactive live-peer radar, 28 decorative particles, sweep and waves, local profile and 12 bundled avatars | Core UI and animation tests pass on Chromium, Firefox and Linux WebKit; macOS WebKit run cancelled |
+| **0.3 — Ghost Protection** | Scoped ECDSA P-256 identity, IndexedDB blocklist, authenticated capability negotiation, mutual consent, bounded anti-spam, Ghost settings and paired private-session preview | Full paired-session UI flow and privacy-write regression pass on Chromium and Firefox; WebKit transport and physical-device validation remain open |
+| **0.4 — Native discovery** | [Adapter lifecycle and temporary observation registry](https://github.com/D-Synx/PairDrop-Discovery/blob/a0084be420e2e7fb03c01929141ceddf03cd84e0/docs/discovery-native.md): opt-in consent, policy checks, cancellation, bounded observations and coarse BLE signal bands | Foundation code committed; six unit tests added, CI pending; hardware adapters not yet implemented |
 | **0.5 — Social** | Experimental private text sessions between already paired devices (part of 0.3) | Complete messaging experience, rooms and moderation remain to be developed |
 
 ### Latest automated validation
 
-[GitHub Actions — run 46829424930](https://github.com/D-Synx/PairDrop-Discovery/actions/runs/46829424930), completed on 2 December 2026, testing [commit 14450e3](https://github.com/D-Synx/PairDrop-Discovery/commit/14450e34c8d3e4c3f61bb3c41f4fe50e1e7d8a48).
+[GitHub Actions — run 46857382326](https://github.com/D-Synx/PairDrop-Discovery/actions/runs/46857382326), completed on 2 December 2026, testing [commit 53ce442](https://github.com/D-Synx/PairDrop-Discovery/commit/53ce442f3e099f89b98e2bf39c9f28d5f29a3029).
 
 | Environment | Result |
 | :--- | :--- |
-| Chromium / Linux | 10 / 12 browser tests |
-| Firefox / Linux | 10 / 12 browser tests |
-| WebKit / macOS | 5 / 12 browser tests |
-| WebKit / Linux | 5 / 12 browser tests |
+| Chromium / Linux | **13 / 13 browser tests passed** |
+| Firefox / Linux | **13 / 13 browser tests passed** |
+| WebKit / Linux | 7 / 13 browser tests passed; six WebRTC establishment failures |
+| WebKit / macOS | Cancelled; rerun required |
 | Node.js 22 and 24 | Passed |
 | Production dependency audit | Passed |
 
-**Known blockers:** both Chromium and Firefox fail the new Ghost-settings and paired-conversation integration tests at a checkbox state change. WebKit additionally fails six WebRTC-dependent scenarios, including an independent transport probe. Existing Classic transfers remain validated on Chromium and Firefox, but the complete paired-conversation UI flow is not yet validated. The dependency audit is not a comprehensive security review.
+**Verified progress:** the paired-device invitation, mutual consent, text exchange and persistent blocking flow passes on Chromium and Firefox, including the corrected privacy controls. The storage-failure regression confirms that provisional settings do not grant social admission. WebKit Linux passes both privacy UI tests. WebRTC establishment on WebKit and physical-device testing remain release gates. The npm audit is not a comprehensive security review.
 
-**Correction in review:** [commit 53ce442](https://github.com/D-Synx/PairDrop-Discovery/commit/53ce442f3e099f89b98e2bf39c9f28d5f29a3029) separates pending display values from committed permissions, ignores stale refreshes and refuses social admission during or after failed privacy writes. A delayed-write/failure regression has been added; [new CI run 46857382326](https://github.com/D-Synx/PairDrop-Discovery/actions/runs/46857382326) is queued. The preceding test results above remain the latest completed integration validation.
+### New development — 0.4 (3 December 2026)
+
+[Commit a0084be](https://github.com/D-Synx/PairDrop-Discovery/commit/a0084be420e2e7fb03c01929141ceddf03cd84e0) starts the native discovery engine: a permission-gated adapter interface, abortable startup, safe teardown, expiry of observations and transport-specific ephemeral tokens. Six new Node.js tests cover the lifecycle and registry. [New CI run 47029441489](https://github.com/D-Synx/PairDrop-Discovery/actions/runs/47029441489) is queued at the time of this update.
+
+No real radio scanning, advertising or native permission request is enabled yet. The initial BLE signal bands are not physical distance measurements. The next implementation target is the Android native host bridge and real Wi-Fi/BLE adapters.
 
 ### What Ghost currently protects
 
-The experimental social channel is separate from Classic transfers. A session is intended to require an existing pairing, an explicitly open protection panel, an invitation accepted by the recipient and mutual confirmation of verified pseudonymous keys. Ghost and local blocking are designed to stop these social sessions. **Ghost does not hide Classic presence or radio signals**, and re-pairing or resetting identity storage can change the scoped identity. There is no public advertising, automatic identity disclosure or persistent conversation history. The integration remains under test.
+The experimental social channel is separate from Classic transfers. A session is intended to require an existing pairing, an explicitly open protection panel, an invitation accepted by the recipient and mutual confirmation of verified pseudonymous keys. Ghost and local blocking are designed to stop these social sessions. **Ghost does not hide Classic presence or radio signals**, and re-pairing or resetting identity storage can change the scoped identity. There is no public advertising, automatic identity disclosure or persistent conversation history. The complete paired-session flow is verified on Chromium and Firefox; cross-platform and physical-device validation remains open.
 
 ### Development branches and next steps
 
 - [0.1 Foundation](https://github.com/D-Synx/PairDrop-Discovery/tree/discovery/0.1-foundation) — network and regression baseline.
 - [0.2 Interface](https://github.com/D-Synx/PairDrop-Discovery/tree/discovery/0.2-interface) — responsive Discovery view and animated radar.
-- [0.3 Protection — active development](https://github.com/D-Synx/PairDrop-Discovery/tree/discovery/0.3-protection) — identity, blocklist, protected sessions and Ghost controls.
+- [0.3 Protection — Chromium/Firefox integration validated](https://github.com/D-Synx/PairDrop-Discovery/tree/discovery/0.3-protection) — identity, blocklist, protected sessions and Ghost controls.
 
-Immediate priorities: correct the privacy-control state updates; validate the full invitation, consent, messaging, blocking and revocation flow; then begin native Wi-Fi/BLE adapter development. No stable release or merge to `master` is claimed.
+- [0.4 Native discovery — active development](https://github.com/D-Synx/PairDrop-Discovery/tree/discovery/0.4-native) — adapter lifecycle, temporary observations and the future native host bridge.
 
-Technical references: [UI specification](https://github.com/D-Synx/PairDrop-Discovery/blob/14450e34c8d3e4c3f61bb3c41f4fe50e1e7d8a48/docs/discovery-ui-spec.md) · [Identity](https://github.com/D-Synx/PairDrop-Discovery/blob/14450e34c8d3e4c3f61bb3c41f4fe50e1e7d8a48/docs/discovery-identity.md) · [Protection](https://github.com/D-Synx/PairDrop-Discovery/blob/14450e34c8d3e4c3f61bb3c41f4fe50e1e7d8a48/docs/discovery-protection.md) · [Protected sessions](https://github.com/D-Synx/PairDrop-Discovery/blob/14450e34c8d3e4c3f61bb3c41f4fe50e1e7d8a48/docs/discovery-social-session.md) · [Development roadmap](https://github.com/D-Synx/PairDrop-Discovery/blob/14450e34c8d3e4c3f61bb3c41f4fe50e1e7d8a48/docs/discovery-roadmap.md).
+Immediate priorities: validate the new 0.4 foundation, implement the Android host bridge with real permission reporting, then implement Wi-Fi and BLE adapters and distinguish detected devices from connected and verified peers in the radar. Resolve WebKit and physical-device release gates in parallel. No stable release or merge to `master` is claimed.
+
+Technical references: [UI specification](https://github.com/D-Synx/PairDrop-Discovery/blob/a0084be420e2e7fb03c01929141ceddf03cd84e0/docs/discovery-ui-spec.md) · [Identity](https://github.com/D-Synx/PairDrop-Discovery/blob/a0084be420e2e7fb03c01929141ceddf03cd84e0/docs/discovery-identity.md) · [Protection](https://github.com/D-Synx/PairDrop-Discovery/blob/a0084be420e2e7fb03c01929141ceddf03cd84e0/docs/discovery-protection.md) · [Protected sessions](https://github.com/D-Synx/PairDrop-Discovery/blob/a0084be420e2e7fb03c01929141ceddf03cd84e0/docs/discovery-social-session.md) · [Development roadmap](https://github.com/D-Synx/PairDrop-Discovery/blob/a0084be420e2e7fb03c01929141ceddf03cd84e0/docs/discovery-roadmap.md).
 
 ## What is PairDrop Discovery?
 
@@ -154,16 +160,16 @@ Development proceeds in order. Each milestone must pass regression, privacy, sec
 | :--- | :--- | :--- | :--- |
 | 0.1.0 Alpha | P0 | Foundation, audit, reproducible build and regression baseline | Implemented baseline; release gates open |
 | 0.2 | P1 | Discovery switches, identity, free animal avatars and particle indicators | Experimental UI implemented; core UI tests pass |
-| 0.3 | P1 | Ghost Protection, blocking, consent and anti-spam | Active development; integration fixes needed |
-| 0.4 | P1 | Native Bluetooth/Wi-Fi discovery and broad proximity | Next; not started |
-| 0.5 | P2 | Private messaging and moderated social rooms | Early paired-session prototype; rooms planned |
+| 0.3 | P1 | Ghost Protection, blocking, consent and anti-spam | Chromium/Firefox integration validated; WebKit/device gates open |
+| 0.4 | P1 | Native Bluetooth/Wi-Fi discovery and broad proximity | Foundation implemented; native adapters pending |
+| 0.5 | P2 | Private messaging and moderated social rooms | Paired-session prototype validated on Chromium/Firefox; rooms planned |
 | 0.6 | P2 | Data Broadcast and opt-in document catalogs | Planned |
 | 0.7 | P3 | Radio Broadcast and audio playlists | Planned |
 | 0.8 | P3 | Opt-in Internet broadcasting and scalable relays | Planned |
 | 0.9 | P4 | Video, images and slideshows | Planned |
 | 1.0 | Release | Cross-platform validation, accessibility and stable packaging | Planned |
 
-Read the [detailed engineering roadmap](https://github.com/D-Synx/PairDrop-Discovery/blob/14450e34c8d3e4c3f61bb3c41f4fe50e1e7d8a48/docs/discovery-roadmap.md) for milestones, design constraints and release gates.
+Read the [detailed engineering roadmap](https://github.com/D-Synx/PairDrop-Discovery/blob/a0084be420e2e7fb03c01929141ceddf03cd84e0/docs/discovery-roadmap.md) for milestones, design constraints and release gates.
 
 ## Architecture and platform targets
 
@@ -194,7 +200,7 @@ Open `http://localhost:3000` on the host. For other devices and features that re
 
 ### Test the experimental development branch locally
 
-For developers and testers only, use Node.js 22 or 24 and a separate checkout. The latest preview has unresolved integration and WebKit failures; do not expose it as a production service.
+For developers and testers only, use Node.js 22 or 24 and a separate checkout. The validated 0.3 preview still has unresolved WebKit and physical-device release gates; do not expose it as a production service. For ongoing 0.4 development, use the separate `discovery/0.4-native` branch; its new tests are pending.
 
 ```bash
 git clone --branch discovery/0.3-protection https://github.com/D-Synx/PairDrop-Discovery.git PairDrop-Discovery-dev
@@ -204,7 +210,7 @@ npm test
 npm start -- --localhost-only
 ```
 
-Open `http://localhost:3000` on the host. The Discovery interface is optional. For multi-device testing, follow the development [foundation notes](https://github.com/D-Synx/PairDrop-Discovery/blob/14450e34c8d3e4c3f61bb3c41f4fe50e1e7d8a48/docs/discovery-foundation.md) and configure a suitable secure local endpoint. The published branch is a pre-alpha development preview, not a packaged release.
+Open `http://localhost:3000` on the host. The Discovery interface is optional. For multi-device testing, follow the development [foundation notes](https://github.com/D-Synx/PairDrop-Discovery/blob/a0084be420e2e7fb03c01929141ceddf03cd84e0/docs/discovery-foundation.md) and configure a suitable secure local endpoint. The published branch is a pre-alpha development preview, not a packaged release.
 
 ## Contributing
 

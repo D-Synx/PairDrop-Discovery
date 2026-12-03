@@ -87,6 +87,12 @@ Voir le [README original au point de départ du fork](https://github.com/D-Synx/
 
 [Voir la galerie complète, avec la future Media Station](concepts/README.md).
 
+## DropBond — garder le lien au-delà de la proximité (prévu)
+
+**Rencontrez-vous à proximité. Gardez le lien partout.** Issu du concept Chaining-Drop, DropBond est une relation de contact privée et durable, distincte d'un compteur de followers ou d'un abonnement payant. Rencontrez-vous, demandez ou acceptez un lien, puis retrouvez-vous via Internet grâce à un service de signalisation compatible lorsque les deux personnes sont joignables. L'acceptation manuelle est la règle par défaut ; l'acceptation automatique facultative concernera d'abord les appareils appairés, vérifiés et explicitement approuvés. Ghost, le blocage, la suppression du lien et la désactivation de l'accès distant priment sur l'acceptation et la reconnexion. Les contacts hors ligne restent listés, sans promesse de connexion permanente, de réception automatique de fichiers ou de livraison hors ligne.
+
+**Ajouté à la feuille de route 0.5 Social le 3 décembre 2026.** Fonction proposée, non implémentée. Voir la [spécification technique DropBond](https://github.com/D-Synx/PairDrop-Discovery/blob/85e3a5fc7a48e86e12c0930276bbf58c3274e39a/docs/discovery-dropbond.md). La découverte native 0.4 reste la priorité de développement.
+
 ## Fonctionnalités prévues
 
 Ce tableau décrit les capacités cibles du projet, et non une version disponible. Voir l'[avancement du développement](#avancement-du-développement) pour distinguer les prototypes codés des fonctions planifiées.
@@ -115,7 +121,7 @@ La distance Bluetooth sera approximative, jamais assimilée à une localisation 
 | 0.2 | P1 | Discovery, pseudonymes, avatars et particules | Interface expérimentale implémentée ; tests UI réussis |
 | 0.3 | P1 | Ghost, blocage, consentement et anti-spam | Intégration Chromium/Firefox validée ; WebKit et appareils physiques à valider |
 | 0.4 | P1 | Découverte native Bluetooth/Wi-Fi, proximité | Fondations implémentées ; adaptateurs natifs à développer |
-| 0.5 | P2 | Messagerie et salons sociaux | Prototype appairé validé sous Chromium/Firefox ; salons planifiés |
+| 0.5 | P2 | Messagerie, contacts DropBond et salons sociaux | Prototype appairé validé ; DropBond et salons planifiés |
 | 0.6 | P2 | Diffusion de données | Planifié |
 | 0.7 | P3 | Radio et playlists | Planifié |
 | 0.8 | P3 | Diffusion sur Internet | Planifié |

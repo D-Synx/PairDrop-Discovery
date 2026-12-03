@@ -129,7 +129,11 @@ public final class DiscoveryHost implements AutoCloseable {
     }
 
     private boolean sameNetwork() { return network != null && network.equals(wifiNetwork()); }
-    private boolean allowed() { return consent && !closed && !faulted && permission() && sameNetwork(); }
+    private boolean allowed() {
+        long now = SystemClock.elapsedRealtime();
+        return consent && !closed && !faulted && permission() && sameNetwork() &&
+            now < deadline && now < hardDeadline;
+    }
     private String visibleState() { return faulted ? "faulted" : state; }
 
     private JSONObject status() throws Exception {
@@ -212,6 +216,11 @@ public final class DiscoveryHost implements AutoCloseable {
         NsdManager.DiscoveryListener next = new NsdManager.DiscoveryListener() {
             @Override public void onDiscoveryStarted(String type) {
                 if (listener != this) return;
+                if (faulted) {
+                    // A late start callback must not leave a failed generation scanning.
+                    try { nsd.stopServiceDiscovery(this); } catch (RuntimeException ignored) {}
+                    return;
+                }
                 boolean stopping = "stopping".equals(state);
                 state = "running";
                 if (stopping || !allowed()) requestStop();

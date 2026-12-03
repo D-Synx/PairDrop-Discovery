@@ -93,6 +93,14 @@ Voir le [README original au point de départ du fork](https://github.com/D-Synx/
 
 **Ajouté à la feuille de route 0.5 Social le 3 décembre 2026.** Fonction proposée, non implémentée. Voir la [spécification technique DropBond](https://github.com/D-Synx/PairDrop-Discovery/blob/85e3a5fc7a48e86e12c0930276bbf58c3274e39a/docs/discovery-dropbond.md). La découverte native 0.4 reste la priorité de développement.
 
+## DropRooms — canaux de discussion modérés (prévu)
+
+Créez un canal de discussion privé et invitez des participants. Le propriétaire choisit des contacts DropBond vérifiés et de confiance comme modérateurs, avec leur accord explicite. Les modérateurs pourront retirer des messages, rendre temporairement muet un membre perturbateur, l'expulser ou le bannir, même en l'absence du propriétaire si un service de salon autorisé reste joignable. Le propriétaire peut révoquer les rôles à tout moment. Un modérateur ne pourra ni s'attribuer davantage de droits ni agir contre le propriétaire ou un autre modérateur.
+
+Les droits du salon sont distincts des liens personnels DropBond ; le serveur devra vérifier les autorisations, les rôles et les bannissements. Ghost et le blocage personnel restent indépendants. Les canaux sont privés par défaut ; leur ouverture publique nécessitera des validations de sécurité et de modération supplémentaires.
+
+**Ajouté à la feuille de route 0.5 Social. Fonction planifiée, non implémentée.** Voir la [spécification DropRooms](https://github.com/D-Synx/PairDrop-Discovery/blob/a742d21a711a0711f7181ea82a4087ae94e4866f/docs/discovery-droprooms.md).
+
 ## Fonctionnalités prévues
 
 Ce tableau décrit les capacités cibles du projet, et non une version disponible. Voir l'[avancement du développement](#avancement-du-développement) pour distinguer les prototypes codés des fonctions planifiées.
@@ -121,7 +129,7 @@ La distance Bluetooth sera approximative, jamais assimilée à une localisation 
 | 0.2 | P1 | Discovery, pseudonymes, avatars et particules | Interface expérimentale implémentée ; tests UI réussis |
 | 0.3 | P1 | Ghost, blocage, consentement et anti-spam | Intégration Chromium/Firefox validée ; WebKit et appareils physiques à valider |
 | 0.4 | P1 | Découverte native Bluetooth/Wi-Fi, proximité | Fondations implémentées ; adaptateurs natifs à développer |
-| 0.5 | P2 | Messagerie, contacts DropBond et salons sociaux | Prototype appairé validé ; DropBond et salons planifiés |
+| 0.5 | P2 | Messagerie, contacts DropBond et DropRooms | Prototype appairé validé ; DropBond et salons planifiés |
 | 0.6 | P2 | Diffusion de données | Planifié |
 | 0.7 | P3 | Radio et playlists | Planifié |
 | 0.8 | P3 | Diffusion sur Internet | Planifié |

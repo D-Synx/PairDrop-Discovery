@@ -11,9 +11,9 @@
 
 ## Avancement Foundation
 
-Le [lancement 46829424930](https://github.com/D-Synx/PairDrop-Discovery/actions/runs/46829424930) valide Node 22/24, l'audit npm et dix tests sur douze sous Chromium/Firefox, dont les transferts Classic et les sessions WebRTC protégées en isolation. Les deux environnements WebKit valident cinq tests sur douze. Les nouveaux tests UI échouent sur les interrupteurs de confidentialité ; WebKit échoue aussi sur six scénarios d'établissement WebRTC. Pas encore de release alpha.
+Le [lancement 46857382326](https://github.com/D-Synx/PairDrop-Discovery/actions/runs/46857382326) valide Node 22/24, l'audit npm et les treize tests Chromium/Firefox, dont la conversation privée appairée et la protection en cas d'échec d'écriture. WebKit Linux valide sept tests sur treize ; six scénarios de transport échouent. WebKit macOS a été annulé. Pas encore de version stable.
 
-Cette révision corrige la course entre affichage et écriture des réglages : l'état provisoire est distinct des autorisations persistées, les lectures obsolètes sont invalidées, les écritures en cours ou en échec ferment l'admission locale. Ajout d'un test d'écriture lente et d'échec, sans supprimer le scénario complet de conversation appairée. Nouvelle validation en attente. Le canal social expérimental reste distinct de Classic ; la découverte publique et Bluetooth/Wi-Fi natifs restent désactivés. Voir la [documentation des sessions protégées](discovery-social-session.md).
+La nouvelle branche `discovery/0.4-native` ajoute un moteur autonome de cycle de vie des adaptateurs, un contrôle du consentement et de la politique locale, l'annulation et le nettoyage, ainsi qu'un registre temporaire borné avec classes de signal BLE. Le module n'est pas initialisé par l'application ; aucun scanner natif ni annonce radio n'est implémenté. Six nouveaux tests Node attendent validation. Voir les [fondations de la découverte native](discovery-native.md).
 
 ## Le projet
 

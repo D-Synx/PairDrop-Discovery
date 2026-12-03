@@ -19,9 +19,9 @@
 
 ## Foundation progress
 
-[CI run 46829424930](https://github.com/D-Synx/PairDrop-Discovery/actions/runs/46829424930) passed Node 22/24, dependency audit and ten of twelve Chromium/Firefox scenarios, including Classic transfers and isolated protected WebRTC. Both WebKit jobs passed five of twelve. New UI tests failed at privacy checkbox state changes; WebKit also has six transport-establishment failures. No alpha release yet.
+[CI run 46857382326](https://github.com/D-Synx/PairDrop-Discovery/actions/runs/46857382326) passed Node 22/24, dependency audit and all 13 Chromium/Firefox tests, including the paired private conversation and failed-write protection. Linux WebKit passed seven of thirteen; six transport checks fail. macOS WebKit was cancelled. No stable release yet.
 
-This revision corrects the protection-settings transaction race: pending UI values are distinct from persisted authorization; stale refreshes are invalidated; writes and failed writes close local admission. The regression suite adds delayed-write and failed-write checks, retaining the full paired-conversation test. New validation is pending. The experimental paired social channel remains separate from Classic; public social discovery and native Bluetooth/Wi-Fi remain disabled. See the [protected session design](docs/discovery-social-session.md).
+The new `discovery/0.4-native` development branch adds a standalone adapter lifecycle, explicit consent and policy gate, cancellation/rollback and a bounded ephemeral observation registry with broad BLE signal bands. The module is not initialized by the application and no native scanner or advertising is implemented. Six new Node unit tests are pending validation. See [native discovery foundation](docs/discovery-native.md).
 
 ## What is PairDrop Discovery?
 

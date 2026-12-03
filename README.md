@@ -27,7 +27,7 @@
 | **0.2 — Discovery interface** | Classic/Discovery switch, responsive navigation, light/dark themes, interactive live-peer radar, 28 decorative particles, sweep and waves, local profile and 12 bundled avatars | Core UI and animation tests pass on Chromium, Firefox and both WebKit environments in the latest completed baseline |
 | **0.3 — Ghost Protection** | Scoped ECDSA P-256 identity, IndexedDB blocklist, authenticated capability negotiation, mutual consent, bounded anti-spam, Ghost settings and paired private-session preview | Full paired-session UI flow and privacy-write regression pass on Chromium and Firefox; WebKit transport and physical-device validation remain open |
 | **0.4 — Native discovery** | [Wi-Fi/BLE scan, presence, radar, native consent and debug APK; lifecycle hardening](https://github.com/D-Synx/PairDrop-Discovery/blob/dbcf729fc601ea5d4acbe4b0bd97eb17039d85ec/docs/discovery-native.md) | 47 Node and 15 browser tests per Chromium/Firefox pass; APK built; physical validation remains |
-| **0.5 — Social** | [Isolated signed DropBond consent ledger](https://github.com/D-Synx/PairDrop-Discovery/blob/f0d708253bad90102ea939c651e3f747291e3891/docs/discovery-dropbond.md); experimental paired text sessions from 0.3 | First implementation under test; contacts UI, remote rendezvous, DropRooms and moderation remain |
+| **0.5 — Social** | [Isolated signed DropBond consent ledger](https://github.com/D-Synx/PairDrop-Discovery/blob/f0d708253bad90102ea939c651e3f747291e3891/docs/discovery-dropbond.md); experimental paired text sessions from 0.3 | Local ledger tests passed on Chromium/Firefox and Node; contacts UI, remote rendezvous, DropRooms and moderation remain |
 
 ### Latest automated validation
 
@@ -54,7 +54,7 @@
 
 An isolated DropBond module now implements signed invitations, acceptance, decline and revocation, with a bounded persistent IndexedDB ledger, expiry and replay protection. Local actions require explicit consent and new invitations/acceptance require protection policy approval. A stored relationship is not permission to connect remotely. This module is not loaded by the application; auto-acceptance, contact UI, Internet rendezvous and reconnect are still to be implemented.
 
-[First DropBond CI run](https://github.com/D-Synx/PairDrop-Discovery/actions/runs/47066680247): 51/51 Node.js tests on both Node 22 and 24; browser persistence test pending. See the [DropBond specification and implementation notes](https://github.com/D-Synx/PairDrop-Discovery/blob/f0d708253bad90102ea939c651e3f747291e3891/docs/discovery-dropbond.md). This independent development branch does not waive the 0.4 physical-device release gates.
+[First DropBond CI run](https://github.com/D-Synx/PairDrop-Discovery/actions/runs/47066680247): 51/51 Node.js tests on both Node 22 and 24; 16/16 browser tests passed on Chromium and Firefox, including durable consent across tabs. See the [DropBond specification and implementation notes](https://github.com/D-Synx/PairDrop-Discovery/blob/f0d708253bad90102ea939c651e3f747291e3891/docs/discovery-dropbond.md). This independent development branch does not waive the 0.4 physical-device release gates.
 
 ### What Ghost currently protects
 

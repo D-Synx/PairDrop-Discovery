@@ -111,6 +111,12 @@ For detailed inherited functionality, read the [original PairDrop README at the 
 
 [View the full concept gallery, including the future Media Station](docs/concepts/README.md).
 
+## DropBond — keep the connection beyond proximity (planned)
+
+**Meet nearby. Stay connected anywhere.** Originally proposed as Chaining-Drop, DropBond is a private, persistent contact relationship rather than a follower count or paid subscription. Meet nearby, request or accept a bond, then reconnect over the Internet through a compatible signaling service when both contacts are reachable. Manual acceptance is the default; optional auto-acceptance initially applies to explicitly trusted, verified paired devices. Ghost, blocking, unlinking and remote opt-out override automatic acceptance and reconnection. Offline contacts remain listed without promising an always-on connection. No automatic file receipt or guaranteed offline message delivery.
+
+**Added to the 0.5 Social roadmap on 3 December 2026.** The feature is proposed, not implemented. See the [DropBond specification](https://github.com/D-Synx/PairDrop-Discovery/blob/85e3a5fc7a48e86e12c0930276bbf58c3274e39a/docs/discovery-dropbond.md). Native discovery 0.4 remains the current implementation priority.
+
 ## The Discovery experience
 
 This section describes the **target capabilities**, not the current release. See [development progress](#development-progress) for implemented previews and test status.
@@ -162,7 +168,7 @@ Development proceeds in order. Each milestone must pass regression, privacy, sec
 | 0.2 | P1 | Discovery switches, identity, free animal avatars and particle indicators | Experimental UI implemented; core UI tests pass |
 | 0.3 | P1 | Ghost Protection, blocking, consent and anti-spam | Chromium/Firefox integration validated; WebKit/device gates open |
 | 0.4 | P1 | Native Bluetooth/Wi-Fi discovery and broad proximity | Foundation implemented; native adapters pending |
-| 0.5 | P2 | Private messaging and moderated social rooms | Paired-session prototype validated on Chromium/Firefox; rooms planned |
+| 0.5 | P2 | Private messaging, DropBond durable contacts and moderated social rooms | Paired-session prototype validated; DropBond and rooms planned |
 | 0.6 | P2 | Data Broadcast and opt-in document catalogs | Planned |
 | 0.7 | P3 | Radio Broadcast and audio playlists | Planned |
 | 0.8 | P3 | Opt-in Internet broadcasting and scalable relays | Planned |

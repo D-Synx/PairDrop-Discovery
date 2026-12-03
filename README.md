@@ -125,6 +125,12 @@ Room permissions are separate from personal DropBond relationships; server-side 
 
 **Added to the 0.5 Social roadmap. Planned, not implemented.** See the [DropRooms specification](https://github.com/D-Synx/PairDrop-Discovery/blob/a742d21a711a0711f7181ea82a4087ae94e4866f/docs/discovery-droprooms.md).
 
+### Secret Admirer — anonymous participation (planned)
+
+Join a DropRoom under a temporary, room-specific pseudonym and neutral avatar instead of your usual profile, when the owner permits it. The owner can allow or forbid Secret Admirers before opening the room or during a discussion. Anonymous admission is off by default. Turning it off automatically kicks existing anonymous participants and denies new anonymous requests, without revealing their usual nicknames. Returning in named mode requires explicit consent and fresh authorized admission. Moderators can still mute, kick or ban anonymous members using opaque room-scoped references. This is pseudonymity toward other participants, not guaranteed anonymity from the hosting service.
+
+**Planned for 0.5 Social; not implemented.** See the [Secret Admirer specification](https://github.com/D-Synx/PairDrop-Discovery/blob/18631b23c35e48815ae946d971e3fec7d777e3ab/docs/discovery-secret-admirer.md).
+
 ## The Discovery experience
 
 This section describes the **target capabilities**, not the current release. See [development progress](#development-progress) for implemented previews and test status.

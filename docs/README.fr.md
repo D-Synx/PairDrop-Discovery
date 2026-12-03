@@ -19,7 +19,7 @@
 | **0.2 — Discovery** | Commutation Classic/Discovery, navigation responsive, thèmes clair/sombre, radar interactif, 28 particules décoratives, balayage et ondes, profil local et 12 avatars intégrés | Tests principaux d'interface et d'animation réussis sous Chromium, Firefox et les deux environnements WebKit du dernier bilan terminé |
 | **0.3 — Ghost Protection** | Identité ECDSA P-256 par périmètre, blocage IndexedDB, capacités authentifiées, consentement mutuel, anti-spam, réglages Ghost et aperçu de conversations privées appairées | Parcours complet de conversation privée et régression des écritures de confidentialité validés sous Chromium/Firefox ; WebKit et appareils physiques restent à valider |
 | **0.4 — Découverte native** | [Recherche/annonce Wi-Fi/BLE, radar, consentement et APK debug consolidés](https://github.com/D-Synx/PairDrop-Discovery/blob/dbcf729fc601ea5d4acbe4b0bd97eb17039d85ec/docs/discovery-native.md) | 47 tests Node et 15 tests par navigateur Chromium/Firefox réussis ; APK compilé ; essais physiques nécessaires |
-| **0.5 — Social** | [Registre de consentement DropBond signé et isolé](https://github.com/D-Synx/PairDrop-Discovery/blob/f0d708253bad90102ea939c651e3f747291e3891/docs/discovery-dropbond.md) ; texte privé appairé de la 0.3 | Registre local validé sous Chromium/Firefox et Node ; interface, rendez-vous Internet, DropRooms et modération à réaliser |
+| **0.5 — Social** | [Registre de contacts DropBond signé et interface appairée](https://github.com/D-Synx/PairDrop-Discovery/blob/d66845a18e7e78a7d8764308d9f31aad51dda130/docs/discovery-dropbond.md) ; texte privé protégé | Registre validé ; interface en validation ; rendez-vous Internet, acceptation automatique et salons à réaliser |
 
 ### Derniers résultats des tests
 
@@ -42,11 +42,13 @@ Le [commit dbcf729](https://github.com/D-Synx/PairDrop-Discovery/commit/dbcf729f
 
 ### Nouveau développement — 0.5 Social / DropBond
 
-[Branche discovery/0.5-social](https://github.com/D-Synx/PairDrop-Discovery/tree/discovery/0.5-social) · [Commit f0d7082](https://github.com/D-Synx/PairDrop-Discovery/commit/f0d708253bad90102ea939c651e3f747291e3891).
+[Branche discovery/0.5-social](https://github.com/D-Synx/PairDrop-Discovery/tree/discovery/0.5-social) · [Commit d66845a](https://github.com/D-Synx/PairDrop-Discovery/commit/d66845a18e7e78a7d8764308d9f31aad51dda130).
 
-Un module DropBond isolé implémente les invitations, acceptations, refus et révocations signés, avec registre IndexedDB persistant et borné, expiration et protection contre la répétition des commandes. Les actions locales nécessitent un consentement explicite ; les nouvelles invitations et acceptations nécessitent l'autorisation de la politique de protection. Un lien enregistré n'est pas une autorisation de connexion distante. Le module n'est pas chargé dans l'application ; acceptation automatique, interface des contacts, rendez-vous Internet et reconnexion restent à développer.
+DropBond est maintenant intégré à l'interface expérimentale des conversations appairées. Le panneau Mes liens permet d'envoyer des invitations signées, d'accepter ou de refuser manuellement, de conserver les contacts, de leur attribuer un libellé local, de révoquer un lien sans session active et de renvoyer explicitement une commande signée lors d'une nouvelle session protégée. La capacité facultative bond-v1 est négociée et signée pendant la vérification d'identité ; les deux personnes doivent consentir au canal protégé. Les contrôles d'appairage et de protection restent nécessaires. Le registre local ne constitue pas une autorisation d'admission distante, et l'envoi ne confirme pas l'enregistrement sur l'autre appareil.
 
-[Première CI DropBond](https://github.com/D-Synx/PairDrop-Discovery/actions/runs/47066680247) : 51/51 tests Node.js sur Node 22 et 24 ; 16/16 tests navigateur réussis sous Chromium et Firefox, dont la persistance du consentement entre onglets. Voir la [spécification et les notes d'implémentation DropBond](https://github.com/D-Synx/PairDrop-Discovery/blob/f0d708253bad90102ea939c651e3f747291e3891/docs/discovery-dropbond.md). Cette branche indépendante ne dispense pas des essais physiques de la 0.4.
+[Bilan validé 47066680247](https://github.com/D-Synx/PairDrop-Discovery/actions/runs/47066680247) : 51/51 tests Node.js sur Node 22 et 24, 16/16 tests navigateur Chromium et Firefox, dont la persistance du consentement signé entre onglets, ainsi que compilation Android/tests Java. [CI d'intégration 47068235600](https://github.com/D-Synx/PairDrop-Discovery/actions/runs/47068235600) : les deux tâches Node et l'audit des dépendances de production réussissent ; le scénario étendu à deux clients et la compilation APK sont en cours de validation. Acceptation automatique, rendez-vous Internet authentifié indépendant, livraison fiable des révocations hors connexion et DropRooms restent à développer.
+
+Voir la [spécification et les notes d'implémentation DropBond](https://github.com/D-Synx/PairDrop-Discovery/blob/d66845a18e7e78a7d8764308d9f31aad51dda130/docs/discovery-dropbond.md). Cette branche expérimentale ne dispense pas des essais physiques de la 0.4 ni de la validation WebKit.
 
 ### Périmètre actuel de Ghost
 
@@ -60,9 +62,9 @@ Le canal social expérimental est distinct des transferts Classic. Une session d
 
 - [0.4 Découverte native — développement actif](https://github.com/D-Synx/PairDrop-Discovery/tree/discovery/0.4-native) — cycle de vie, recherche/annonce Wi-Fi/BLE, radar natif et APK debug.
 
-- [0.5 Social — fondations expérimentales](https://github.com/D-Synx/PairDrop-Discovery/tree/discovery/0.5-social) — registre signé de consentement DropBond.
+- [0.5 Social — fondations expérimentales](https://github.com/D-Synx/PairDrop-Discovery/tree/discovery/0.5-social) — registre de contacts signé DropBond et interface appairée.
 
-Priorités immédiates : réaliser les essais radio et de cycle de vie sur deux appareils, revoir les connexions authentifiées et poursuivre l'intégration protégée de DropBond. Résoudre en parallèle les conditions de publication WebKit et sur appareils physiques. Aucune version stable ni fusion dans `master` n'est annoncée.
+Priorités immédiates : réaliser les essais radio et de cycle de vie sur deux appareils, revoir les connexions authentifiées et valider l'interface DropBond appairée puis implémenter la confiance des contacts et le rendez-vous distant authentifié. Résoudre en parallèle les conditions de publication WebKit et sur appareils physiques. Aucune version stable ni fusion dans `master` n'est annoncée.
 
 Documentation technique (en anglais) : [Interface](https://github.com/D-Synx/PairDrop-Discovery/blob/dbcf729fc601ea5d4acbe4b0bd97eb17039d85ec/docs/discovery-ui-spec.md) · [Identité](https://github.com/D-Synx/PairDrop-Discovery/blob/dbcf729fc601ea5d4acbe4b0bd97eb17039d85ec/docs/discovery-identity.md) · [Protection](https://github.com/D-Synx/PairDrop-Discovery/blob/dbcf729fc601ea5d4acbe4b0bd97eb17039d85ec/docs/discovery-protection.md) · [Sessions protégées](https://github.com/D-Synx/PairDrop-Discovery/blob/dbcf729fc601ea5d4acbe4b0bd97eb17039d85ec/docs/discovery-social-session.md) · [Feuille de route de développement](https://github.com/D-Synx/PairDrop-Discovery/blob/dbcf729fc601ea5d4acbe4b0bd97eb17039d85ec/docs/discovery-roadmap.md).
 
@@ -95,11 +97,11 @@ Voir le [README original au point de départ du fork](https://github.com/D-Synx/
 
 [Voir la galerie complète, avec la future Media Station](concepts/README.md).
 
-## DropBond — garder le lien au-delà de la proximité (prévu)
+## DropBond — garder le lien au-delà de la proximité (expérimental)
 
 **Rencontrez-vous à proximité. Gardez le lien partout.** Issu du concept Chaining-Drop, DropBond est une relation de contact privée et durable, distincte d'un compteur de followers ou d'un abonnement payant. Rencontrez-vous, demandez ou acceptez un lien, puis retrouvez-vous via Internet grâce à un service de signalisation compatible lorsque les deux personnes sont joignables. L'acceptation manuelle est la règle par défaut ; l'acceptation automatique facultative concernera d'abord les appareils appairés, vérifiés et explicitement approuvés. Ghost, le blocage, la suppression du lien et la désactivation de l'accès distant priment sur l'acceptation et la reconnexion. Les contacts hors ligne restent listés, sans promesse de connexion permanente, de réception automatique de fichiers ou de livraison hors ligne.
 
-**Ajouté à la feuille de route 0.5 Social le 3 décembre 2026.** Fonction proposée, non implémentée. Voir la [spécification technique DropBond](https://github.com/D-Synx/PairDrop-Discovery/blob/85e3a5fc7a48e86e12c0930276bbf58c3274e39a/docs/discovery-dropbond.md). La découverte native 0.4 reste la priorité de développement.
+**État du développement :** registre de contacts signé et interface de session appairée implémentés sur la branche 0.5 ; tests d'intégration en attente. Rendez-vous Internet et acceptation automatique planifiés. Voir la [spécification technique DropBond](https://github.com/D-Synx/PairDrop-Discovery/blob/d66845a18e7e78a7d8764308d9f31aad51dda130/docs/discovery-dropbond.md).
 
 ## DropRooms — canaux de discussion modérés (prévu)
 
@@ -143,7 +145,7 @@ La distance Bluetooth sera approximative, jamais assimilée à une localisation 
 | 0.2 | P1 | Discovery, pseudonymes, avatars et particules | Interface expérimentale implémentée ; tests UI réussis |
 | 0.3 | P1 | Ghost, blocage, consentement et anti-spam | Intégration Chromium/Firefox validée ; WebKit et appareils physiques à valider |
 | 0.4 | P1 | Découverte native Bluetooth/Wi-Fi, proximité | Wi-Fi/BLE, radar et cycle de vie consolidés en CI ; essais physiques à réaliser |
-| 0.5 | P2 | Messagerie, contacts DropBond et DropRooms | Registre de consentement DropBond signé implémenté ; transport distant et salons planifiés |
+| 0.5 | P2 | Messagerie, contacts DropBond et DropRooms | Registre signé et interface DropBond implémentés ; intégration en validation ; transport distant et salons planifiés |
 | 0.6 | P2 | Diffusion de données | Planifié |
 | 0.7 | P3 | Radio et playlists | Planifié |
 | 0.8 | P3 | Diffusion sur Internet | Planifié |

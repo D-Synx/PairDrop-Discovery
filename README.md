@@ -82,6 +82,12 @@ Room permissions and personal DropBond relationships are separate. Room authoriz
 
 **Planned for 0.5 Social; not yet implemented.** See the [DropRooms specification](docs/discovery-droprooms.md).
 
+### Secret Admirer — anonymous participation (planned)
+
+A participant may request to join a DropRoom under a temporary, room-specific pseudonym and neutral avatar instead of their usual profile. The room owner can allow or forbid Secret Admirers before opening the room or during a discussion. Anonymous admission is disabled by default; turning it off automatically kicks existing anonymous participants and denies new anonymous requests, without revealing their usual nicknames. Returning in named mode requires explicit consent and a fresh authorized admission. Moderators can still mute, kick or ban anonymous members via opaque room-scoped references. This is pseudonymity toward other participants, not a guarantee of anonymity from the hosting service.
+
+See the [Secret Admirer specification](docs/discovery-secret-admirer.md). Planned for 0.5, not implemented.
+
 ## The Discovery experience
 
 All capabilities in this section are **planned**.

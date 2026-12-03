@@ -65,6 +65,10 @@ Reuse existing text transfer and room/pairing mechanisms where appropriate. Add 
 
 [Feature specification](discovery-droprooms.md): create private invitation-only channels, nominate verified DropBond contacts as moderators with their consent, and allow authorized message removal, temporary mute, kick and room-scoped ban. Only the owner assigns/revokes roles; moderators cannot act against the owner or other moderators or elevate privileges. Persistent authenticated room authorization must enforce roles, membership and bans on every action, including reconnects and revocation while the owner is offline. Personal blocks and Ghost remain independent. Remote moderation requires a reachable authorized room service; public channels require separate abuse-control validation. Planned for 0.5; no change to 0.4 development order.
 
+### Secret Admirer — optional room pseudonymity (proposed)
+
+[Feature specification](discovery-secret-admirer.md): a participant requests a temporary room-specific alias and neutral avatar, without disclosing their normal profile to other participants. The owner can allow/forbid anonymous membership before or during the room; off by default. Disabling the setting atomically revokes anonymous room admission and kicks existing anonymous participants without revealing their usual nicknames. Moderation remains effective through opaque authenticated room references; aliases do not bypass bans. Named re-entry requires explicit consent and fresh authorized admission. Pseudonymity, not absolute anonymity from infrastructure. Planned for 0.5 after authenticated room authority; current 0.4 order unchanged.
+
 ## 0.6–0.9 — Broadcast
 
 Independent switches for document reception, social chat, data broadcast, radio broadcast, media broadcast, and internet reachability. Offer a broadcast-only preset that disables chat and incoming file requests but exposes explicitly selected content. A receiver can browse catalogs or listen without accepting chat or creating a persistent pairing.

@@ -13,6 +13,10 @@ As a channel creator, I want to invite people to a discussion channel and appoin
 - A public or discoverable channel is a later opt-in capability, gated by abuse prevention, authorization, privacy and moderation tests.
 - Membership and roles are independent of whether the participant is currently online or connected.
 
+## Optional Secret Admirer mode
+
+The owner can allow or forbid anonymous participation before or during a room (off by default). Eligible users explicitly request a room-scoped temporary alias and generic avatar. Turning the setting off automatically kicks all anonymous memberships and refuses new anonymous admission without exposing participants' usual profiles. The trusted room authority retains internal authenticated room references so moderation remains effective. Anonymous memberships have no elevated role; ordinary room membership, invitation, ban and consent checks remain required. Returning in named mode requires explicit consent and a fresh authorized admission. See the [Secret Admirer specification](discovery-secret-admirer.md) for privacy boundaries, atomic policy changes and acceptance tests.
+
 ## Roles and authority
 
 | Role | Permissions |

@@ -58,6 +58,12 @@ Les droits du salon sont distincts des liens personnels DropBond. Le service de 
 
 **Prévu pour la 0.5 Social ; non implémenté.** Voir la [spécification technique DropRooms](discovery-droprooms.md).
 
+### Admirateur secret — participation anonyme (prévu)
+
+Un participant peut demander à rejoindre un DropRoom sous un pseudonyme temporaire propre au salon, avec un avatar neutre, plutôt que sous son profil habituel. Le propriétaire peut autoriser ou interdire les admirateurs secrets avant l'ouverture du salon ou pendant une discussion. L'admission anonyme est désactivée par défaut ; la désactiver expulse automatiquement les admirateurs secrets déjà présents et refuse les nouvelles demandes anonymes, sans révéler leur pseudonyme habituel. Revenir en mode normal nécessite un accord explicite et une nouvelle admission autorisée. Les modérateurs peuvent toujours rendre muet, expulser ou bannir ces membres via des références opaques propres au salon. Il s'agit d'une pseudonymité vis-à-vis des autres participants, pas d'une garantie d'anonymat envers le service d'hébergement.
+
+Voir la [spécification Admirateur secret](discovery-secret-admirer.md). Prévu pour la 0.5, non implémenté.
+
 ## Fonctionnalités prévues
 
 | Module | Description |

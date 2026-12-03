@@ -1,6 +1,6 @@
 # DropBond — keep the connection beyond proximity
 
-**Status: proposed feature, planned for Discovery 0.5 (Social).** Original concept: Chaining-Drop. DropBond is the proposed public name, subject to naming review; no trademark or name-availability search has been performed. This specification does not enable a new protocol.
+**Status: early isolated implementation on `discovery/0.5-social`; not enabled in the application.** Original concept: Chaining-Drop. DropBond is the proposed public name, subject to naming review; no trademark or name-availability search has been performed. This specification does not enable a new protocol.
 
 > Meet nearby. Stay connected anywhere.
 
@@ -47,3 +47,12 @@ Dependencies: 0.3 protection, 0.4 verified transport integration, authenticated 
 ## Relationship to DropRooms
 
 Verified accepted DropBond contacts may be invited to become moderators of a [DropRooms discussion channel](discovery-droprooms.md). Accepting a contact relationship never grants room membership or moderation automatically; the room owner must explicitly appoint the contact, who must accept. Ending the contact revokes moderator eligibility without granting any new permissions. Room bans and personal blocks remain distinct.
+
+
+## First implementation — signed local contact ledger
+
+The standalone `public/scripts/discovery/dropbond.js` module adds ECDSA-signed contact commands (invite, accept, decline, revoke) using the existing scoped identity proof primitive. The command transcript binds the bond ID, action, sender and recipient key fingerprints, scope and invitation expiry. The future integration must pin both keys from an authenticated paired session; an unverified radio observation cannot serve as a contact identity. Local commands require explicit caller-confirmed consent; remote commands require the exact expected signing key. No auto-accept path is enabled yet.
+
+A bounded IndexedDB ledger persists pending, active, declined, revoked and expired consent states atomically across tabs. A relationship can become locally active only after the invite recipient's signed acceptance. Expired and revoked IDs cannot reactivate; an authenticated fresh revocation arriving before an invite creates a tombstone. A local policy check denies new invitations and acceptance if protection is unavailable or closed, but never prevents revocation. Tombstones are never silently evicted; capacity exhaustion refuses new records. This is a local consent ledger, not proof both endpoints persisted the state and not Internet-session authorization. The future transport needs authenticated rendezvous, reliable revocation delivery, admission limits, fresh policy and server-side authorization. The separate protection database can change during consent storage; admission must re-check it rather than treat local records as live permission.
+
+Four Node cryptographic/state tests and one real-browser IndexedDB regression have been added. Validation pending. No social UI, auto-accept, remote presence, reconnect or public invitations are enabled. The native 0.4 branch remains independent; physical-device and WebKit release gates are not waived.

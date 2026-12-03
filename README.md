@@ -117,6 +117,14 @@ For detailed inherited functionality, read the [original PairDrop README at the 
 
 **Added to the 0.5 Social roadmap on 3 December 2026.** The feature is proposed, not implemented. See the [DropBond specification](https://github.com/D-Synx/PairDrop-Discovery/blob/85e3a5fc7a48e86e12c0930276bbf58c3274e39a/docs/discovery-dropbond.md). Native discovery 0.4 remains the current implementation priority.
 
+## DropRooms — moderated discussion channels (planned)
+
+Create a private discussion channel and invite people to join. The owner selects trusted, verified DropBond contacts as moderators, with explicit acceptance of the role. Moderators can remove messages, temporarily mute disruptive members, kick or ban them, including when the owner is offline if an authorized room service remains reachable. The owner can revoke roles at any time. Moderators cannot elevate privileges or act against the owner or other moderators.
+
+Room permissions are separate from personal DropBond relationships; server-side authorization must enforce membership, roles and bans. Ghost and personal blocking remain independent. Rooms are private by default; public channels require separate abuse-control validation.
+
+**Added to the 0.5 Social roadmap. Planned, not implemented.** See the [DropRooms specification](https://github.com/D-Synx/PairDrop-Discovery/blob/a742d21a711a0711f7181ea82a4087ae94e4866f/docs/discovery-droprooms.md).
+
 ## The Discovery experience
 
 This section describes the **target capabilities**, not the current release. See [development progress](#development-progress) for implemented previews and test status.
@@ -168,7 +176,7 @@ Development proceeds in order. Each milestone must pass regression, privacy, sec
 | 0.2 | P1 | Discovery switches, identity, free animal avatars and particle indicators | Experimental UI implemented; core UI tests pass |
 | 0.3 | P1 | Ghost Protection, blocking, consent and anti-spam | Chromium/Firefox integration validated; WebKit/device gates open |
 | 0.4 | P1 | Native Bluetooth/Wi-Fi discovery and broad proximity | Foundation implemented; native adapters pending |
-| 0.5 | P2 | Private messaging, DropBond durable contacts and moderated social rooms | Paired-session prototype validated; DropBond and rooms planned |
+| 0.5 | P2 | Private messaging, DropBond durable contacts and DropRooms | Paired-session prototype validated; DropBond and rooms planned |
 | 0.6 | P2 | Data Broadcast and opt-in document catalogs | Planned |
 | 0.7 | P3 | Radio Broadcast and audio playlists | Planned |
 | 0.8 | P3 | Opt-in Internet broadcasting and scalable relays | Planned |

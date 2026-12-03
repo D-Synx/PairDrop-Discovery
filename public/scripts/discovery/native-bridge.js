@@ -6,7 +6,7 @@ const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
 const randomId = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), x => x.toString(16).padStart(2, '0')).join('');
 
 export class NativeDiscoveryBridge {
-    #port; #pending = new Map(); #closed = false; #timeoutMs; #receive;
+    #port; #pending = new Map(); #closed = false; #timeoutMs; #receive; #denial = null;
 
     constructor(port, { timeoutMs = 3000 } = {}) {
         if (!port || typeof port.postMessage !== 'function' ||
@@ -40,7 +40,7 @@ export class NativeDiscoveryBridge {
         if (this.#closed || !['wifi','ble'].includes(transport) || !['status','start','poll','stop','policy-allow','policy-deny'].includes(op) ||
             (['status','policy-allow','policy-deny'].includes(op) ? run !== null : typeof run !== 'string' || !ID.test(run)) ||
             (op.startsWith('policy-') && transport !== 'wifi') ||
-            this.#pending.size >= MAX_PENDING) return Promise.reject(new Error('Native request refused'));
+            this.#pending.size >= MAX_PENDING + (op === 'policy-deny' ? 1 : 0)) return Promise.reject(new Error('Native request refused'));
         const id = randomId();
         return new Promise((resolve, reject) => {
             const timer = setTimeout(() => {
@@ -58,8 +58,22 @@ export class NativeDiscoveryBridge {
     }
 
     async setPagePolicy(allow) {
-        if (typeof allow !== 'boolean') return false;
-        try { const result = await this.request(allow ? 'policy-allow' : 'policy-deny'); return allow && result.allowed === true; } catch { return false; }
+        if (typeof allow !== 'boolean' || this.#closed) return false;
+        // Reserve one request slot for emergency revocation, even while ordinary
+        // poll/start/stop operations occupy all regular slots. Coalesce denials.
+        if (!allow) {
+            if (!this.#denial) {
+                this.#denial = this.request('policy-deny').catch(() => null).finally(() => { this.#denial = null; });
+            }
+            await this.#denial;
+            return false;
+        }
+        // Never renew while a denial is awaiting its acknowledgement.
+        if (this.#denial) return false;
+        try {
+            const result = await this.request('policy-allow');
+            return !this.#denial && result.allowed === true;
+        } catch { return false; }
     }
 
     async capabilities(transport = 'wifi') {
@@ -91,7 +105,7 @@ function createAndroidAdapter(transport, bridge, { pollMs = 1500, startupMs = 80
         !Number.isSafeInteger(stopMs) || stopMs < 100 || stopMs > 12000) throw new TypeError('Invalid native adapter');
     return Object.freeze({
         transport,
-        async start({ signal, observe, fail }) {
+        async start({ signal, observe, replaceObservations, fail }) {
             const run = randomId();
             const status = await bridge.capabilities(transport);
             if (signal.aborted || status.platform !== 'android' || !status[transport] ||
@@ -121,13 +135,18 @@ function createAndroidAdapter(transport, bridge, { pollMs = 1500, startupMs = 80
                     const reply = await bridge.request('poll', run, transport);
                     if (cancelled || signal.aborted) return;
                     if (reply.state !== 'running' || !Array.isArray(reply.observations) || reply.observations.length > 128) throw new Error('Native scan ended');
+                    const values = [];
                     for (const item of reply.observations) {
                         if (item && typeof item.token === 'string' && ID.test(item.token)) {
                             const value = { token: item.token };
                             if (transport === 'ble' && Number.isInteger(item.rssiDbm) && item.rssiDbm >= -127 && item.rssiDbm <= 0) value.rssiDbm = item.rssiDbm;
-                            observe(value);
+                            values.push(value);
                         }
                     }
+                    // Snapshot semantics preserve native loss/expiry instead of
+                    // refreshing a vanished observation for another full JS TTL.
+                    if (typeof replaceObservations === 'function') replaceObservations(values);
+                    else for (const value of values) observe(value);
                     timer = setTimeout(poll, pollMs);
                 } catch {
                     if (!cancelled) {

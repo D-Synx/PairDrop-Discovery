@@ -56,6 +56,28 @@ export class DiscoveryObservations {
         return true;
     }
 
+    // Polling adapters report their complete current set, not incremental sightings.
+    // Replace only this transport atomically. An empty set removes stale sightings.
+    replaceTransport(transport, observations) {
+        if (!TRANSPORTS.has(transport) || !Array.isArray(observations) || observations.length > 512 ||
+            observations.some(value => !value || typeof value !== 'object' ||
+                Array.isArray(value) || !validToken(value.token))) return false;
+        const now = this.#time();
+        this.#prune(now);
+        const next = new Map([...this.#entries].filter(([, value]) => value.transport !== transport));
+        for (const observation of observations) {
+            const key = transport + ':' + observation.token;
+            if (!next.has(key) && next.size >= this.#capacity) continue;
+            next.set(key, Object.freeze({
+                transport, token: observation.token,
+                proximity: proximityBand(transport, observation.rssiDbm),
+                status: 'detected', expiresAt: now + this.#ttlMs
+            }));
+        }
+        this.#entries = next;
+        return true;
+    }
+
     snapshot() {
         const now = this.#time();
         this.#prune(now);
@@ -116,6 +138,10 @@ export class DiscoveryCoordinator {
                     observe: value => {
                         if (this.#run !== run || run.phase !== 'running' || run.abort.signal.aborted) return false;
                         try { return this.#registry.observe(adapter.transport, value); } catch { return false; }
+                    },
+                    replaceObservations: values => {
+                        if (this.#run !== run || run.phase !== 'running' || run.abort.signal.aborted) return false;
+                        try { return this.#registry.replaceTransport(adapter.transport, values); } catch { return false; }
                     }
                 });
                 if (typeof cleanup !== 'function') {

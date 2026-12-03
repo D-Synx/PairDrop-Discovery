@@ -10,12 +10,13 @@ class Port extends EventTarget {
     state = 'idle';
     run = null;
     failStop = false;
+    visible = true;
     postMessage(data) {
         const q = JSON.parse(data); this.sent.push(q);
         let result;
         if (q.op === 'status') result = { platform: 'android', wifi: true, ble: false, permission: true, consent: this.consent, state: this.state };
         else if (q.op === 'start') { this.run = q.run; this.state = 'running'; result = { state: this.state }; }
-        else if (q.op === 'poll') result = { state: this.state, observations: [{ token, ip: 'not retained' }, { token: 'bad' }] };
+        else if (q.op === 'poll') result = { state: this.state, observations: this.visible ? [{ token, ip: 'not retained' }, { token: 'bad' }] : [] };
         else if (q.op === 'stop') { this.state = this.failStop ? 'faulted' : 'idle'; result = { state: this.state }; }
         queueMicrotask(() => this.dispatchEvent(new MessageEvent('message', { data: JSON.stringify({ v: 1, id: q.id, ok: true, result }) })));
     }
@@ -117,4 +118,36 @@ test('Unsupported BLE cannot start and does not request permissions', async () =
     assert.equal(await coordinator.start({allowScan:true}),false);
     assert.deepEqual(port.sent.map(x=>[x.transport,x.op]),[['ble','status']]);
     bridge.close();
+});
+
+
+test('Native disappearance clears the JS snapshot on the next poll', async () => {
+    const port=new Port(), bridge=new NativeDiscoveryBridge(port);
+    const coordinator=new DiscoveryCoordinator({adapters:[createAndroidWifiAdapter(bridge,{pollMs:50})],canScan:()=>true});
+    try {
+        assert.equal(await coordinator.start({allowScan:true}),true);
+        await until(()=>coordinator.snapshot().length===1);
+        port.visible=false;
+        await until(()=>coordinator.snapshot().length===0);
+        assert.equal(coordinator.state,'running');
+    } finally { await coordinator.stop(); bridge.close(); }
+});
+
+test('Emergency denial has a reserved slot and is coalesced under bridge saturation', async () => {
+    const requests=[];
+    const port=new class extends EventTarget {
+        postMessage(data) { requests.push(JSON.parse(data)); }
+    };
+    const bridge=new NativeDiscoveryBridge(port,{timeoutMs:1000});
+    const pending=Array.from({length:4},()=>bridge.request('status'));
+    const settled=Promise.allSettled(pending);
+    try {
+        await assert.rejects(bridge.request('status'),/refused/);
+        const first=bridge.setPagePolicy(false), second=bridge.setPagePolicy(false);
+        assert.equal(requests.filter(q=>q.op==='policy-deny').length,1);
+        assert.equal(await bridge.setPagePolicy(true),false);
+        const denial=requests.find(q=>q.op==='policy-deny');
+        port.dispatchEvent(new MessageEvent('message',{data:JSON.stringify({v:1,id:denial.id,ok:true,result:{allowed:false}})}));
+        assert.deepEqual(await Promise.all([first,second]),[false,false]);
+    } finally { bridge.close(); await settled; }
 });

@@ -117,3 +117,39 @@ test('Partial startup rollback and cleanup failure are handled without reopening
     assert.equal(await failing.start({ allowScan: true }), false);
     assert.deepEqual(failing.snapshot(), []);
 });
+
+
+test('Authoritative native snapshots remove disappeared observations without touching the other transport', () => {
+    let now = 0;
+    const registry = new DiscoveryObservations({ now: () => now, capacity: 4, ttlMs: 1000 });
+    assert.equal(registry.replaceTransport('wifi', [observation(1), observation(2)]), true);
+    assert.equal(registry.replaceTransport('ble', [observation(1, -55)]), true);
+    now = 50;
+    assert.equal(registry.replaceTransport('wifi', [observation(2)]), true);
+    assert.deepEqual(registry.snapshot().map(x => [x.transport,x.token]), [['ble',token(1)],['wifi',token(2)]]);
+    assert.equal(registry.replaceTransport('wifi', [{token:'invalid'}]), false);
+    assert.equal(registry.snapshot().length, 2);
+    assert.equal(registry.replaceTransport('wifi', []), true);
+    assert.deepEqual(registry.snapshot().map(x=>x.transport), ['ble']);
+    now = 1050;
+    assert.deepEqual(registry.snapshot(), []);
+});
+
+test('Old snapshot callbacks cannot resurrect a stopped generation', async () => {
+    let sink;
+    const coordinator = new DiscoveryCoordinator({
+        adapters: [{transport:'wifi',start(options){sink=options.replaceObservations;return()=>{};}}],
+        canScan:()=>true
+    });
+    assert.equal(await coordinator.start({allowScan:true}),true);
+    const old=sink;
+    assert.equal(old([observation(1)]),true);
+    await coordinator.stop();
+    assert.equal(old([observation(2)]),false);
+    assert.equal(await coordinator.start({allowScan:true}),true);
+    assert.equal(old([observation(3)]),false);
+    assert.deepEqual(coordinator.snapshot(),[]);
+    assert.equal(sink([observation(4)]),true);
+    assert.equal(coordinator.snapshot()[0].token,token(4));
+    await coordinator.stop();
+});

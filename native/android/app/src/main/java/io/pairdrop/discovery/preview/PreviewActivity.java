@@ -164,7 +164,7 @@ public final class PreviewActivity extends Activity {
             @Override public void onPageFinished(WebView v,String url){
                 if(v!=web)return;
                 pageReady=!pageFailed && sameOrigin(Uri.parse(url)) && sameOrigin(Uri.parse(v.getUrl()==null?"":v.getUrl()));
-                if(host!=null)host.setHostForeground(resumed&&pageReady);
+                if(host!=null)host.setHostForeground(resumed&&pageReady&&hasWindowFocus());
             }
             @Override public void onReceivedSslError(WebView v,android.webkit.SslErrorHandler handler,android.net.http.SslError error){
                 handler.cancel();if(v!=web)return;pageFailed=true;pageReady=false;stopWifiProbe();if(host!=null)host.setHostForeground(false);
@@ -222,7 +222,7 @@ public final class PreviewActivity extends Activity {
     }
 
     private boolean gate() {
-        if(host!=null&&resumed&&pageReady&&host.pagePolicyActive())return true;
+        if(host!=null&&resumed&&pageReady&&hasWindowFocus()&&host.pagePolicyActive())return true;
         note("Open Discovery and Ghost Protection; enable paired conversations first.","Ouvrez Discovery et Ghost Protection ; activez d’abord les conversations appairées.");
         return false;
     }
@@ -234,7 +234,7 @@ public final class PreviewActivity extends Activity {
         // No automatic consent after a permission dialog.
         return false;
     }
-    @Override public void onResume(){super.onResume();resumed=true;if(host!=null)host.setHostForeground(pageReady);}
+    @Override public void onResume(){super.onResume();resumed=true;if(host!=null)host.setHostForeground(pageReady&&hasWindowFocus());}
     @Override public void onPause(){resumed=false;stopWifiProbe();if(host!=null)host.setHostForeground(false);super.onPause();}
     @Override public void onWindowFocusChanged(boolean focused){
         super.onWindowFocusChanged(focused);

@@ -33,6 +33,9 @@ export class NativeDiscoveryController {
         this.count = el('discovery-native-count');
         this.panel.hidden = false;
         this.gate = false;
+        this.gateUntil = 0;
+        this.allowing = false;
+        this.pageActive = true;
         this.version = 0;
         this.checking = false;
         this.coordinator = null;
@@ -52,30 +55,34 @@ export class NativeDiscoveryController {
         document.addEventListener('visibilitychange', () => {
             if (document.hidden) this.deny(); else void this.tick();
         });
-        window.addEventListener('pagehide', () => this.deny());
+        window.addEventListener('pagehide', () => { this.pageActive = false; this.deny(); });
+        window.addEventListener('pageshow', () => { this.pageActive = true; void this.tick(); });
         window.addEventListener('translation-loaded', () => { this.signature = null; this.render(); });
         this.interval = setInterval(() => { void this.tick(); this.render(); }, 1000);
         this.render();
         void this.tick();
     }
 
-    localGate() { return !document.hidden && this.social.enabled() === true; }
+    localGate() { return this.pageActive && !document.hidden && this.social.enabled() === true; }
+    gateOpen() { return this.gate && performance.now() < this.gateUntil && this.localGate(); }
     async allowed() {
         return this.localGate() && await bounded(() => this.social.policy.canAdvertiseSocial()) && this.localGate();
     }
 
     deny() {
         this.version++;
-        const wasActive = this.gate || this.coordinator?.state === 'running' || this.coordinator?.state === 'starting';
+        const wasActive = this.gate || this.allowing || this.coordinator?.state === 'running' || this.coordinator?.state === 'starting';
         this.gate = false;
-        // Revocation also stops native presence; no web request can grant OS consent.
-        if (wasActive || this.checking) void this.bridge.setPagePolicy(false);
+        this.gateUntil = 0;
+        // No denial flood while an already-inactive page checks its policy.
+        if (wasActive) void this.bridge.setPagePolicy(false);
         if (this.coordinator) void this.coordinator.stop();
         this.render();
     }
 
     async tick() {
-        if (this.checking) return;
+        if (this.gate && !this.gateOpen()) this.deny();
+        if (this.checking || !this.localGate()) return;
         this.checking = true;
         const version = this.version;
         try {
@@ -85,19 +92,24 @@ export class NativeDiscoveryController {
                 this.deny();
                 return;
             }
+            const sentAt = performance.now();
+            this.allowing = true;
             const granted = await this.bridge.setPagePolicy(true);
-            if (version !== this.version || !this.localGate()) {
-                void this.bridge.setPagePolicy(false);
+            if (version !== this.version || !this.localGate() ||
+                !granted || performance.now() >= sentAt + 3500) {
+                // Invalidate a delayed positive response, and close both native
+                // operations and the local rendering gate before any new renewal.
+                this.deny();
                 return;
             }
-            this.gate = granted;
-            if (!granted) this.deny();
+            this.gate = true;
+            this.gateUntil = sentAt + 3500;
             this.render();
-        } finally { this.checking = false; }
+        } finally { this.allowing = false; this.checking = false; }
     }
 
     async start() {
-        if (this.busy || !this.gate || !this.localGate() ||
+        if (this.busy || !this.gateOpen() ||
             (this.coordinator && this.coordinator.state !== 'idle')) return;
         const adapters = [];
         if (this.choices[0].checked) adapters.push(createAndroidWifiAdapter(this.bridge));
@@ -105,7 +117,7 @@ export class NativeDiscoveryController {
         if (!adapters.length) return;
         this.busy = true;
         this.notice = '';
-        this.coordinator = new DiscoveryCoordinator({ adapters, canScan: async () => this.gate && await this.allowed() });
+        this.coordinator = new DiscoveryCoordinator({ adapters, canScan: async () => this.gateOpen() && await this.allowed() && this.gateOpen() });
         this.render();
         try {
             if (!await this.coordinator.start({ allowScan: true })) this.notice = 'native-refused';
@@ -126,15 +138,15 @@ export class NativeDiscoveryController {
         const state = this.coordinator?.state || 'idle';
         const active = state === 'running' || state === 'starting' || state === 'stopping';
         this.choices.forEach(choice => { choice.disabled = active || this.busy || state === 'faulted'; });
-        this.startButton.disabled = !this.gate || !this.localGate() || active || this.busy || state === 'faulted' || !this.choices.some(c => c.checked);
+        this.startButton.disabled = !this.gateOpen() || active || this.busy || state === 'faulted' || !this.choices.some(c => c.checked);
         this.stopButton.disabled = !active;
-        const key = state === 'faulted' ? 'native-faulted' : !this.gate ? 'native-policy-off' :
+        const key = state === 'faulted' ? 'native-faulted' : !this.gateOpen() ? 'native-policy-off' :
             state === 'running' ? 'native-running' : active ? 'native-working' : this.notice || 'native-ready';
         const status = this.t(key);
         if (this.status.textContent !== status) this.status.textContent = status;
 
         // Never render stale results while policy is closed, nor create x-peer cards.
-        const items = this.gate && this.localGate() && state === 'running' ? this.coordinator.snapshot() : [];
+        const items = this.gateOpen() && state === 'running' ? this.coordinator.snapshot() : [];
         const signature = JSON.stringify(items.map(x => [x.transport,x.token,x.proximity]));
         if (signature === this.signature) return;
         this.signature = signature;

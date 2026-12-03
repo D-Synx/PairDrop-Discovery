@@ -27,7 +27,7 @@
 | **0.2 — Discovery interface** | Classic/Discovery switch, responsive navigation, light/dark themes, interactive live-peer radar, 28 decorative particles, sweep and waves, local profile and 12 bundled avatars | Core UI and animation tests pass on Chromium, Firefox and both WebKit environments in the latest completed baseline |
 | **0.3 — Ghost Protection** | Scoped ECDSA P-256 identity, IndexedDB blocklist, authenticated capability negotiation, mutual consent, bounded anti-spam, Ghost settings and paired private-session preview | Full paired-session UI flow and privacy-write regression pass on Chromium and Firefox; WebKit transport and physical-device validation remain open |
 | **0.4 — Native discovery** | [Wi-Fi/BLE scan, presence, radar, native consent and debug APK; lifecycle hardening](https://github.com/D-Synx/PairDrop-Discovery/blob/dbcf729fc601ea5d4acbe4b0bd97eb17039d85ec/docs/discovery-native.md) | 47 Node and 15 browser tests per Chromium/Firefox pass; APK built; physical validation remains |
-| **0.5 — Social** | [Isolated signed DropBond consent ledger](https://github.com/D-Synx/PairDrop-Discovery/blob/f0d708253bad90102ea939c651e3f747291e3891/docs/discovery-dropbond.md); experimental paired text sessions from 0.3 | Local ledger tests passed on Chromium/Firefox and Node; contacts UI, remote rendezvous, DropRooms and moderation remain |
+| **0.5 — Social** | [DropBond signed contact ledger and paired-session UI](https://github.com/D-Synx/PairDrop-Discovery/blob/d66845a18e7e78a7d8764308d9f31aad51dda130/docs/discovery-dropbond.md); protected private text | Ledger validated; UI integration under test; remote rendezvous, auto-acceptance and rooms remain |
 
 ### Latest automated validation
 
@@ -50,11 +50,13 @@
 
 ### New development — 0.5 Social / DropBond
 
-[Branch discovery/0.5-social](https://github.com/D-Synx/PairDrop-Discovery/tree/discovery/0.5-social) · [Commit f0d7082](https://github.com/D-Synx/PairDrop-Discovery/commit/f0d708253bad90102ea939c651e3f747291e3891).
+[Branch discovery/0.5-social](https://github.com/D-Synx/PairDrop-Discovery/tree/discovery/0.5-social) · [Commit d66845a](https://github.com/D-Synx/PairDrop-Discovery/commit/d66845a18e7e78a7d8764308d9f31aad51dda130).
 
-An isolated DropBond module now implements signed invitations, acceptance, decline and revocation, with a bounded persistent IndexedDB ledger, expiry and replay protection. Local actions require explicit consent and new invitations/acceptance require protection policy approval. A stored relationship is not permission to connect remotely. This module is not loaded by the application; auto-acceptance, contact UI, Internet rendezvous and reconnect are still to be implemented.
+DropBond is now integrated into the experimental paired-conversation UI. The My links panel supports signed invitations, manual acceptance/decline, persistent contact records, local-only labels, local revocation without an active session and explicit signed-command resend after reconnecting to a protected session. The optional bond-v1 capability is negotiated and signed during identity verification; both peers must consent to the protected channel. Fresh pairing and protection checks remain required. Local consent records are not remote admission credentials and sending a command does not confirm the remote commit.
 
-[First DropBond CI run](https://github.com/D-Synx/PairDrop-Discovery/actions/runs/47066680247): 51/51 Node.js tests on both Node 22 and 24; 16/16 browser tests passed on Chromium and Firefox, including durable consent across tabs. See the [DropBond specification and implementation notes](https://github.com/D-Synx/PairDrop-Discovery/blob/f0d708253bad90102ea939c651e3f747291e3891/docs/discovery-dropbond.md). This independent development branch does not waive the 0.4 physical-device release gates.
+[Validated baseline 47066680247](https://github.com/D-Synx/PairDrop-Discovery/actions/runs/47066680247): 51/51 Node.js tests on both Node 22 and 24, 16/16 browser tests on Chromium and Firefox, including durable signed consent across tabs, plus Android compilation/Java tests. [Integration CI 47068235600](https://github.com/D-Synx/PairDrop-Discovery/actions/runs/47068235600): both Node jobs and production dependency audit passed; the expanded two-client browser flow and APK build are being validated. Automatic acceptance, independently authenticated Internet rendezvous, reliable offline revocation delivery and DropRooms remain to be implemented.
+
+See the [DropBond specification and implementation notes](https://github.com/D-Synx/PairDrop-Discovery/blob/d66845a18e7e78a7d8764308d9f31aad51dda130/docs/discovery-dropbond.md). This experimental branch does not waive the 0.4 physical-device or WebKit release gates.
 
 ### What Ghost currently protects
 
@@ -68,9 +70,9 @@ The experimental social channel is separate from Classic transfers. A session is
 
 - [0.4 Native discovery — active development](https://github.com/D-Synx/PairDrop-Discovery/tree/discovery/0.4-native) — adapter lifecycle, Wi-Fi/BLE scanning and presence, native radar and debug APK.
 
-- [0.5 Social — experimental foundations](https://github.com/D-Synx/PairDrop-Discovery/tree/discovery/0.5-social) — signed DropBond contact consent ledger.
+- [0.5 Social — experimental foundations](https://github.com/D-Synx/PairDrop-Discovery/tree/discovery/0.5-social) — signed DropBond contact ledger and paired-session UI.
 
-Immediate priorities: complete two-device radio and lifecycle tests, review authenticated peer-connection design and continue DropBond's protected integration. Resolve WebKit and physical-device release gates in parallel. No stable release or merge to `master` is claimed.
+Immediate priorities: complete two-device radio and lifecycle tests, review authenticated peer-connection design and validate the paired DropBond UI, then implement contact trust and authenticated remote rendezvous. Resolve WebKit and physical-device release gates in parallel. No stable release or merge to `master` is claimed.
 
 Technical references: [UI specification](https://github.com/D-Synx/PairDrop-Discovery/blob/dbcf729fc601ea5d4acbe4b0bd97eb17039d85ec/docs/discovery-ui-spec.md) · [Identity](https://github.com/D-Synx/PairDrop-Discovery/blob/dbcf729fc601ea5d4acbe4b0bd97eb17039d85ec/docs/discovery-identity.md) · [Protection](https://github.com/D-Synx/PairDrop-Discovery/blob/dbcf729fc601ea5d4acbe4b0bd97eb17039d85ec/docs/discovery-protection.md) · [Protected sessions](https://github.com/D-Synx/PairDrop-Discovery/blob/dbcf729fc601ea5d4acbe4b0bd97eb17039d85ec/docs/discovery-social-session.md) · [Development roadmap](https://github.com/D-Synx/PairDrop-Discovery/blob/dbcf729fc601ea5d4acbe4b0bd97eb17039d85ec/docs/discovery-roadmap.md).
 
@@ -119,11 +121,11 @@ For detailed inherited functionality, read the [original PairDrop README at the 
 
 [View the full concept gallery, including the future Media Station](docs/concepts/README.md).
 
-## DropBond — keep the connection beyond proximity (planned)
+## DropBond — keep the connection beyond proximity (experimental)
 
 **Meet nearby. Stay connected anywhere.** Originally proposed as Chaining-Drop, DropBond is a private, persistent contact relationship rather than a follower count or paid subscription. Meet nearby, request or accept a bond, then reconnect over the Internet through a compatible signaling service when both contacts are reachable. Manual acceptance is the default; optional auto-acceptance initially applies to explicitly trusted, verified paired devices. Ghost, blocking, unlinking and remote opt-out override automatic acceptance and reconnection. Offline contacts remain listed without promising an always-on connection. No automatic file receipt or guaranteed offline message delivery.
 
-**Added to the 0.5 Social roadmap on 3 December 2026.** The feature is proposed, not implemented. See the [DropBond specification](https://github.com/D-Synx/PairDrop-Discovery/blob/85e3a5fc7a48e86e12c0930276bbf58c3274e39a/docs/discovery-dropbond.md). Native discovery 0.4 remains the current implementation priority.
+**Development status:** signed contact storage and paired-session interface implemented on the 0.5 branch; integration tests pending. Remote rendezvous and automatic acceptance are planned. See the [DropBond specification](https://github.com/D-Synx/PairDrop-Discovery/blob/d66845a18e7e78a7d8764308d9f31aad51dda130/docs/discovery-dropbond.md).
 
 ## DropRooms — moderated discussion channels (planned)
 
@@ -190,7 +192,7 @@ Development proceeds in order. Each milestone must pass regression, privacy, sec
 | 0.2 | P1 | Discovery switches, identity, free animal avatars and particle indicators | Experimental UI implemented; core UI tests pass |
 | 0.3 | P1 | Ghost Protection, blocking, consent and anti-spam | Chromium/Firefox integration validated; WebKit/device gates open |
 | 0.4 | P1 | Native Bluetooth/Wi-Fi discovery and broad proximity | Native Wi-Fi/BLE, radar and lifecycle hardening validated in CI; physical validation pending |
-| 0.5 | P2 | Private messaging, DropBond durable contacts and DropRooms | DropBond local signed consent ledger implemented; remote transport and rooms planned |
+| 0.5 | P2 | Private messaging, DropBond durable contacts and DropRooms | DropBond local ledger and interface implemented; integration under test; remote transport and rooms planned |
 | 0.6 | P2 | Data Broadcast and opt-in document catalogs | Planned |
 | 0.7 | P3 | Radio Broadcast and audio playlists | Planned |
 | 0.8 | P3 | Opt-in Internet broadcasting and scalable relays | Planned |

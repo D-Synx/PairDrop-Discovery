@@ -21,7 +21,7 @@ Independent GPL-3.0 fork of [PairDrop](https://github.com/schlagmichdoch/PairDro
 | 0.2 | P1 | Discovery switches, pseudonym, free animal avatars, visual particles and optional metadata |
 | 0.3 | P1 | Ghost mode, persistent blocking, anti-spam, consent and privacy |
 | 0.4 | P1 | Native Wi-Fi/BLE discovery adapters and coarse proximity |
-| 0.5 | P2 | Private conversations and moderated chat rooms |
+| 0.5 | P2 | Private conversations, DropBond persistent contacts and moderated chat rooms |
 | 0.6 | P2 | Data broadcast: opt-in file catalogs and downloads |
 | 0.7 | P3 | Radio stations and audio playlists |
 | 0.8 | P3 | Opt-in internet broadcasting, links/QR and scalable relays |
@@ -56,6 +56,10 @@ BLE can provide approximate signal strength or broad proximity bands, not reliab
 ## 0.5 — Social
 
 Reuse existing text transfer and room/pairing mechanisms where appropriate. Add opt-in private conversations, explicit invitations, optional local history, and public/private rooms with moderation, leaving and blocking. No unsolicited messages, files or silent auto-joining. Public social features require abuse controls before release.
+
+### DropBond — durable contacts (proposed)
+
+[DropBond specification](discovery-dropbond.md), originally proposed as Chaining-Drop: preserve a consensual contact relationship after a nearby encounter and reconnect through a compatible Internet signaling service when both contacts are reachable. Manual acceptance by default, configurable auto-acceptance initially restricted to explicitly trusted verified devices. Ghost, blocking, revocation and remote opt-out override all acceptance rules. Keep relationship state separate from availability and live connection state. No public follower graph, forced remote connectivity, automatic file receipt or guaranteed offline delivery. Background/push and encrypted offline messages are separate later work. This feature builds on but does not silently convert Classic pairings; the current 0.4 native discovery work continues first.
 
 ## 0.6–0.9 — Broadcast
 

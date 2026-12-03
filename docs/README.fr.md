@@ -44,6 +44,12 @@ Voir le [README original au point de départ du fork](https://github.com/D-Synx/
 
 [Voir la galerie complète, avec la future Media Station](concepts/README.md).
 
+## DropBond — garder le lien au-delà de la proximité (prévu)
+
+**Rencontrez-vous à proximité. Gardez le lien partout.** Issu du concept Chaining-Drop, DropBond est une relation de contact privée et durable : se rencontrer via Discovery, demander ou accepter un lien, puis se retrouver par Internet via un service de signalisation compatible lorsque les deux personnes sont joignables. L'acceptation manuelle est la règle par défaut ; l'acceptation automatique facultative concernera d'abord les appareils appairés, vérifiés et explicitement approuvés. Ghost, le blocage et la suppression du lien priment sur l'acceptation et la reconnexion. Un contact hors ligne reste dans la liste sans prétendre qu'une connexion est active en permanence. Ni compteur public de followers, ni abonnement payant, ni réception automatique de fichiers.
+
+Prévu pour la **0.5 Social**. DropBond n'est pas encore implémenté. Voir la [spécification technique en anglais](discovery-dropbond.md).
+
 ## Fonctionnalités prévues
 
 | Module | Description |
@@ -70,7 +76,7 @@ La distance Bluetooth sera approximative, jamais assimilée à une localisation 
 | 0.2 | P1 | Discovery, pseudonymes, avatars et particules | Planifié |
 | 0.3 | P1 | Ghost, blocage, consentement et anti-spam | Planifié |
 | 0.4 | P1 | Découverte native Bluetooth/Wi-Fi, proximité | Planifié |
-| 0.5 | P2 | Messagerie et salons sociaux | Planifié |
+| 0.5 | P2 | Messagerie, contacts DropBond et salons sociaux | Planifié ; prototype de sessions appairées existant |
 | 0.6 | P2 | Diffusion de données | Planifié |
 | 0.7 | P3 | Radio et playlists | Planifié |
 | 0.8 | P3 | Diffusion sur Internet | Planifié |

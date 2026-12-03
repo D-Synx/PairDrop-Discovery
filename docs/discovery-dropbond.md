@@ -1,0 +1,45 @@
+# DropBond — keep the connection beyond proximity
+
+**Status: proposed feature, planned for Discovery 0.5 (Social).** Original concept: Chaining-Drop. DropBond is the proposed public name, subject to naming review; no trademark or name-availability search has been performed. This specification does not enable a new protocol.
+
+> Meet nearby. Stay connected anywhere.
+
+## Purpose
+
+As a Discovery user, I want to create a lasting, consensual connection with someone I meet nearby so that I can contact them again over the Internet when we are no longer on the same local network or within Bluetooth range. A DropBond is neither a public follower count nor a subscription fee. It is a private, persistent, bilateral contact relationship, distinct from a live transport session.
+
+## Existing foundation and difference
+
+PairDrop already stores a shared pairing secret in IndexedDB and submits it to the signaling server on reconnect. Devices with the same secret can discover each other through that server even on different networks, provided both are connected and the required network path is available. See [Device Pairing](technical-documentation.md#device-pairing). The 0.3 preview adds explicitly invited and mutually authorized paired conversations with scoped cryptographic keys, local blocking and Ghost controls.
+
+DropBond adds a social contact model, a consent lifecycle, private contact list, remote availability and reconnection behavior. It must not silently convert existing PairDrop pairings into social contacts or broadcast permanent identities. Discovery 0.4 radio observations are unverified, expiring tokens, not eligible durable identities by themselves.
+
+## Proposed user experience
+
+- From a connected peer's card, choose **Create DropBond** (French: **Créer un lien DropBond**). Authenticate the intended peer before sending the bounded invitation; no raw Bluetooth observation can establish a bond.
+- The recipient sees a request, may accept or decline, and can configure automatic acceptance in settings. Manual approval is the default. The initial automatic policy is limited to previously verified, explicitly trusted paired devices. A broader auto-accept mode may be evaluated only after abuse controls and identity review; no automatic acceptance of unknown radio tokens.
+- Both consenting endpoints store the relationship locally, scoped to the verified contact. Pending, active, declined/revoked and blocked are relationship states; online, offline/unknown, connecting and connected are separate availability/transport states.
+- **My Bonds / Mes liens** lists accepted contacts, their local display labels and permission-controlled availability even when no session is open. An accepted contact is not proof of a real-world name or physical device.
+- When the users are apart, an explicitly enabled remote reachability setting allows authenticated rendezvous through a shared reachable signaling service. Reconnect on app launch/network recovery with bounded backoff; use WebRTC over the Internet when possible, and an appropriately configured TURN relay when required. Never claim Bluetooth range is extended. A contact can remain listed while offline; actual communication requires reachable endpoints.
+- Users can pause remote availability, disable notifications, remove a relationship from either side or block the contact. Ghost, blocking, revocation and storage failures override automatic acceptance and reconnection. There must be no special remote block reason or public follower graph.
+
+## Implementation scope
+
+| Stage | Planned deliverables |
+| --- | --- |
+| 0.5 first iteration | Local durable relationship records, authenticated invitation/acceptance/revocation, list and availability UI, explicit remote reachability and live remote conversations using a suitable common signaling service |
+| 0.5 hardening | Contact-scoped credentials, verified identity binding and key-change confirmation, reconnect backoff, request rate limits, privacy settings, tests for revocation while offline and on reconnect |
+| Later, optional | Background/push notifications where supported, encrypted store-and-forward messages, optional recovery or multi-device synchronization, cross-instance federation after a threat model |
+
+The contact record should contain only the relationship identifier, scoped verified remote-key reference, local label, consent state and local preferences. A private rendezvous credential should be independently generated and rotated/revoked rather than derived from a public display name or stable radio identifier. Do not expose a global identifier, address, location, last-seen history or contact graph. Store secrets safely; document what signaling/TURN operators can observe. Keep Classic pairing independent. No mandatory account for local use; remote service authentication and cross-device recovery need explicit design decisions. Existing bearer room secrets alone are not sufficient for durable mutual revocation, offline delivery or authentic remote identity. A revoked relationship must not reactivate just because an old client reconnects; authenticated revocation, expiry and server-side authorization/lifecycle must be designed and tested. If the required service or authorization state is unavailable, do not open a remote social session.
+
+## Acceptance criteria (before enabling)
+
+1. Two separately authenticated clients on different networks can form a DropBond with explicit consent and reconnect after a restart when both enable remote reachability and a supported signaling/relay path exists.
+2. Declined, expired, replayed, forged and rate-limited requests create no accepted relationship. Manual approval is default; configured auto-accept applies only to eligible previously verified peers and never grants file auto-receive, location sharing or unrestricted chat permissions.
+3. Existing Classic pairings remain unchanged; a local-only user can use transfers without joining a remote social service. No global scan/advertisement is started by DropBond.
+4. Offline/unknown contacts remain distinguishable from connected contacts. No claim of always-on sockets, background execution or instant delivery if the app is closed; offline delivery and push are separate future features.
+5. Ghost, block, unlink and remote opt-out immediately stop local admission and close affected social sessions; stale invitations/credentials are rejected on reconnect and no explicit blocked notification is sent. Test persistence, revocation while disconnected, identity reset/key change and storage failure.
+6. Reconnect attempts and requests are bounded. Both endpoints retain communication consent and permission controls; a relationship cannot bypass file-transfer consent or public-broadcast settings.
+
+Dependencies: 0.3 protection, 0.4 verified transport integration, authenticated remote signaling and revocation design. The 0.8 Internet Broadcast milestone remains distinct: DropBond is person-to-person contact, not broadcasting. This proposal does not change the current 0.4 implementation order.

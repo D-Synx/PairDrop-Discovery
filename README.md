@@ -68,6 +68,12 @@ For detailed inherited functionality, read the [original PairDrop README at the 
 
 [View the full concept gallery, including the future Media Station](docs/concepts/README.md).
 
+## DropBond — keep the connection beyond proximity (planned)
+
+**Meet nearby. Stay connected anywhere.** Originally proposed as Chaining-Drop, DropBond is a private, lasting contact relationship: meet through Discovery, request or accept a bond, then reconnect over the Internet through a compatible signaling service when both are reachable. Manual approval is the default; optional auto-acceptance starts with explicitly trusted verified paired devices. Ghost, blocking and unlinking override acceptance and remote reconnection. Offline contacts remain in the contact list without claiming an always-on connection. No public follower count, subscription fee or automatic file receipt.
+
+Planned for **0.5 Social**. No DropBond feature is enabled yet. See the [feature specification](docs/discovery-dropbond.md).
+
 ## The Discovery experience
 
 All capabilities in this section are **planned**.
@@ -119,7 +125,7 @@ Development proceeds in order. Each milestone must pass regression, privacy, sec
 | 0.2 | P1 | Discovery switches, identity, free animal avatars and particle indicators | Planned |
 | 0.3 | P1 | Ghost Protection, blocking, consent and anti-spam | Planned |
 | 0.4 | P1 | Native Bluetooth/Wi-Fi discovery and broad proximity | Planned |
-| 0.5 | P2 | Private messaging and moderated social rooms | Planned |
+| 0.5 | P2 | Private messaging, DropBond durable contacts and moderated social rooms | Planned; paired-session preview exists |
 | 0.6 | P2 | Data Broadcast and opt-in document catalogs | Planned |
 | 0.7 | P3 | Radio Broadcast and audio playlists | Planned |
 | 0.8 | P3 | Opt-in Internet broadcasting and scalable relays | Planned |

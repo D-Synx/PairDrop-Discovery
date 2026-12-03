@@ -21,7 +21,7 @@ Independent GPL-3.0 fork of [PairDrop](https://github.com/schlagmichdoch/PairDro
 | 0.2 | P1 | Discovery switches, pseudonym, free animal avatars, visual particles and optional metadata |
 | 0.3 | P1 | Ghost mode, persistent blocking, anti-spam, consent and privacy |
 | 0.4 | P1 | Native Wi-Fi/BLE discovery adapters and coarse proximity |
-| 0.5 | P2 | Private conversations and moderated chat rooms |
+| 0.5 | P2 | Private conversations, DropBond persistent contacts and moderated chat rooms |
 | 0.6 | P2 | Data broadcast: opt-in file catalogs and downloads |
 | 0.7 | P3 | Radio stations and audio playlists |
 | 0.8 | P3 | Opt-in internet broadcasting, links/QR and scalable relays |
@@ -52,6 +52,10 @@ BLE can provide approximate signal strength or broad proximity bands, not reliab
 ## 0.5 — Social
 
 Reuse existing text transfer and room/pairing mechanisms where appropriate. Add opt-in private conversations, explicit invitations, optional local history, and public/private rooms with moderation, leaving and blocking. No unsolicited messages, files or silent auto-joining. Public social features require abuse controls before release.
+
+### DropBond — durable contacts (proposed)
+
+[Feature specification](https://github.com/D-Synx/PairDrop-Discovery/blob/85e3a5fc7a48e86e12c0930276bbf58c3274e39a/docs/discovery-dropbond.md): create a private consensual relationship after meeting nearby and reconnect through a compatible Internet signaling service when both contacts are reachable. Manual acceptance by default, configurable auto-acceptance initially limited to explicitly trusted verified devices. Ghost, blocking, unlinking and remote opt-out override acceptance and reconnection. No public follower count, automatic file receipt or guaranteed offline delivery. DropBond is planned for 0.5, distinct from 0.8 Internet broadcasting, and does not change the ongoing 0.4 native discovery implementation order.
 
 ## 0.6–0.9 — Broadcast
 

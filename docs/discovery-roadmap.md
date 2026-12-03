@@ -61,6 +61,10 @@ Reuse existing text transfer and room/pairing mechanisms where appropriate. Add 
 
 [Feature specification](https://github.com/D-Synx/PairDrop-Discovery/blob/a742d21a711a0711f7181ea82a4087ae94e4866f/docs/discovery-droprooms.md): private channels, owner-appointed verified DropBond moderators with explicit consent, message removal, temporary mute, kick and room-scoped bans. Only owners assign and revoke roles. Moderator permissions and bans must be enforced by an authenticated room authority on every action and reconnect, including while the owner is offline if the service remains reachable. No automatic promotion from a contact relationship, no client-only authorization, and no global ban. Public channels require additional safety validation. Planned for 0.5, without changing 0.4 development order.
 
+### Secret Admirer — optional room pseudonymity (proposed)
+
+[Feature specification](https://github.com/D-Synx/PairDrop-Discovery/blob/18631b23c35e48815ae946d971e3fec7d777e3ab/docs/discovery-secret-admirer.md): participants explicitly request a temporary room-specific alias and neutral avatar. The owner can permit or forbid anonymous participation before or during a room; off by default. Turning it off atomically revokes anonymous room admission and kicks existing anonymous members, without revealing their regular profiles. Moderators act on opaque authenticated room references, and aliases cannot bypass bans. Named re-entry requires explicit consent and fresh authorization. Planned for 0.5 following authenticated room authority; 0.4 native discovery remains the current priority.
+
 ## 0.6–0.9 — Broadcast
 
 Independent switches for document reception, social chat, data broadcast, radio broadcast, media broadcast, and internet reachability. Offer a broadcast-only preset that disables chat and incoming file requests but exposes explicitly selected content. A receiver can browse catalogs or listen without accepting chat or creating a persistent pairing.

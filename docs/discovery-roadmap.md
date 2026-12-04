@@ -8,6 +8,7 @@ Independent GPL-3.0 fork of [PairDrop](https://github.com/schlagmichdoch/PairDro
 
 - Optional, modular, cross-platform discovery and communication; no mandatory account for local use.
 - **PairDrop Origin first:** stock PairDrop signaling, official server first in the bundled Android selector; client-side features over WebRTC; later optional capability-gated dedicated-server optimization. [Architecture and compatibility checks](https://github.com/D-Synx/PairDrop-Discovery/blob/890e568bd4809484b76185edfc2da287079e6eed/docs/discovery-transport.md).
+- [Shared communication core](https://github.com/D-Synx/PairDrop-Discovery/blob/7e3a10c2e092c3278002dd0aea81b44c412d5cad/docs/discovery-communication-core.md): implement messaging first, then reuse identity, consent, session control and transport for files, images, audio, video and live streams through specialized handlers.
 - Classic mode remains available, and new social and public broadcasting features are off by default.
 - Accessible switches, explicit permissions, clear connection status and minimal data collection.
 - Protect users before exposing them to strangers; never require a precise location, real name or profile photo.

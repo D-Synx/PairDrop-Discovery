@@ -81,6 +81,14 @@ jobs:
         if: runner.os == 'macOS'
         working-directory: tests/browser
         run: npx --no-install playwright install ${{ matrix.browser }}
+      - name: Install local TURN fixture (Linux)
+        if: matrix.browser == 'webkit' && runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends coturn
+      - name: Install local TURN fixture (macOS)
+        if: matrix.browser == 'webkit' && runner.os == 'macOS'
+        run: brew install coturn
       - name: Prepare preserved original PairDrop 1.11.3 fixture
         shell: bash
         run: |
@@ -89,8 +97,17 @@ jobs:
           git archive 372814cf19d13dcc77300b23f4ff9f638458bb42 server public package.json | tar -xf - -C "$fixture"
           ln -s "$GITHUB_WORKSPACE/node_modules" "$fixture/node_modules"
           echo "PAIRDROP_ORIGIN_FIXTURE=$fixture" >> "$GITHUB_ENV"
+      - name: Probe direct WebRTC on headless WebKit
+        if: matrix.browser == 'webkit'
+        continue-on-error: true
+        working-directory: tests/browser
+        env:
+          PLAYWRIGHT_HTML_OUTPUT_DIR: direct-report
+        run: npm test -- --project=webkit --output=direct-results rtc-environment.spec.mjs
       - name: Run real browser checks
         working-directory: tests/browser
+        env:
+          PAIRDROP_TEST_TURN: ${{ matrix.browser == 'webkit' && '1' || '0' }}
         run: npm test -- --project=${{ matrix.browser }}
       - name: Preserve browser test report
         if: always()
@@ -100,6 +117,8 @@ jobs:
           path: |
             tests/browser/report/
             tests/browser/results/
+            tests/browser/direct-report/
+            tests/browser/direct-results/
           if-no-files-found: warn
           retention-days: 14
 

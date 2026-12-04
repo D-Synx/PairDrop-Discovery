@@ -1,5 +1,25 @@
 import { defineConfig } from '@playwright/test';
 import { fileURLToPath } from 'node:url';
+import { turnPort, useTurnRelay } from './rtc-config.mjs';
+
+const webServer = [{
+    command: 'node tests/browser/server.mjs',
+    cwd: fileURLToPath(new URL('../..', import.meta.url)),
+    url: 'http://127.0.0.1:4173/config',
+    reuseExistingServer: false,
+    timeout: 30000
+}];
+
+if (useTurnRelay) {
+    webServer.unshift({
+        command: 'mkdir -p results && exec turnserver -c turn-fixture.conf',
+        cwd: fileURLToPath(new URL('.', import.meta.url)),
+        port: turnPort,
+        reuseExistingServer: false,
+        timeout: 15000,
+        gracefulShutdown: { signal: 'SIGTERM', timeout: 1000 }
+    });
+}
 
 export default defineConfig({
     testDir: '.',
@@ -25,11 +45,5 @@ export default defineConfig({
         { name: 'firefox', use: { browserName: 'firefox' } },
         { name: 'webkit', use: { browserName: 'webkit' } }
     ],
-    webServer: {
-        command: 'node tests/browser/server.mjs',
-        cwd: fileURLToPath(new URL('../..', import.meta.url)),
-        url: 'http://127.0.0.1:4173/config',
-        reuseExistingServer: false,
-        timeout: 30000
-    }
+    webServer
 });

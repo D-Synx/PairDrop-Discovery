@@ -1,6 +1,7 @@
-// Isolated browser-test instance: no external STUN/TURN or WebSocket data fallback.
+// Isolated browser-test instance with local-only ICE and no WebSocket data fallback.
 import PairDropServer from '../../server/server.js';
 import PairDropWsServer from '../../server/ws-server.js';
+import { rtcConfig } from './rtc-config.mjs';
 
 const conf = {
     port: 4173,
@@ -9,7 +10,7 @@ const conf = {
     rateLimit: false,
     buttons: Object.fromEntries(['donation', 'twitter', 'mastodon', 'bluesky', 'custom', 'privacypolicy'].map(name => [name + '_button', {}])),
     signalingServer: false,
-    rtcConfig: { iceServers: [] },
+    rtcConfig,
     wsFallback: false,
     ipv6Localize: false
 };

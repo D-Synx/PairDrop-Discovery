@@ -1,15 +1,16 @@
 import { test, expect } from '@playwright/test';
+import { rtcConfig } from './rtc-config.mjs';
 
 test('Dedicated WebRTC social channel enforces identity, mutual consent and local blocking', async ({ browser }) => {
     const contexts = await Promise.all([browser.newContext(), browser.newContext()]);
     const [a, b] = await Promise.all(contexts.map(context => context.newPage()));
     try {
         await Promise.all([a, b].map(page => page.goto('/config')));
-        await Promise.all([a, b].map((page, index) => page.evaluate(async index => {
+        await Promise.all([a, b].map((page, index) => page.evaluate(async ({ index, rtcConfig }) => {
             const { SOCIAL_CHANNEL } = await import('/scripts/discovery/social-session.js');
             const { DiscoveryIdentityVault } = await import('/scripts/discovery/identity.js');
             const { IndexedDbProtectionStore, DiscoveryProtectionPolicy } = await import('/scripts/discovery/protection.js');
-            const pc = new RTCPeerConnection({ iceServers: [] });
+            const pc = new RTCPeerConnection(rtcConfig);
             const store = new IndexedDbProtectionStore();
             const vault = new DiscoveryIdentityVault();
             const identity = await vault.getOrCreate('local:social-test');
@@ -17,7 +18,7 @@ test('Dedicated WebRTC social channel enforces identity, mutual consent and loca
             window.socialTest = { pc, store, vault, identity, policy: new DiscoveryProtectionPolicy({ store }), texts: [] };
             pc.ondatachannel = event => { window.socialTest.channel = event.channel; };
             if (index === 0) window.socialTest.channel = pc.createDataChannel(SOCIAL_CHANNEL, { ordered: true });
-        }, index)));
+        }, { index, rtcConfig })));
         await a.evaluate(async () => {
             const pc = window.socialTest.pc;
             await pc.setLocalDescription(await pc.createOffer());

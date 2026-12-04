@@ -35,6 +35,10 @@
 | WebKit / macOS | Annulé |
 | Audit des dépendances de production | Réussi |
 
+### Moteur de communication commun
+
+**Un moteur de communication, des fonctionnalités enrichies progressivement.** La messagerie protégée est la première application ; documents, images, audio/vidéo enregistrés, playlists, radio, vidéo en direct et salons réutiliseront la même session authentifiée, le consentement, la négociation des commandes et les contrats de transport. Les fichiers utilisent un transfert binaire borné avec contrôle d'intégrité et de flux ; le direct utilise des pistes média adaptées et autorisées. PairDrop Origin reste le socle ; serveur dédié et recherche DropMesh sont des extensions facultatives. [Décision d'architecture et critères de validation](https://github.com/D-Synx/PairDrop-Discovery/blob/7e3a10c2e092c3278002dd0aea81b44c412d5cad/docs/discovery-communication-core.md). Cette décision ne signifie pas que les médias et le streaming sont déjà implémentés.
+
 ### Nouvelle architecture — PairDrop Origin (4 décembre 2026)
 
 **PairDrop Origin** devient le choix par défaut Android : `https://pairdrop.net` en premier, avec un serveur HTTPS compatible personnalisé en alternative. L'interface complète de Discovery est embarquée dans l'APK, séparément de la signalisation. Un choix de serveur Discovery dédié prépare les optimisations futures ; les deux modes utilisent le protocole standard tant que les nouvelles capacités ne sont pas implémentées. Aucun serveur dédié obligatoire ni changement de serveur silencieux. Le stockage local est isolé par serveur, et le pont natif est accessible uniquement aux fichiers embarqués, jamais à une page web distante.

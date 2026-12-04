@@ -55,6 +55,8 @@ BLE can provide approximate signal strength or broad proximity bands, not reliab
 
 ## 0.5 — Social
 
+**Shared content core (first implementation):** [commit 0549163](https://github.com/D-Synx/PairDrop-Discovery/commit/05491637fbdca071beed85cf6cec6b8ac8ef8f36) adds negotiated content-v1, session-scoped message sequences, bounded receipt tracking, duplicate rejection and text-v1 fallback. Six new session tests pass (60 Node tests on each runtime). Real-browser receipt assertions run against both Discovery and original PairDrop signaling. [CI 47278659286](https://github.com/D-Synx/PairDrop-Discovery/actions/runs/47278659286). Browser integration results pending. Other content kinds, rooms and streaming remain planned.
+
 Reuse existing text transfer and room/pairing mechanisms where appropriate. Add opt-in private conversations, explicit invitations, optional local history, and public/private rooms with moderation, leaving and blocking. No unsolicited messages, files or silent auto-joining. Public social features require abuse controls before release.
 
 ### DropBond — durable contacts (proposed)

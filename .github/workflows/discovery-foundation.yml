@@ -64,6 +64,7 @@ jobs:
       - uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11
         with:
           persist-credentials: false
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: 24
@@ -80,6 +81,14 @@ jobs:
         if: runner.os == 'macOS'
         working-directory: tests/browser
         run: npx --no-install playwright install ${{ matrix.browser }}
+      - name: Prepare preserved original PairDrop 1.11.3 fixture
+        shell: bash
+        run: |
+          fixture="$RUNNER_TEMP/pairdrop-origin"
+          mkdir -p "$fixture"
+          git archive 372814cf19d13dcc77300b23f4ff9f638458bb42 server public package.json | tar -xf - -C "$fixture"
+          ln -s "$GITHUB_WORKSPACE/node_modules" "$fixture/node_modules"
+          echo "PAIRDROP_ORIGIN_FIXTURE=$fixture" >> "$GITHUB_ENV"
       - name: Run real browser checks
         working-directory: tests/browser
         run: npm test -- --project=${{ matrix.browser }}

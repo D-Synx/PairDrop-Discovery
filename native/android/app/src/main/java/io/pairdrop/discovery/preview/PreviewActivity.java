@@ -2,6 +2,11 @@ package io.pairdrop.discovery.preview;
 
 import android.Manifest;
 import android.app.Activity;
+import android.content.Intent;
+import android.webkit.ValueCallback;
+import android.webkit.WebResourceResponse;
+import android.widget.CheckBox;
+import android.widget.ScrollView;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.net.Uri;
@@ -33,14 +38,17 @@ import java.net.URI;
 import java.util.ArrayList;
 import java.util.Locale;
 
-/** Experimental host for a user-selected trusted HTTPS deployment of the 0.4 branch.
- * No baked-in public server, no account, no permission grant from JavaScript.
+/** APK-owned Discovery UI using the standard PairDrop signaling protocol.
+ * No native bridge is exposed to a selected server's remote web documents.
  */
 public final class PreviewActivity extends Activity {
     private LinearLayout root;
     private WebView web;
     private DiscoveryHost host;
     private String origin;
+    private ServerProfile profile;
+    private ValueCallback<Uri[]> fileSelection;
+    private static final int FILE_PICKER=43;
     private boolean resumed, pageReady, pageFailed;
     private final Handler main = new Handler(Looper.getMainLooper());
     private WifiProbeEndpoint wifiProbe;
@@ -78,40 +86,53 @@ public final class PreviewActivity extends Activity {
         super.onCreate(state); french="fr".equals(Locale.getDefault().getLanguage());
         showSetup();
     }
-    private static String exactOrigin(String text) {
-        try {
-            URI u=URI.create(text.trim());
-            if (!"https".equals(u.getScheme()) || u.getHost()==null || !u.getHost().matches("[A-Za-z0-9.-]+") ||
-                u.getRawUserInfo()!=null || u.getRawQuery()!=null || u.getRawFragment()!=null ||
-                (u.getRawPath()!=null && !u.getRawPath().isEmpty() && !"/".equals(u.getRawPath())) ||
-                u.getPort()==0 || u.getPort()>65535) return null;
-            return "https://"+u.getHost().toLowerCase(Locale.ROOT)+(u.getPort()==-1||u.getPort()==443?"":":"+u.getPort());
-        } catch (RuntimeException e) { return null; }
-    }
     private boolean sameOrigin(Uri uri) {
-        if (uri==null || uri.getHost()==null || !"https".equals(uri.getScheme()) || uri.getUserInfo()!=null) return false;
-        String candidate="https://"+uri.getHost().toLowerCase(Locale.ROOT)+(uri.getPort()==-1||uri.getPort()==443?"":":"+uri.getPort());
-        return candidate.equals(origin);
+        try{return uri!=null&&profile!=null&&profile.owns(URI.create(uri.toString()));}
+        catch(RuntimeException e){return false;}
+    }
+    private void choose(ServerProfile selected) {
+        if(selected==null){note("Enter an HTTPS origin without a path.","Indiquez une origine HTTPS sans chemin.");return;}
+        profile=selected;origin=selected.clientOrigin;openPage();
     }
     private void showSetup() {
-        disposeHost(); createRoot();
-        TextView heading=new TextView(this); heading.setText("PairDrop Discovery · 0.4 Preview");
-        heading.setTextSize(22); heading.setTextColor(Color.BLACK); heading.setPadding(dp(16),dp(16),dp(16),dp(8)); root.addView(heading);
-        TextView help=new TextView(this); help.setTextColor(Color.BLACK); help.setPadding(dp(16),0,dp(16),dp(8));
-        help.setText(tr("Enter the exact HTTPS origin of a trusted self-hosted Discovery 0.4 build. No public server is included. Only grant radio access to a deployment you control.",
-            "Saisissez l’origine HTTPS exacte d’une version Discovery 0.4 auto-hébergée et de confiance. Aucun serveur public n’est fourni. N’autorisez les radios que pour un déploiement que vous contrôlez."));
-        root.addView(help);
-        EditText url=new EditText(this); url.setSingleLine(true); url.setHint("https://discovery.example.org");
-        url.setContentDescription(tr("Trusted HTTPS origin","Origine HTTPS de confiance")); url.setInputType(android.text.InputType.TYPE_CLASS_TEXT|android.text.InputType.TYPE_TEXT_VARIATION_URI);
-        root.addView(url,new LinearLayout.LayoutParams(-1,-2));
-        root.addView(button(tr("Open trusted server","Ouvrir le serveur de confiance"),()->{
-            String selected=exactOrigin(url.getText().toString());
-            if(selected==null){ note("Enter an HTTPS origin without a path.","Indiquez une origine HTTPS sans chemin.");return; }
-            origin=selected; openPage();
-        }));
+        disposeHost();createRoot();
+        ScrollView scroll=new ScrollView(this);
+        LinearLayout form=new LinearLayout(this);form.setOrientation(LinearLayout.VERTICAL);
+        form.setPadding(dp(16),dp(12),dp(16),dp(16));scroll.addView(form);
+        root.addView(scroll,new LinearLayout.LayoutParams(-1,-1));
+        TextView heading=new TextView(this);heading.setText("PairDrop Discovery · 0.5 Preview");
+        heading.setTextSize(24);heading.setTextColor(Color.BLACK);form.addView(heading);
+        TextView help=new TextView(this);help.setTextColor(Color.BLACK);help.setPadding(0,dp(8),0,dp(8));
+        help.setText(tr("Choose your signaling server. Discovery's interface is bundled in this APK. Your contacts and identity are stored separately for each server.",
+            "Choisissez votre serveur de signalisation. L’interface Discovery est embarquée dans cet APK. Vos contacts et votre identité sont isolés pour chaque serveur."));
+        form.addView(help);
+        form.addView(button(tr("PairDrop Origin · Official server\nhttps://pairdrop.net","PairDrop Origin · Serveur officiel\nhttps://pairdrop.net"),
+            ()->choose(ServerProfile.parse(ServerProfile.OFFICIAL,false))));
+        TextView standard=new TextView(this);standard.setTextColor(Color.BLACK);
+        standard.setText(tr("Recommended: standard PairDrop protocol. Works with compatible original PairDrop clients.","Recommandé : protocole PairDrop standard, compatible avec les clients PairDrop d’origine compatibles."));
+        form.addView(standard);
+        TextView customHeading=new TextView(this);customHeading.setTextColor(Color.BLACK);
+        customHeading.setText(tr("Other server (self-hosted or dedicated)","Autre serveur (auto-hébergé ou dédié)"));customHeading.setPadding(0,dp(18),0,0);form.addView(customHeading);
+        EditText url=new EditText(this);url.setSingleLine(true);url.setHint("https://pairdrop.example.org");
+        url.setContentDescription(tr("HTTPS signaling server origin","Origine HTTPS du serveur de signalisation"));url.setInputType(android.text.InputType.TYPE_CLASS_TEXT|android.text.InputType.TYPE_TEXT_VARIATION_URI);
+        form.addView(url,new LinearLayout.LayoutParams(-1,-2));
+        CheckBox dedicated=new CheckBox(this);
+        dedicated.setText(tr("PairDrop Discovery dedicated server (standard protocol for now)","Serveur dédié PairDrop Discovery (protocole standard pour le moment)"));
+        form.addView(dedicated);
+        form.addView(button(tr("Connect to this server","Se connecter à ce serveur"),
+            ()->choose(ServerProfile.parse(url.getText().toString(),dedicated.isChecked()))));
+        TextView future=new TextView(this);future.setTextColor(Color.BLACK);future.setPadding(0,dp(8),0,0);
+        future.setText(tr("Dedicated server optimizations are planned. Until negotiated support exists, both modes use the standard protocol. No hidden server switching.",
+            "Les optimisations du serveur dédié sont prévues. En attendant une prise en charge négociée, les deux modes utilisent le protocole standard. Aucun changement de serveur silencieux."));
+        form.addView(future);
     }
     private void openPage() {
         createRoot(); pageReady=false;
+        TextView serverName=new TextView(this);serverName.setTextColor(Color.BLACK);serverName.setTextSize(12);
+        serverName.setPadding(dp(8),dp(4),dp(8),dp(4));
+        serverName.setText((profile.dedicated?"PairDrop Discovery · ":"PairDrop Origin · ")+profile.serverOrigin);
+        root.addView(serverName);
+        final BundledClient bundled=new BundledClient(getAssets(),profile);
         HorizontalScrollView scroll=new HorizontalScrollView(this);
         LinearLayout bar=new LinearLayout(this);bar.setOrientation(LinearLayout.HORIZONTAL);scroll.addView(bar);
         root.addView(scroll,new LinearLayout.LayoutParams(-1,-2));
@@ -149,14 +170,30 @@ public final class PreviewActivity extends Activity {
         web.getSettings().setSupportMultipleWindows(false);
         web.setWebChromeClient(new WebChromeClient(){
             @Override public void onPermissionRequest(PermissionRequest request){request.deny();}
+            @Override public boolean onShowFileChooser(WebView view,ValueCallback<Uri[]> callback,FileChooserParams params){
+                if(view!=web||!pageReady||!resumed){callback.onReceiveValue(null);return true;}
+                cancelFileSelection();
+                fileSelection=callback;
+                Intent intent=new Intent(Intent.ACTION_OPEN_DOCUMENT);
+                intent.addCategory(Intent.CATEGORY_OPENABLE);
+                intent.setType("*/*");
+                intent.putExtra(Intent.EXTRA_ALLOW_MULTIPLE,params.getMode()==FileChooserParams.MODE_OPEN_MULTIPLE);
+                try{startActivityForResult(intent,FILE_PICKER);}
+                catch(RuntimeException e){cancelFileSelection();note("File picker unavailable.","Sélecteur de fichiers indisponible.");}
+                return true;
+            }
         });
         web.setWebViewClient(new WebViewClient(){
+            @Override public WebResourceResponse shouldInterceptRequest(WebView v,WebResourceRequest request){
+                return bundled.intercept(request);
+            }
             @Override public boolean shouldOverrideUrlLoading(WebView v,WebResourceRequest request){
                 return !sameOrigin(request.getUrl());
             }
             @Override public void onPageStarted(WebView v,String url,android.graphics.Bitmap icon){
                 if(v!=web)return;
                 pageReady=false;pageFailed=false;
+                cancelFileSelection();
                 stopWifiProbe();
                 if(host!=null)host.setHostForeground(false);
                 if(!sameOrigin(Uri.parse(url))){pageFailed=true;v.stopLoading();}
@@ -241,7 +278,24 @@ public final class PreviewActivity extends Activity {
         if(!focused)stopWifiProbe();
         if(host!=null)host.setHostForeground(focused&&resumed&&pageReady);
     }
+    private void cancelFileSelection(){
+        ValueCallback<Uri[]> old=fileSelection;fileSelection=null;
+        if(old!=null)old.onReceiveValue(null);
+    }
+    @Override protected void onActivityResult(int requestCode,int resultCode,Intent data){
+        super.onActivityResult(requestCode,resultCode,data);
+        if(requestCode!=FILE_PICKER||fileSelection==null)return;
+        ValueCallback<Uri[]> callback=fileSelection;fileSelection=null;
+        Uri[] result=WebChromeClient.FileChooserParams.parseResult(resultCode,data);
+        if(result!=null){
+            ArrayList<Uri> content=new ArrayList<>();
+            for(Uri uri:result)if(uri!=null&&"content".equals(uri.getScheme())&&content.size()<128)content.add(uri);
+            result=content.isEmpty()?null:content.toArray(new Uri[0]);
+        }
+        callback.onReceiveValue(result);
+    }
     private void disposeHost(){
+        cancelFileSelection();
         pageReady=false;
         stopWifiProbe();
         if(host!=null){host.close();host=null;}

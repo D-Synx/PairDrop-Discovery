@@ -1428,8 +1428,8 @@ class PairDeviceDialog extends Dialog {
     }
 
     _getPairUrl() {
-        let url = new URL(location.href);
-        url.searchParams.append('pair_key', this.pairKey)
+        let url = new URL(window.PairDropPublicShareOrigin || location.href);
+        url.searchParams.set('pair_key', this.pairKey)
         return url.href;
     }
 
@@ -1825,8 +1825,8 @@ class PublicRoomDialog extends Dialog {
     }
 
     _getShareRoomUrl() {
-        let url = new URL(location.href);
-        url.searchParams.append('room_id', this.roomId)
+        let url = new URL(window.PairDropPublicShareOrigin || location.href);
+        url.searchParams.set('room_id', this.roomId)
         return url.href;
     }
 

@@ -36,6 +36,21 @@ class ServerConnection {
                     let config = JSON.parse(xhr.responseText);
                     console.log("Config loaded:", config)
                     this._config = config;
+                    // A bundled client has a virtual HTTPS origin. Pairing and
+                    // public-room URLs must point to the selected real server.
+                    window.PairDropPublicShareOrigin = null;
+                    if (typeof config.publicShareOrigin === 'string' && typeof config.signalingServer === 'string') {
+                        try {
+                            const publicOrigin = new URL(config.publicShareOrigin);
+                            const expected = new URL(location.protocol + '//' + config.signalingServer);
+                            if (['http:','https:'].includes(publicOrigin.protocol) &&
+                                publicOrigin.origin === expected.origin && publicOrigin.pathname === '/' &&
+                                !publicOrigin.username && !publicOrigin.password && !publicOrigin.search && !publicOrigin.hash &&
+                                !expected.username && !expected.password && expected.pathname === '/' && !expected.search && !expected.hash) {
+                                window.PairDropPublicShareOrigin = publicOrigin.origin + '/';
+                            }
+                        } catch { /* use the current web origin if no valid override */ }
+                    }
                     Events.fire('config', config);
                     resolve()
                 } else if (xhr.status < 200 || xhr.status >= 300) {

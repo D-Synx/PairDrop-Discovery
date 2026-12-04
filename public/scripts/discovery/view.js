@@ -66,7 +66,10 @@ class DiscoveryView {
         this.renderName();
         this.renderPeers();
         this.toggle.hidden = false;
-        this.setEnabled(this.readPreference('discovery.view') === 'discovery', false);
+        const savedView = this.readPreference('discovery.view');
+        const bundledDefault = window.PairDropDiscoveryNative &&
+            /^pd-[0-9a-f]{40}\.appassets\.androidplatform\.net$/.test(location.hostname);
+        this.setEnabled(savedView === 'discovery' || (savedView === null && bundledDefault === true), false);
     }
 
     readPreference(key) {

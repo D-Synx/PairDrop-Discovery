@@ -1,6 +1,6 @@
 # DropBond — keep the connection beyond proximity
 
-**Status: early isolated implementation on `discovery/0.5-social`; not enabled in the application.** Original concept: Chaining-Drop. DropBond is the proposed public name, subject to naming review; no trademark or name-availability search has been performed. This specification does not enable a new protocol.
+**Status: experimental paired-session UI implemented on `discovery/0.5-social`.** Original concept: Chaining-Drop. DropBond is the proposed public name, subject to naming review; no trademark or name-availability search has been performed. This specification does not enable a new protocol.
 
 > Meet nearby. Stay connected anywhere.
 
@@ -68,3 +68,6 @@ The real two-client browser flow now exercises invitation, bilateral acceptance,
 
 
 The first integration CI run 47068235600 revealed ambiguous protection-summary selectors after nesting the new contact panel, and a test fixture returning IndexedDB writes without awaiting them before closing the database. The correction targets the direct protection summary and awaits both writes. Three additional session-level tests verify compatibility with older text-only clients, signed frame admission and rejection of forged contact commands. No end-to-end assertion was removed.
+
+
+The [PairDrop Origin architecture](discovery-transport.md) is now the transport default. The existing signed DropBond flow is being tested against the unmodified original signaling server; remote reachability will reuse compatible existing pairing rendezvous where possible. No mandatory dedicated Discovery backend.

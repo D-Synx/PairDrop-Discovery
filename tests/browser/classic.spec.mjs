@@ -34,10 +34,10 @@ async function ready(page) {
     await waitForClassicUI(page);
 }
 
-async function pair(browser, info) {
+async function pair(browser, info, baseURL = 'http://127.0.0.1:4173/') {
     const contexts = await Promise.all([
-        browser.newContext({ baseURL: 'http://127.0.0.1:4173/', locale: 'en-US', acceptDownloads: true, viewport: { width: 1280, height: 900 } }),
-        browser.newContext({ baseURL: 'http://127.0.0.1:4173/', locale: 'en-US', acceptDownloads: true, viewport: { width: 1280, height: 900 } })
+        browser.newContext({ baseURL, locale: 'en-US', acceptDownloads: true, viewport: { width: 1280, height: 900 } }),
+        browser.newContext({ baseURL, locale: 'en-US', acceptDownloads: true, viewport: { width: 1280, height: 900 } })
     ]);
     const pages = await Promise.all(contexts.map(c => c.newPage()));
     const messages = [];
@@ -263,6 +263,99 @@ test('Discovery radar follows real peer connections and keeps the original text 
 
 test('Paired social preview uses real invitation, bilateral consent, text and blocking without closing Classic', async ({ browser }, info) => {
     const peers = await pair(browser, info);
+    const { a, b } = peers;
+    try {
+        await a.bringToFront();
+        await a.locator('#pair-device').click();
+        // Wait for the real server-issued pairing key; the hidden dialog contains
+        // a six-digit placeholder before the asynchronous response arrives.
+        await expect(a.locator('#pair-device-dialog[show]')).toHaveCount(1);
+        await expect(a.locator('#pair-device-dialog[show] .key')).toHaveText(/^\d{3} \d{3}$/);
+        const key = (await a.locator('#pair-device-dialog[show] .key').innerText()).replace(/\D/g, '');
+        expect(key).toMatch(/^\d{6}$/);
+        // Use the application's genuine pairing event, server exchange and storage.
+        await b.evaluate(key => Events.fire('pair-device-join', key), key);
+        for (const page of [a, b]) {
+            await expect.poll(() => page.evaluate(async () => (await PersistentStorage.getAllRoomSecrets()).length)).toBe(1);
+            await expect(page.locator('#pair-device-dialog[show]')).toHaveCount(0);
+            await page.locator('#discovery-view-toggle').click();
+            await page.locator('#discovery-protection > summary').click();
+            await expect(page.locator('#discovery-social-enabled')).toBeEnabled();
+            await page.locator('#discovery-social-enabled').check();
+            await expect(page.locator('#discovery-social-enabled')).toBeEnabled();
+            await expect(page.locator('#discovery-social-peer')).toBeEnabled();
+            await expect(page.locator('#discovery-social-peer option')).toHaveCount(2);
+        }
+        await a.locator('#discovery-social-peer').selectOption({ index: 1 });
+        await a.locator('#discovery-social-invite').click();
+        await expect(b.locator('#discovery-social-accept-invite')).toBeVisible();
+        await b.locator('#discovery-social-accept-invite').click();
+        for (const page of [a, b]) {
+            await expect(page.locator('#discovery-social-consent')).toBeVisible();
+            await expect(page.locator('#discovery-social-fingerprint')).toContainText(/[0-9a-f]{64}/);
+        }
+        await a.locator('#discovery-social-consent').click();
+        await expect(a.locator('#discovery-social-chat')).toBeHidden();
+        await b.locator('#discovery-social-consent').click();
+        for (const page of [a, b]) await expect(page.locator('#discovery-social-chat')).toBeVisible();
+        await a.locator('#discovery-social-text').fill('Protected paired text 🐱');
+        await a.locator('#discovery-social-send').click();
+        await expect(b.locator('#discovery-social-log')).toContainText('Protected paired text 🐱');
+        // Real DropBond commands travel through the already authenticated and
+        // mutually consented RTC channel; they never replace Classic pairing.
+        for(const page of [a,b])await page.locator('#discovery-bonds summary').click();
+        await expect(a.locator('#discovery-bond-invite')).toBeEnabled();
+        await a.locator('#discovery-bond-invite').click();
+        await expect(a.locator('#discovery-bond-list li[data-state="pending"][data-direction="outgoing"]')).toHaveCount(1);
+        const incoming=b.locator('#discovery-bond-list li[data-state="pending"][data-direction="incoming"]');
+        await expect(incoming).toHaveCount(1);
+        await incoming.getByRole('button',{name:'Accept DropBond',exact:true}).click();
+        for(const page of [a,b])await expect(page.locator('#discovery-bond-list li[data-state="active"]')).toHaveCount(1);
+        const contact=a.locator('#discovery-bond-list li[data-state="active"]');
+        await contact.locator('input').fill('My trusted contact');
+        await contact.getByRole('button',{name:'Save label',exact:true}).click();
+        await expect(contact.locator('strong')).toHaveText('My trusted contact');
+        await expect(b.locator('#discovery-bond-list')).not.toContainText('My trusted contact');
+        await a.locator('#discovery-social-close').click();
+        for(const page of [a,b])await expect(page.locator('#discovery-social-session')).toBeHidden();
+        await expect(a.locator('#discovery-bond-list li[data-state="active"]')).toHaveCount(1);
+        // Revoke while no social session exists: it remains a local tombstone.
+        await a.locator('#discovery-bond-list li[data-state="active"]').getByRole('button',{name:'Remove link locally',exact:true}).click();
+        await expect(a.locator('#discovery-bond-list li[data-state="revoked"]')).toHaveCount(1);
+        await expect(b.locator('#discovery-bond-list li[data-state="active"]')).toHaveCount(1);
+        await a.locator('#discovery-social-peer').selectOption({index:1});
+        await a.locator('#discovery-social-invite').click();
+        await expect(b.locator('#discovery-social-accept-invite')).toBeVisible();
+        await b.locator('#discovery-social-accept-invite').click();
+        for(const page of [a,b])await expect(page.locator('#discovery-social-consent')).toBeVisible();
+        await a.locator('#discovery-social-consent').click();
+        await b.locator('#discovery-social-consent').click();
+        for(const page of [a,b])await expect(page.locator('#discovery-social-chat')).toBeVisible();
+        await a.locator('#discovery-bond-list li[data-state="revoked"]').getByRole('button',{name:'Resend signed command',exact:true}).click();
+        await expect(b.locator('#discovery-bond-list li[data-state="revoked"]')).toHaveCount(1);
+        await b.locator('#discovery-social-block').click();
+        for (const page of [a, b]) {
+            await expect(page.locator('#discovery-social-session')).toBeHidden();
+            await expect(page.locator('x-peer')).toHaveCount(1);
+        }
+        await expect(b.locator('#discovery-blocklist li')).toHaveCount(1);
+        await b.locator('#discovery-ghost').check();
+        await expect(b.locator('#discovery-ghost')).toBeEnabled();
+        await expect(b.locator('#discovery-ghost')).toBeChecked();
+        await expect(b.locator('#discovery-social-invite')).toBeDisabled();
+        await b.reload();
+        await expect(b.locator('#discovery-view-toggle')).toHaveAttribute('aria-pressed', 'true');
+        await b.locator('#discovery-protection > summary').click();
+        await expect(b.locator('#discovery-ghost')).toBeChecked();
+        await expect(b.locator('#discovery-blocklist li')).toHaveCount(1);
+        await b.locator('#discovery-blocklist li button').click();
+        await expect(b.locator('#discovery-blocklist li')).toHaveCount(0);
+    } finally { await peers.close(); }
+});
+
+test('PairDrop Origin: complete protected DropBond flow on unmodified signaling server', async ({ browser }, info) => {
+    test.skip(!process.env.PAIRDROP_ORIGIN_FIXTURE,'Original PairDrop fixture not configured');
+    const peers = await pair(browser, info, 'http://127.0.0.1:4175/');
     const { a, b } = peers;
     try {
         await a.bringToFront();

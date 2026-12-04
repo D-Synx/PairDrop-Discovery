@@ -102,6 +102,9 @@ class PairDrop {
     }
 
     registerServiceWorker() {
+        // APK-owned assets are immutable for this installed version. Do not let a
+        // service worker cache an old client or intercept the local config.
+        if (window.PairDropDiscoveryNative && /^pd-[0-9a-f]{40}\.appassets\.androidplatform\.net$/.test(location.hostname)) return;
         if ('serviceWorker' in navigator) {
             navigator.serviceWorker
                 .register('service-worker.js')

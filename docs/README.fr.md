@@ -11,7 +11,7 @@
 
 ## Avancement du développement
 
-**Actualisation du 3 décembre 2026.** L'intégration complète des conversations privées appairées et de Ghost Protection passe désormais les 13 tests navigateur sous Chromium et Firefox. La 0.4 (radar natif et APK) est consolidée et la première implémentation DropBond isolée de la 0.5 a commencé. Ces avancées concernent les branches de développement et non une version stable publiée.
+**Actualisation du 4 décembre 2026.** L'interface DropBond 0.5 passe les tests du parcours appairé, et PairDrop Origin sépare désormais l'interface Android embarquée des serveurs de signalisation standards. Ces avancées concernent les branches de développement et non une version stable publiée.
 
 | Version | Développements réalisés | Validation / étape restante |
 | :--- | :--- | :--- |
@@ -19,26 +19,35 @@
 | **0.2 — Discovery** | Commutation Classic/Discovery, navigation responsive, thèmes clair/sombre, radar interactif, 28 particules décoratives, balayage et ondes, profil local et 12 avatars intégrés | Tests principaux d'interface et d'animation réussis sous Chromium, Firefox et les deux environnements WebKit du dernier bilan terminé |
 | **0.3 — Ghost Protection** | Identité ECDSA P-256 par périmètre, blocage IndexedDB, capacités authentifiées, consentement mutuel, anti-spam, réglages Ghost et aperçu de conversations privées appairées | Parcours complet de conversation privée et régression des écritures de confidentialité validés sous Chromium/Firefox ; WebKit et appareils physiques restent à valider |
 | **0.4 — Découverte native** | [Recherche/annonce Wi-Fi/BLE, radar, consentement et APK debug consolidés](https://github.com/D-Synx/PairDrop-Discovery/blob/dbcf729fc601ea5d4acbe4b0bd97eb17039d85ec/docs/discovery-native.md) | 47 tests Node et 15 tests par navigateur Chromium/Firefox réussis ; APK compilé ; essais physiques nécessaires |
-| **0.5 — Social** | [Registre de contacts DropBond signé et interface appairée](https://github.com/D-Synx/PairDrop-Discovery/blob/962f2feef91858305a1bdf5a096a0f1ffd213485/docs/discovery-dropbond.md) ; texte privé protégé | Registre validé ; interface en validation ; rendez-vous Internet, acceptation automatique et salons à réaliser |
+| **0.5 — Social** | [Registre de contacts DropBond signé et interface appairée](https://github.com/D-Synx/PairDrop-Discovery/blob/962f2feef91858305a1bdf5a096a0f1ffd213485/docs/discovery-dropbond.md) ; texte privé protégé | Interface DropBond appairée validée sous Chromium/Firefox ; compatibilité standard et fonctionnalités distantes à valider |
 
 ### Derniers résultats des tests
 
-[Lancement de consolidation native 47066424490](https://github.com/D-Synx/PairDrop-Discovery/actions/runs/47066424490) — 3 décembre 2026.
+[Validation du parcours appairé 0.5, lancement 47068535196](https://github.com/D-Synx/PairDrop-Discovery/actions/runs/47068535196) — 3 décembre 2026.
 
 | Environnement | Résultat |
 | :--- | :--- |
 | Bibliothèque et APK debug Android (SDK 36) | **Compilation et tests Java réussis** |
-| Node.js 22 et 24 | **47 / 47 tests réussis** sur chaque version |
-| Firefox / Linux | **15 / 15 tests navigateur réussis** |
-| Chromium / Linux | **15 / 15 tests navigateur réussis** |
-| WebKit | Dernier bilan terminé : 9 / 15 ; six échecs d'établissement WebRTC |
+| Node.js 22 et 24 | **54 / 54 tests réussis** sur chaque version |
+| Firefox / Linux | **16 / 16 tests navigateur réussis** |
+| Chromium / Linux | **16 / 16 tests navigateur réussis** |
+| WebKit / Linux | 10 / 16 ; six échecs d'établissement WebRTC |
+| WebKit / macOS | Annulé |
 | Audit des dépendances de production | Réussi |
+
+### Nouvelle architecture — PairDrop Origin (4 décembre 2026)
+
+**PairDrop Origin** devient le choix par défaut Android : `https://pairdrop.net` en premier, avec un serveur HTTPS compatible personnalisé en alternative. L'interface complète de Discovery est embarquée dans l'APK, séparément de la signalisation. Un choix de serveur Discovery dédié prépare les optimisations futures ; les deux modes utilisent le protocole standard tant que les nouvelles capacités ne sont pas implémentées. Aucun serveur dédié obligatoire ni changement de serveur silencieux. Le stockage local est isolé par serveur, et le pont natif est accessible uniquement aux fichiers embarqués, jamais à une page web distante.
+
+[Implémentation e87577e](https://github.com/D-Synx/PairDrop-Discovery/commit/e87577e0e8db65b75f5cc593e3f352bd3fcf5e4e) · [Architecture de transport](https://github.com/D-Synx/PairDrop-Discovery/blob/890e568bd4809484b76185edfc2da287079e6eed/docs/discovery-transport.md) · [CI de compatibilité serveur d'origine](https://github.com/D-Synx/PairDrop-Discovery/actions/runs/47264253365).
+
+Les nouveaux tests couvrent les échanges de texte et de fichiers entre clients Discovery et d'origine, ainsi que le parcours DropBond protégé sur le serveur de signalisation PairDrop 1.11.3 préservé et non modifié. La première compilation de l'APK embarqué et la campagne étendue restent à valider. Le serveur officiel en conditions réelles, le WebView Android et les essais radio physiques restent à tester. Livraison hors ligne fiable, modération persistante et diffusion à grande échelle seront des capacités supplémentaires, non des prérequis aux transferts classiques.
 
 ### Découverte native — consolidation et APK de test
 
 Le [commit dbcf729](https://github.com/D-Synx/PairDrop-Discovery/commit/dbcf729fc601ea5d4acbe4b0bd97eb17039d85ec) corrige la persistance des observations obsolètes : chaque résultat natif remplace uniquement les observations de son transport. Une recherche arrêtée ne peut pas faire réapparaître ses observations. La révocation de confidentialité dispose d'une place réservée dans le pont ; les réponses tardives ne peuvent pas rouvrir une génération web arrêtée. Contrôle du premier plan et expiration du bail renforcés. Quatre nouveaux tests Node et des vérifications navigateur étendues réussissent sur les configurations validées.
 
-[**Télécharger le dernier APK Android expérimental (ZIP)**](https://github.com/D-Synx/PairDrop-Discovery/actions/runs/47066424490/artifacts/15698713883) — Android 13+, compilation debug, artefact GitHub Actions temporaire. Saisir l'origine HTTPS exacte d'un déploiement de confiance de la branche de développement. Aucun serveur public préconfiguré. L'APK comprend les essais bornés de présence Wi-Fi/BLE ; les observations non vérifiées restent distinctes des appareils connectés. Les essais physiques, la conception des connexions authentifiées, l'intégration Android de production et WebKit restent des conditions de publication. Voir la [documentation native et les instructions de test](https://github.com/D-Synx/PairDrop-Discovery/blob/dbcf729fc601ea5d4acbe4b0bd97eb17039d85ec/docs/discovery-native.md).
+[**Ancien APK Android expérimental (ZIP ; nécessite un frontend Discovery hébergé)**](https://github.com/D-Synx/PairDrop-Discovery/actions/runs/47066424490/artifacts/15698713883) — Android 13+, compilation debug, artefact GitHub Actions temporaire. Saisir l'origine HTTPS exacte d'un déploiement de confiance de la branche de développement. Aucun serveur public préconfiguré. L'APK comprend les essais bornés de présence Wi-Fi/BLE ; les observations non vérifiées restent distinctes des appareils connectés. Les essais physiques, la conception des connexions authentifiées, l'intégration Android de production et WebKit restent des conditions de publication. Voir la [documentation native et les instructions de test](https://github.com/D-Synx/PairDrop-Discovery/blob/dbcf729fc601ea5d4acbe4b0bd97eb17039d85ec/docs/discovery-native.md).
 
 ### Nouveau développement — 0.5 Social / DropBond
 
@@ -46,7 +55,7 @@ Le [commit dbcf729](https://github.com/D-Synx/PairDrop-Discovery/commit/dbcf729f
 
 DropBond est maintenant intégré à l'interface expérimentale des conversations appairées. Le panneau Mes liens permet d'envoyer des invitations signées, d'accepter ou de refuser manuellement, de conserver les contacts, de leur attribuer un libellé local, de révoquer un lien sans session active et de renvoyer explicitement une commande signée lors d'une nouvelle session protégée. La capacité facultative bond-v1 est négociée et signée pendant la vérification d'identité ; les deux personnes doivent consentir au canal protégé. Les contrôles d'appairage et de protection restent nécessaires. Le registre local ne constitue pas une autorisation d'admission distante, et l'envoi ne confirme pas l'enregistrement sur l'autre appareil.
 
-[Bilan validé 47066680247](https://github.com/D-Synx/PairDrop-Discovery/actions/runs/47066680247) : 51/51 tests Node.js sur Node 22 et 24, 16/16 tests navigateur Chromium et Firefox, dont la persistance du consentement signé entre onglets, ainsi que compilation Android/tests Java. [CI d'intégration 47068235600](https://github.com/D-Synx/PairDrop-Discovery/actions/runs/47068235600) : les deux tâches Node et l'audit réussissent ; le premier passage Chromium a révélé quatre échecs de sélecteurs ambigus dans les panneaux imbriqués et une fermeture prématurée d'IndexedDB dans un test. Le [correctif 962f2fe](https://github.com/D-Synx/PairDrop-Discovery/commit/962f2feef91858305a1bdf5a096a0f1ffd213485) corrige ces problèmes sans retirer d'assertions et ajoute trois tests de session. La [nouvelle CI](https://github.com/D-Synx/PairDrop-Discovery/actions/runs/47068535196) valide Node 22 (54 tests) ; les autres tâches restent en attente lors de cette actualisation. Acceptation automatique, rendez-vous Internet authentifié indépendant, livraison fiable des révocations hors connexion et DropRooms restent à développer.
+[Bilan validé 47066680247](https://github.com/D-Synx/PairDrop-Discovery/actions/runs/47066680247) : 51/51 tests Node.js sur Node 22 et 24, 16/16 tests navigateur Chromium et Firefox, dont la persistance du consentement signé entre onglets, ainsi que compilation Android/tests Java. [CI d'intégration 47068235600](https://github.com/D-Synx/PairDrop-Discovery/actions/runs/47068235600) : les deux tâches Node et l'audit réussissent ; le premier passage Chromium a révélé quatre échecs de sélecteurs ambigus dans les panneaux imbriqués et une fermeture prématurée d'IndexedDB dans un test. Le [correctif 962f2fe](https://github.com/D-Synx/PairDrop-Discovery/commit/962f2feef91858305a1bdf5a096a0f1ffd213485) corrige ces problèmes sans retirer d'assertions et ajoute trois tests de session. La [nouvelle CI](https://github.com/D-Synx/PairDrop-Discovery/actions/runs/47068535196) valide les deux tâches Node (54 tests chacune), Chromium/Firefox (16/16 chacun), Android et l'audit. WebKit Linux réussit 10/16 ; macOS a été annulé. Acceptation automatique, rendez-vous Internet authentifié indépendant, livraison fiable des révocations hors connexion et DropRooms restent à développer.
 
 Voir la [spécification et les notes d'implémentation DropBond](https://github.com/D-Synx/PairDrop-Discovery/blob/962f2feef91858305a1bdf5a096a0f1ffd213485/docs/discovery-dropbond.md). Cette branche expérimentale ne dispense pas des essais physiques de la 0.4 ni de la validation WebKit.
 
@@ -101,7 +110,7 @@ Voir le [README original au point de départ du fork](https://github.com/D-Synx/
 
 **Rencontrez-vous à proximité. Gardez le lien partout.** Issu du concept Chaining-Drop, DropBond est une relation de contact privée et durable, distincte d'un compteur de followers ou d'un abonnement payant. Rencontrez-vous, demandez ou acceptez un lien, puis retrouvez-vous via Internet grâce à un service de signalisation compatible lorsque les deux personnes sont joignables. L'acceptation manuelle est la règle par défaut ; l'acceptation automatique facultative concernera d'abord les appareils appairés, vérifiés et explicitement approuvés. Ghost, le blocage, la suppression du lien et la désactivation de l'accès distant priment sur l'acceptation et la reconnexion. Les contacts hors ligne restent listés, sans promesse de connexion permanente, de réception automatique de fichiers ou de livraison hors ligne.
 
-**État du développement :** registre de contacts signé et interface de session appairée implémentés sur la branche 0.5 ; tests d'intégration en attente. Rendez-vous Internet et acceptation automatique planifiés. Voir la [spécification technique DropBond](https://github.com/D-Synx/PairDrop-Discovery/blob/962f2feef91858305a1bdf5a096a0f1ffd213485/docs/discovery-dropbond.md).
+**État du développement :** registre de contacts signé et interface appairée implémentés et validés sous Chromium/Firefox. Rendez-vous Internet et acceptation automatique planifiés. Voir la [spécification technique DropBond](https://github.com/D-Synx/PairDrop-Discovery/blob/962f2feef91858305a1bdf5a096a0f1ffd213485/docs/discovery-dropbond.md).
 
 ## DropRooms — canaux de discussion modérés (prévu)
 
@@ -145,7 +154,7 @@ La distance Bluetooth sera approximative, jamais assimilée à une localisation 
 | 0.2 | P1 | Discovery, pseudonymes, avatars et particules | Interface expérimentale implémentée ; tests UI réussis |
 | 0.3 | P1 | Ghost, blocage, consentement et anti-spam | Intégration Chromium/Firefox validée ; WebKit et appareils physiques à valider |
 | 0.4 | P1 | Découverte native Bluetooth/Wi-Fi, proximité | Wi-Fi/BLE, radar et cycle de vie consolidés en CI ; essais physiques à réaliser |
-| 0.5 | P2 | Messagerie, contacts DropBond et DropRooms | Registre signé et interface DropBond implémentés ; intégration en validation ; transport distant et salons planifiés |
+| 0.5 | P2 | Messagerie, contacts DropBond et DropRooms | Registre signé et interface DropBond validés ; compatibilité standard en validation ; transport distant et salons planifiés |
 | 0.6 | P2 | Diffusion de données | Planifié |
 | 0.7 | P3 | Radio et playlists | Planifié |
 | 0.8 | P3 | Diffusion sur Internet | Planifié |

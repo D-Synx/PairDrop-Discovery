@@ -8,6 +8,7 @@ Independent GPL-3.0 fork of [PairDrop](https://github.com/schlagmichdoch/PairDro
 
 - Optional, modular, cross-platform discovery and communication; no mandatory account for local use.
 - Client-first [PairDrop Origin transport](discovery-transport.md): stock signaling by default, bundled Android UI, later optional dedicated optimizations; preserve standard interoperability and isolate per-server storage.
+- [Shared communication core](discovery-communication-core.md): text messaging first; progressively reuse identity, consent, session control, capability negotiation and transport for files, images, audio, video and live streams. Specialized payload handlers, not separate networking stacks.
 - Classic mode remains available, and new social and public broadcasting features are off by default.
 - Accessible switches, explicit permissions, clear connection status and minimal data collection.
 - Protect users before exposing them to strangers; never require a precise location, real name or profile photo.
@@ -72,7 +73,7 @@ Reuse existing text transfer and room/pairing mechanisms where appropriate. Add 
 
 ## 0.6–0.9 — Broadcast
 
-Independent switches for document reception, social chat, data broadcast, radio broadcast, media broadcast, and internet reachability. Offer a broadcast-only preset that disables chat and incoming file requests but exposes explicitly selected content. A receiver can browse catalogs or listen without accepting chat or creating a persistent pairing.
+Extend the [shared communication core](discovery-communication-core.md) rather than creating independent protocols for each feature. Reuse bounded control commands and authorization; use a binary payload adapter for finite files/images and authorized real-time media tracks for live streams. Independent switches for document reception, social chat, data broadcast, radio broadcast, media broadcast, and internet reachability. Offer a broadcast-only preset that disables chat and incoming file requests but exposes explicitly selected content. A receiver can browse catalogs or listen without accepting chat or creating a persistent pairing.
 
 - Data: share selected files only, show metadata and size, require explicit downloads, never expose arbitrary directories.
 - Radio: local playlists, station name, current track, playback controls and explicit start/stop; evaluate WebRTC audio and relay architecture.

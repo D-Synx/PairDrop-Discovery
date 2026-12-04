@@ -301,6 +301,7 @@ test('Paired social preview uses real invitation, bilateral consent, text and bl
         await a.locator('#discovery-social-text').fill('Protected paired text 🐱');
         await a.locator('#discovery-social-send').click();
         await expect(b.locator('#discovery-social-log')).toContainText('Protected paired text 🐱');
+        await expect(a.locator('#discovery-social-log [data-delivery-state="received"]')).toHaveText('Received by peer client');
         // Real DropBond commands travel through the already authenticated and
         // mutually consented RTC channel; they never replace Classic pairing.
         for(const page of [a,b])await page.locator('#discovery-bonds summary').click();
@@ -394,6 +395,7 @@ test('PairDrop Origin: complete protected DropBond flow on unmodified signaling 
         await a.locator('#discovery-social-text').fill('Protected paired text 🐱');
         await a.locator('#discovery-social-send').click();
         await expect(b.locator('#discovery-social-log')).toContainText('Protected paired text 🐱');
+        await expect(a.locator('#discovery-social-log [data-delivery-state="received"]')).toHaveText('Received by peer client');
         // Real DropBond commands travel through the already authenticated and
         // mutually consented RTC channel; they never replace Classic pairing.
         for(const page of [a,b])await page.locator('#discovery-bonds summary').click();

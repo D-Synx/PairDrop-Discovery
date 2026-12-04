@@ -314,6 +314,9 @@
         "bond-state-revoked": "Révoqué localement",
         "bond-state-expired": "Expiré",
         "bond-incoming": "Demande reçue",
-        "bond-outgoing": "Demande envoyée"
+        "bond-outgoing": "Demande envoyée",
+        "delivery-pending": "En attente de réception…",
+        "delivery-received": "Reçu par le client distant",
+        "delivery-unconfirmed": "Réception non confirmée"
     }
 }

@@ -62,7 +62,7 @@ async function waitFor(predicate) {
     }
     assert.fail('Session state timed out');
 }
-async function pair(t, { differentBinding = false, pinMismatch = false, preblocked = false, bondsA = false, bondsB = false } = {}) {
+async function pair(t, { differentBinding = false, pinMismatch = false, preblocked = false, bondsA = false, bondsB = false, contentA = false, contentB = false, receiptTimeoutMs = 15000 } = {}) {
     const [ca, cb] = channels();
     const [ia, ib] = await Promise.all([new DiscoveryIdentityVault({ store: new MemoryStore() }).getOrCreate('local:session'),
         new DiscoveryIdentityVault({ store: new MemoryStore() }).getOrCreate('local:session')]);
@@ -70,10 +70,10 @@ async function pair(t, { differentBinding = false, pinMismatch = false, preblock
     if (preblocked) pa.blocks.add(ib.fingerprint);
     const binding = randomIdentityToken(webcrypto);
     const a = new ProtectedSocialSession({ channel: ca, binding, transportKey: binding, admission: new SocialAdmission(), identity: ia, policy: pa.policy,
-        expectedFingerprint: pinMismatch ? randomIdentityToken(webcrypto) : ib.fingerprint, allowBonds:bondsA });
+        expectedFingerprint: pinMismatch ? randomIdentityToken(webcrypto) : ib.fingerprint, allowBonds:bondsA, allowContent:contentA, receiptTimeoutMs });
     const b = new ProtectedSocialSession({ channel: cb, binding: differentBinding ? randomIdentityToken(webcrypto) : binding,
         transportKey: binding, admission: new SocialAdmission(),
-        identity: ib, policy: pb.policy, expectedFingerprint: ia.fingerprint, allowBonds:bondsB });
+        identity: ib, policy: pb.policy, expectedFingerprint: ia.fingerprint, allowBonds:bondsB, allowContent:contentB, receiptTimeoutMs });
     t.after(() => { a.close(); b.close(); });
     return { a, b, ca, cb, ia, ib, pa, pb };
 }
@@ -247,4 +247,97 @@ test('Forged inbound contact command closes the dedicated channel without dispat
     p.ca.send(JSON.stringify({version:2,type:'bond',command:{...command,recipient:p.ia.fingerprint}}));
     await waitFor(()=>p.b.state==='closed');
     assert.equal(received,false);
+});
+
+
+test('Common content envelope confirms protocol reception and orders IDs independently in both directions',async t=>{
+    const p=await pair(t,{contentA:true,contentB:true,bondsA:true,bondsB:true});
+    await consent(p);
+    assert.deepEqual(p.a.negotiatedCapabilities,['bond-v1','content-v1','text-v1']);
+    const incoming=[];
+    p.b.addEventListener('text',e=>incoming.push(e.detail));
+    const first=await p.a.sendTrackedText('Bonjour 🐱'), second=await p.a.sendTrackedText('Deuxième');
+    assert.equal(first.id,1);assert.equal(second.id,2);
+    assert.equal(await first.receipt,'received');assert.equal(await second.receipt,'received');
+    assert.deepEqual(incoming,['Bonjour 🐱','Deuxième']);
+    const reverse=await p.b.sendTrackedText('Reply');
+    assert.equal(reverse.id,1);assert.equal(await reverse.receipt,'received');
+    assert.equal(p.ca.sent.filter(f=>f.type==='content').length,2);
+    assert.equal(p.cb.sent.filter(f=>f.type==='receipt').length,2);
+});
+
+test('Content-capable clients fall back to the original text protocol with older peers',async t=>{
+    const p=await pair(t,{contentA:true});
+    await consent(p);
+    const received=[];
+    p.b.addEventListener('text',e=>received.push(e.detail));
+    assert.deepEqual(p.a.negotiatedCapabilities,['text-v1']);
+    const sent=await p.a.sendTrackedText('legacy');
+    assert.equal(sent.id,null);assert.equal(sent.receipt,null);
+    await waitFor(()=>received.length===1);
+    assert.equal(received[0],'legacy');
+    assert.equal(p.ca.sent.some(f=>f.type==='content'),false);
+    assert.equal(await p.b.sendText('reverse legacy'),true);
+});
+
+test('Duplicate content is not delivered twice; unnegotiated and malformed frames fail closed',async t=>{
+    const p=await pair(t,{contentA:true,contentB:true});
+    await consent(p);
+    const incoming=[];
+    p.b.addEventListener('text',e=>incoming.push(e.detail));
+    const sent=await p.a.sendTrackedText('once');
+    assert.equal(await sent.receipt,'received');
+    p.ca.send(JSON.stringify(p.ca.sent.find(f=>f.type==='content')));
+    await waitFor(()=>p.b.state==='closed');
+    assert.deepEqual(incoming,['once']);
+    const legacy=await pair(t);
+    await consent(legacy);
+    legacy.ca.send(JSON.stringify({version:2,type:'content',id:1,kind:'text',body:{text:'unsupported'}}));
+    await waitFor(()=>legacy.b.state==='closed');
+    const invalid=await pair(t,{contentA:true,contentB:true});
+    await consent(invalid);
+    invalid.ca.send(JSON.stringify({version:2,type:'content',id:1,kind:'file',body:{bytes:'bad'}}));
+    await waitFor(()=>invalid.b.state==='closed');
+});
+
+test('No receipt is emitted when Ghost denies an incoming message; unresolved sends settle on close',async t=>{
+    const p=await pair(t,{contentA:true,contentB:true});
+    await consent(p);
+    let received=false;
+    p.b.addEventListener('text',()=>{received=true;});
+    p.pb.settings.ghost=true;
+    const sent=await p.a.sendTrackedText('denied');
+    assert.ok(sent);
+    assert.equal(await sent.receipt,'unconfirmed');
+    assert.equal(received,false);
+    assert.equal(p.cb.sent.some(f=>f.type==='receipt'),false);
+    assert.equal(p.a.state,'closed');
+});
+
+test('Unconfirmed receipts time out; forged future receipt closes the session',async t=>{
+    const p=await pair(t,{contentA:true,contentB:true,receiptTimeoutMs:100});
+    await consent(p);
+    const original=p.cb.send.bind(p.cb);
+    p.cb.send=data=>{if(JSON.parse(data).type!=='receipt')original(data);};
+    const sent=await p.a.sendTrackedText('no acknowledgement');
+    assert.equal(await sent.receipt,'unconfirmed');
+    assert.equal(p.a.state,'active');
+    original(JSON.stringify({version:2,type:'receipt',id:2}));
+    await waitFor(()=>p.a.state==='closed');
+});
+
+test('Tracked messages cannot bypass the bounded unconfirmed window',async t=>{
+    const p=await pair(t,{contentA:true,contentB:true});
+    await consent(p);
+    const original=p.cb.send.bind(p.cb);
+    p.cb.send=data=>{if(JSON.parse(data).type!=='receipt')original(data);};
+    const tickets=[];
+    for(let i=0;i<16;i++){
+        tickets.push(await p.a.sendTrackedText('bounded '+i));
+        assert.ok(tickets[i]);
+    }
+    assert.equal(await p.a.sendTrackedText('excess'),false);
+    assert.equal(p.a.state,'active');
+    p.a.close();
+    assert.deepEqual(await Promise.all(tickets.map(x=>x.receipt)),Array(16).fill('unconfirmed'));
 });

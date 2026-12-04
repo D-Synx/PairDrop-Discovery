@@ -524,3 +524,6 @@ body.discovery-view x-peer:focus-visible { outline: 3px solid var(--discovery-ac
 .discovery-bond-state { margin: 4px 0; color: var(--discovery-muted); }
 .discovery-bond-buttons { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
 .discovery-bond-buttons input { flex: 1 1 140px; min-width: 0; max-width: 100%; min-height: 44px; font: inherit; border: 1px solid var(--discovery-border); border-radius: 10px; padding: 8px; background: var(--discovery-radar); color: var(--discovery-ink); }
+
+/* Delivery status is protocol-level receipt, never a read indicator. */
+.discovery-message-delivery { display:block; font-size:.78rem; margin-top:4px; color:var(--discovery-muted); font-weight:500; }

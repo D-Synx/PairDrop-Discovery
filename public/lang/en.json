@@ -313,6 +313,9 @@
         "bond-state-revoked": "Revoked locally",
         "bond-state-expired": "Expired",
         "bond-incoming": "Incoming request",
-        "bond-outgoing": "Outgoing request"
+        "bond-outgoing": "Outgoing request",
+        "delivery-pending": "Awaiting receipt…",
+        "delivery-received": "Received by peer client",
+        "delivery-unconfirmed": "Reception not confirmed"
     }
 }

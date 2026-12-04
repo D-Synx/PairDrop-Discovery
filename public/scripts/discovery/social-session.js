@@ -3,6 +3,7 @@
 import { randomIdentityToken, verifyIdentityProof } from './identity.js';
 import { socialAdmission } from './social-admission.js';
 import { verifyBondCommand } from './dropbond.js';
+import { CONTENT_CAPABILITY, DeliveryWindow, validText, parseContent, parseReceipt, DEFAULT_RECEIPT_TIMEOUT } from './communication-core.js';
 
 export const SOCIAL_CHANNEL = 'pairdrop-discovery-social-v2';
 export const SOCIAL_CAPABILITIES = Object.freeze(['text-v1']);
@@ -18,7 +19,6 @@ function parseCapabilities(value) {
 const SCOPE = /^[a-zA-Z0-9._:-]{1,128}$/;
 const HEX64 = /^[0-9a-f]{64}$/;
 const isToken = value => typeof value === 'string' && HEX64.test(value);
-const MAX_TEXT = 4096;
 const MAX_FRAME = 32768;
 const MAX_PENDING = 16;
 const MAX_BUFFERED = 131072;
@@ -70,10 +70,10 @@ export class ProtectedSocialSession extends EventTarget {
     #localAccepted = false; #remoteAccepted = false; #started = false;
     #state = 'idle'; #tail = Promise.resolve(); #pending = 0;
     #deadline = null; #timer = null; #checking = false; #earlyHello = null;
-    #timeoutMs; #onMessage; #onClose; #onError;
+    #timeoutMs; #onMessage; #onClose; #onError; #delivery;
 
     constructor({ channel, binding, transportKey, identity, policy, expectedFingerprint, crypto = globalThis.crypto,
-        admission = socialAdmission, timeoutMs = 60000, initialFrame = null, allowBonds = false } = {}) {
+        admission = socialAdmission, timeoutMs = 60000, initialFrame = null, allowBonds = false, allowContent = false, receiptTimeoutMs = DEFAULT_RECEIPT_TIMEOUT } = {}) {
         super();
         if (!channel || channel.readyState !== 'open' || channel.label !== SOCIAL_CHANNEL ||
             channel.ordered !== true || channel.maxPacketLifeTime !== null || channel.maxRetransmits !== null ||
@@ -92,7 +92,9 @@ export class ProtectedSocialSession extends EventTarget {
         this.#expectedFingerprint = expectedFingerprint;
         this.#crypto = crypto;
         this.#timeoutMs = timeoutMs;
-        this.#capabilities = allowBonds === true ? BOND_CAPABILITIES : SOCIAL_CAPABILITIES;
+        const capabilities = allowBonds === true ? BOND_CAPABILITIES : SOCIAL_CAPABILITIES;
+        this.#capabilities = Object.freeze([...capabilities, ...(allowContent === true ? [CONTENT_CAPABILITY] : [])].sort());
+        this.#delivery = new DeliveryWindow({timeoutMs:receiptTimeoutMs});
         this.#lease = admission.reserve(transportKey);
         this.#onMessage = event => this.#receive(event.data);
         this.#onClose = () => this.close('transport-closed');
@@ -137,7 +139,8 @@ export class ProtectedSocialSession extends EventTarget {
     #send(frame) {
         if (this.#state === 'closed' || this.#channel.readyState !== 'open') return false;
         const encoded = JSON.stringify({ version: PROTOCOL_VERSION, ...frame });
-        if (encoder.encode(encoded).length > MAX_FRAME || this.#channel.bufferedAmount > MAX_BUFFERED) {
+        const bytes = encoder.encode(encoded).length;
+        if (bytes > MAX_FRAME || this.#channel.bufferedAmount + bytes > MAX_BUFFERED) {
             this.close('overloaded');
             return false;
         }
@@ -248,18 +251,40 @@ export class ProtectedSocialSession extends EventTarget {
                 return;
             }
             case 'text': {
-                if (this.#state !== 'active' || !this.#negotiated.includes('text-v1') || typeof frame.text !== 'string' ||
-                    frame.text.length === 0 || frame.text.length > MAX_TEXT) return this.close('unexpected-content');
-                if (!this.#lease.allowText('in')) return this.close('rate-limited');
-                if (!await this.#allowed()) return;
+                // Older clients retain their original framing. A negotiated
+                // content peer cannot bypass sequence/receipt rules with v1 text.
+                if (this.#negotiated.includes(CONTENT_CAPABILITY) || !validText(frame.text))
+                    return this.close('unexpected-content');
+                if (!await this.#admitContent('text-v1')) return;
                 this.dispatchEvent(new CustomEvent('text', { detail: frame.text }));
                 return;
             }
-            case 'bond': {
-                if (this.#state !== 'active' || !this.#negotiated.includes('bond-v1') ||
-                    !frame.command || typeof frame.command !== 'object' ||
-                    !this.#lease.allowText('in')) return this.close('unexpected-content');
+            case 'content': {
+                const content = parseContent(frame);
+                if (!content || !this.#negotiated.includes('text-v1')) return this.close('invalid-content');
+                if (!await this.#admitContent(CONTENT_CAPABILITY)) return;
+                if (!this.#delivery.receive(content.id)) return this.close('invalid-content-sequence');
+                this.dispatchEvent(new CustomEvent('text', { detail: content.text }));
+                // A receipt means the authenticated peer's protocol accepted the
+                // message for dispatch. No read status or remote storage claim.
+                if (this.#state === 'active' && await this.#allowed()) {
+                    if (!this.#send({type:'receipt',id:content.id})) this.close('transport-closed');
+                }
+                return;
+            }
+            case 'receipt': {
+                const id = parseReceipt(frame);
+                if (this.#state !== 'active' || !this.#negotiated.includes(CONTENT_CAPABILITY) ||
+                    id === null) return this.close('invalid-receipt');
+                // Valid receipt IDs are bounded by actual outgoing frames and
+                // must advance in order. Duplicates/forged future ACKs close.
                 if (!await this.#allowed()) return;
+                if (!this.#delivery.confirm(id)) return this.close('invalid-receipt-sequence');
+                return;
+            }
+            case 'bond': {
+                if (!frame.command || typeof frame.command !== 'object') return this.close('unexpected-content');
+                if (!await this.#admitContent('bond-v1')) return;
                 if (!await verifyBondCommand(frame.command,this.#remoteIdentity,this.#identity,this.#crypto)) {
                     return this.close('invalid-bond-proof');
                 }
@@ -269,6 +294,14 @@ export class ProtectedSocialSession extends EventTarget {
             }
             default: this.close('unknown-frame');
         }
+    }
+
+    async #admitContent(capability) {
+        if (this.#state !== 'active' || !this.#negotiated.includes(capability)) {
+            this.close('unexpected-content'); return false;
+        }
+        if (!this.#lease.allowText('in')) { this.close('rate-limited'); return false; }
+        return this.#allowed();
     }
 
     #activateIfReady() {
@@ -288,14 +321,28 @@ export class ProtectedSocialSession extends EventTarget {
         });
     }
 
-    sendText(text) {
-        if (typeof text !== 'string' || !text.length || text.length > MAX_TEXT || this.#state !== 'active') {
-            return Promise.resolve(false);
-        }
+    async sendText(text) {
+        // Preserve the existing boolean API for integrations and older tests.
+        return !!await this.sendTrackedText(text);
+    }
+
+    sendTrackedText(text) {
+        if (!validText(text) || this.#state !== 'active') return Promise.resolve(false);
         return this.#queue(async () => {
             if (this.#state !== 'active' || !this.#negotiated.includes('text-v1') || !await this.#allowed()) return false;
+            const tracked = this.#negotiated.includes(CONTENT_CAPABILITY);
+            if (tracked && !this.#delivery.available) return false;
             if (!this.#lease.allowText('out')) return false;
-            return this.#send({ type: 'text', text });
+            if (!tracked) {
+                return this.#send({type:'text',text}) ? Object.freeze({id:null,receipt:null}) : false;
+            }
+            const ticket = this.#delivery.issue();
+            if (!ticket) return false;
+            if (!this.#send({type:'content',id:ticket.id,kind:'text',body:{text}})) {
+                this.close('transport-closed');
+                return false;
+            }
+            return ticket;
         });
     }
 
@@ -321,6 +368,7 @@ export class ProtectedSocialSession extends EventTarget {
         clearTimeout(this.#deadline);
         clearInterval(this.#timer);
         this.#earlyHello = null;
+        this.#delivery.close();
         this.#channel.removeEventListener('message', this.#onMessage);
         this.#channel.removeEventListener('close', this.#onClose);
         this.#channel.removeEventListener('error', this.#onError);

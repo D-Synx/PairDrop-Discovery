@@ -256,6 +256,7 @@ export class DiscoverySocialController {
         element('discovery-social-consent').hidden = state !== 'awaiting-consent' || r.accepted;
         element('discovery-social-block').hidden = !fingerprint;
         element('discovery-social-chat').hidden = state !== 'active';
+        element('discovery-social-send').disabled = !!r.sending || state !== 'active';
     }
 
     reserve(peer) {
@@ -380,7 +381,7 @@ export class DiscoverySocialController {
                     }
                 };
                 r.localIdentity = identity;
-                const session = new ProtectedSocialSession({ ...context, channel, identity, policy, initialFrame: buffered, allowBonds: !!this.bonds });
+                const session = new ProtectedSocialSession({ ...context, channel, identity, policy, initialFrame: buffered, allowBonds: !!this.bonds, allowContent: true });
                 r.session = session;
                 session.addEventListener('bond-command',event=>{void this.bonds?.receive(r,event.detail);});
                 session.addEventListener('statechange', () => {
@@ -427,25 +428,48 @@ export class DiscoverySocialController {
         log.append(line);
         while (log.childElementCount > 30) log.firstElementChild.remove();
         log.scrollTop = log.scrollHeight;
+        return line;
+    }
+
+    deliveryLabel(line,state) {
+        let label=line.querySelector('.discovery-message-delivery');
+        if(!label){
+            label=document.createElement('span');
+            label.className='discovery-message-delivery';
+            label.setAttribute('aria-live','polite');
+            line.append(label);
+        }
+        label.dataset.deliveryState=state;
+        label.dataset.i18nKey='discovery.delivery-'+state;
+        label.dataset.i18nAttrs='text';
+        label.textContent=this.t('delivery-'+state);
     }
 
     async send() {
         const r = this.record;
         const input = element('discovery-social-text');
         const value = input.value;
-        if (!r?.session || !value) return;
+        if (!r?.session || !value || r.sending) return;
         const button = element('discovery-social-send');
+        r.sending=true;
         button.disabled = true;
         try {
-            const sent = await r.session.sendText(value);
+            const sent = await r.session.sendTrackedText(value);
             if (this.record !== r) return;
             if (sent) {
-                this.appendMessage(this.t('social-you'), value);
+                const line=this.appendMessage(this.t('social-you'), value);
+                this.deliveryLabel(line,sent.receipt?'pending':'unconfirmed');
+                if(sent.receipt)void sent.receipt.then(state=>{
+                    if(this.record===r&&line.isConnected)this.deliveryLabel(line,state);
+                });
                 if (input.value === value) input.value = '';
                 this.notice = '';
             } else this.notice = 'message-not-sent';
             this.render();
-        } finally { button.disabled = false; }
+        } finally {
+            r.sending=false;
+            if(this.record===r||!this.record)button.disabled=false;
+        }
     }
 
     async blockCurrent() {

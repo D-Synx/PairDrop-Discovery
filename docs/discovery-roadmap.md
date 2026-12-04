@@ -57,7 +57,7 @@ BLE can provide approximate signal strength or broad proximity bands, not reliab
 
 ## 0.5 — Social
 
-Reuse existing text transfer and room/pairing mechanisms where appropriate. Add opt-in private conversations, explicit invitations, optional local history, and public/private rooms with moderation, leaving and blocking. No unsolicited messages, files or silent auto-joining. Public social features require abuse controls before release.
+Reuse existing text transfer and room/pairing mechanisms where appropriate. The first shared content envelope and receipt window extend authenticated text with optional content-v1 negotiation, session-scoped IDs and bounded confirmation; maintain text-v1 compatibility. See [shared communication core](discovery-communication-core.md). Add opt-in private conversations, explicit invitations, optional local history, and public/private rooms with moderation, leaving and blocking. No unsolicited messages, files or silent auto-joining. Public social features require abuse controls before release.
 
 ### DropBond — durable contacts (experimental implementation)
 

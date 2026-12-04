@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { rtcConfig } from './rtc-config.mjs';
+import { connectRtcPeers } from './rtc-peers.mjs';
 
 test('Dedicated WebRTC social channel enforces identity, mutual consent and local blocking', async ({ browser }) => {
     const contexts = await Promise.all([browser.newContext(), browser.newContext()]);
@@ -19,22 +20,8 @@ test('Dedicated WebRTC social channel enforces identity, mutual consent and loca
             pc.ondatachannel = event => { window.socialTest.channel = event.channel; };
             if (index === 0) window.socialTest.channel = pc.createDataChannel(SOCIAL_CHANNEL, { ordered: true });
         }, { index, rtcConfig })));
-        await a.evaluate(async () => {
-            const pc = window.socialTest.pc;
-            await pc.setLocalDescription(await pc.createOffer());
-        });
-        await expect.poll(() => a.evaluate(() => window.socialTest.pc.iceGatheringState), { timeout: 15000 }).toBe('complete');
-        const offer = await a.evaluate(() => window.socialTest.pc.localDescription.toJSON());
-        await b.evaluate(async offer => {
-            const pc = window.socialTest.pc;
-            await pc.setRemoteDescription(offer);
-            await pc.setLocalDescription(await pc.createAnswer());
-        }, offer);
-        await expect.poll(() => b.evaluate(() => window.socialTest.pc.iceGatheringState), { timeout: 15000 }).toBe('complete');
-        const answer = await b.evaluate(() => window.socialTest.pc.localDescription.toJSON());
-        await a.evaluate(answer => window.socialTest.pc.setRemoteDescription(answer), answer);
+        await connectRtcPeers([a, b], 'socialTest');
         for (const page of [a, b]) {
-            await expect.poll(() => page.evaluate(() => window.socialTest.channel?.readyState || 'absent'), { timeout: 15000 }).toBe('open');
             await expect.poll(() => page.evaluate(() => window.socialTest.pc.connectionState)).toBe('connected');
         }
         const fingerprints = await Promise.all([a, b].map(page => page.evaluate(() => window.socialTest.identity.fingerprint)));

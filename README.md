@@ -46,7 +46,9 @@ Both Chromium and Firefox passed the original-client bidirectional text/file int
 
 ### Shared communication core
 
-**One communication core, progressive feature extensions.** Protected messaging is the first application; documents, images, recorded audio/video, playlists, radio, live video and rooms will reuse the same authenticated session, consent, command negotiation and transport contracts. Finite binary content uses appropriate chunking/integrity/flow control, while live media uses suitable authorized media tracks. PairDrop Origin remains the baseline; dedicated infrastructure and DropMesh research are optional extensions. [Architecture decision and acceptance gates](https://github.com/D-Synx/PairDrop-Discovery/blob/7e3a10c2e092c3278002dd0aea81b44c412d5cad/docs/discovery-communication-core.md). This is a design decision, not a claim that media or streaming is implemented.
+**One communication core, progressive feature extensions.** The first implementation adds an authenticated optional content-v1 envelope for protected text, session-scoped sequence IDs, duplicate rejection, a maximum of 16 pending receipts and a 15-second confirmation timeout. Existing text-v1 peers retain the old format. The interface distinguishes waiting, received by the remote client and unconfirmed; receipts do not certify human reading or persistence. Signed DropBond commands reuse the same inbound admission helper. Classic transport and standard PairDrop signaling remain unchanged.
+
+[Implementation 0549163](https://github.com/D-Synx/PairDrop-Discovery/commit/05491637fbdca071beed85cf6cec6b8ac8ef8f36) · [Architecture and acceptance gates](https://github.com/D-Synx/PairDrop-Discovery/blob/05491637fbdca071beed85cf6cec6b8ac8ef8f36/docs/discovery-communication-core.md) · [CI 47278659286](https://github.com/D-Synx/PairDrop-Discovery/actions/runs/47278659286). **60/60 Node tests passed on Node 22 and 24; dependency audit passed.** Browser receipt assertions are being validated against Discovery and original PairDrop signaling. Android compilation is pending. WebKit and physical-device validation remain open. Files, image/audio/video content, room authority and live streams will extend the same session and control contracts through suitable payload adapters; these handlers are not implemented yet.
 
 ### New architecture — PairDrop Origin (4 December 2026)
 
@@ -206,7 +208,7 @@ Development proceeds in order. Each milestone must pass regression, privacy, sec
 | 0.2 | P1 | Discovery switches, identity, free animal avatars and particle indicators | Experimental UI implemented; core UI tests pass |
 | 0.3 | P1 | Ghost Protection, blocking, consent and anti-spam | Chromium/Firefox integration validated; WebKit/device gates open |
 | 0.4 | P1 | Native Bluetooth/Wi-Fi discovery and broad proximity | Native Wi-Fi/BLE, radar and lifecycle hardening validated in CI; physical validation pending |
-| 0.5 | P2 | Private messaging, DropBond durable contacts and DropRooms | DropBond local ledger and paired UI validated; stock signaling compatibility under test; remote transport and rooms planned |
+| 0.5 | P2 | Private messaging, DropBond durable contacts and DropRooms | DropBond paired UI and standard signaling validated; shared content envelope and receipts implemented; remote transport and rooms planned |
 | 0.6 | P2 | Data Broadcast and opt-in document catalogs | Planned |
 | 0.7 | P3 | Radio Broadcast and audio playlists | Planned |
 | 0.8 | P3 | Opt-in Internet broadcasting and scalable relays | Planned |

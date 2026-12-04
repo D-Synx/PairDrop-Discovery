@@ -30,6 +30,8 @@ Independent GPL-3.0 fork of [PairDrop](https://github.com/schlagmichdoch/PairDro
 | 0.9 | P4 | Video, image galleries and slideshows |
 | 1.0 | Release | Security, accessibility, performance, documentation, packaging and cross-platform validation |
 
+**Validated PairDrop Origin compatibility — 4 December 2026:** [CI run 47266450799](https://github.com/D-Synx/PairDrop-Discovery/actions/runs/47266450799) passed 54/54 Node tests on both Node 22 and 24, 18/18 browser tests on Chromium and Firefox, Android build/Java tests and production dependency audit. Original 1.11.3 signaling and original-client bidirectional text/file integrity, plus protected DropBond over original signaling, passed in the isolated fixture. WebKit Linux/macOS passed 10/18 each; eight WebRTC establishment scenarios remain unresolved. The live public server and physical Android devices still require validation.
+
 ## 0.1 — Foundation
 
 - [x] Fork upstream into D-Synx/PairDrop-Discovery.

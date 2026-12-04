@@ -43,6 +43,10 @@
 | WebKit / macOS | Cancelled |
 | Production dependency audit | Passed |
 
+### Shared communication core
+
+**One communication core, progressive feature extensions.** Protected messaging is the first application; documents, images, recorded audio/video, playlists, radio, live video and rooms will reuse the same authenticated session, consent, command negotiation and transport contracts. Finite binary content uses appropriate chunking/integrity/flow control, while live media uses suitable authorized media tracks. PairDrop Origin remains the baseline; dedicated infrastructure and DropMesh research are optional extensions. [Architecture decision and acceptance gates](https://github.com/D-Synx/PairDrop-Discovery/blob/7e3a10c2e092c3278002dd0aea81b44c412d5cad/docs/discovery-communication-core.md). This is a design decision, not a claim that media or streaming is implemented.
+
 ### New architecture — PairDrop Origin (4 December 2026)
 
 **PairDrop Origin** is now the default Android server choice: `https://pairdrop.net` first, with a custom compatible HTTPS server option. Discovery's complete interface is bundled in the APK, separated from signaling. A dedicated Discovery server selection is provided for future optimizations, but both modes use the standard protocol until new capabilities are implemented. No mandatory dedicated backend and no silent server switching. Each server has an isolated local storage origin; the native bridge is exposed only to bundled assets, not remote website documents.

@@ -38,7 +38,9 @@ Chromium et Firefox valident les échanges de texte et de fichiers dans les deux
 
 ### Moteur de communication commun
 
-**Un moteur de communication, des fonctionnalités enrichies progressivement.** La messagerie protégée est la première application ; documents, images, audio/vidéo enregistrés, playlists, radio, vidéo en direct et salons réutiliseront la même session authentifiée, le consentement, la négociation des commandes et les contrats de transport. Les fichiers utilisent un transfert binaire borné avec contrôle d'intégrité et de flux ; le direct utilise des pistes média adaptées et autorisées. PairDrop Origin reste le socle ; serveur dédié et recherche DropMesh sont des extensions facultatives. [Décision d'architecture et critères de validation](https://github.com/D-Synx/PairDrop-Discovery/blob/7e3a10c2e092c3278002dd0aea81b44c412d5cad/docs/discovery-communication-core.md). Cette décision ne signifie pas que les médias et le streaming sont déjà implémentés.
+**Un moteur de communication, des fonctionnalités enrichies progressivement.** La première implémentation ajoute l'enveloppe authentifiée facultative content-v1 pour le texte protégé, des identifiants séquentiels par session, le rejet des doublons, un maximum de 16 accusés en attente et un délai de confirmation de 15 secondes. Les clients text-v1 conservent leur format d'origine. L'interface distingue attente, réception par le client distant et réception non confirmée ; ces accusés ne prouvent ni lecture humaine ni stockage. Les commandes DropBond signées réutilisent le même contrôle d'admission entrant. Le transport Classic et la signalisation PairDrop standard restent inchangés.
+
+[Implémentation 0549163](https://github.com/D-Synx/PairDrop-Discovery/commit/05491637fbdca071beed85cf6cec6b8ac8ef8f36) · [Architecture et critères de validation](https://github.com/D-Synx/PairDrop-Discovery/blob/05491637fbdca071beed85cf6cec6b8ac8ef8f36/docs/discovery-communication-core.md) · [CI 47278659286](https://github.com/D-Synx/PairDrop-Discovery/actions/runs/47278659286). **60/60 tests Node réussis sur Node 22 et 24 ; audit réussi.** Les confirmations de réception sont en validation navigateur sur les serveurs Discovery et PairDrop d'origine. Compilation Android en attente. WebKit et les essais physiques restent ouverts. Fichiers, images, audio, vidéo, salons et direct prolongeront les mêmes contrats de session et de contrôle via des adaptateurs de contenu appropriés ; ces gestionnaires ne sont pas encore implémentés.
 
 ### Nouvelle architecture — PairDrop Origin (4 décembre 2026)
 
@@ -159,7 +161,7 @@ La distance Bluetooth sera approximative, jamais assimilée à une localisation 
 | 0.2 | P1 | Discovery, pseudonymes, avatars et particules | Interface expérimentale implémentée ; tests UI réussis |
 | 0.3 | P1 | Ghost, blocage, consentement et anti-spam | Intégration Chromium/Firefox validée ; WebKit et appareils physiques à valider |
 | 0.4 | P1 | Découverte native Bluetooth/Wi-Fi, proximité | Wi-Fi/BLE, radar et cycle de vie consolidés en CI ; essais physiques à réaliser |
-| 0.5 | P2 | Messagerie, contacts DropBond et DropRooms | Registre signé et interface DropBond validés ; compatibilité standard en validation ; transport distant et salons planifiés |
+| 0.5 | P2 | Messagerie, contacts DropBond et DropRooms | Interface DropBond et signalisation standard validées ; enveloppe de contenu commune et accusés implémentés ; transport distant et salons planifiés |
 | 0.6 | P2 | Diffusion de données | Planifié |
 | 0.7 | P3 | Radio et playlists | Planifié |
 | 0.8 | P3 | Diffusion sur Internet | Planifié |

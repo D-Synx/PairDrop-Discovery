@@ -27,21 +27,22 @@
 | **0.2 — Discovery interface** | Classic/Discovery switch, responsive navigation, light/dark themes, interactive live-peer radar, 28 decorative particles, sweep and waves, local profile and 12 bundled avatars | Core UI and animation tests pass on Chromium, Firefox and both WebKit environments in the latest completed baseline |
 | **0.3 — Ghost Protection** | Scoped ECDSA P-256 identity, IndexedDB blocklist, authenticated capability negotiation, mutual consent, bounded anti-spam, Ghost settings and paired private-session preview | Full paired-session UI flow and privacy-write regression pass on Chromium and Firefox; WebKit transport and physical-device validation remain open |
 | **0.4 — Native discovery** | [Wi-Fi/BLE scan, presence, radar, native consent and debug APK; lifecycle hardening](https://github.com/D-Synx/PairDrop-Discovery/blob/dbcf729fc601ea5d4acbe4b0bd97eb17039d85ec/docs/discovery-native.md) | 47 Node and 15 browser tests per Chromium/Firefox pass; APK built; physical validation remains |
-| **0.5 — Social** | [DropBond signed contact ledger and paired-session UI](https://github.com/D-Synx/PairDrop-Discovery/blob/962f2feef91858305a1bdf5a096a0f1ffd213485/docs/discovery-dropbond.md); protected private text | Paired DropBond UI validated on Chromium/Firefox; stock-server compatibility and remote features remain |
+| **0.5 — Social** | [DropBond signed contact ledger and paired-session UI](https://github.com/D-Synx/PairDrop-Discovery/blob/962f2feef91858305a1bdf5a096a0f1ffd213485/docs/discovery-dropbond.md); protected private text | Paired DropBond UI and original-server interoperability validated on Chromium/Firefox; remote features and physical validation remain |
 
 ### Latest automated validation
 
-[Completed 0.5 paired-session integration run 47068535196](https://github.com/D-Synx/PairDrop-Discovery/actions/runs/47068535196) — 3 December 2026.
+[PairDrop Origin compatibility run 47266450799](https://github.com/D-Synx/PairDrop-Discovery/actions/runs/47266450799) — 4 December 2026.
 
 | Environment | Result |
 | :--- | :--- |
-| Android library and debug APK (SDK 36) | **Build and Java unit tests passed** |
+| Android library and bundled debug APK (SDK 36) | **Build and Java unit tests passed** |
 | Node.js 22 and 24 | **54 / 54 tests passed** on each |
-| Firefox / Linux | **16 / 16 browser tests passed** |
-| Chromium / Linux | **16 / 16 browser tests passed** |
-| WebKit / Linux | 10 / 16; six WebRTC establishment failures |
-| WebKit / macOS | Cancelled |
+| Chromium / Linux | **18 / 18 browser tests passed** |
+| Firefox / Linux | **18 / 18 browser tests passed** |
+| WebKit / Linux and macOS | 10 / 18 each; eight WebRTC establishment failures |
 | Production dependency audit | Passed |
+
+Both Chromium and Firefox passed the original-client bidirectional text/file integrity test and the protected DropBond flow using the preserved unmodified PairDrop 1.11.3 signaling server. The isolated fixture does not establish compatibility with the live public pairdrop.net deployment or physical Android WebView devices.
 
 ### Shared communication core
 
@@ -53,7 +54,7 @@
 
 [Implementation e87577e](https://github.com/D-Synx/PairDrop-Discovery/commit/e87577e0e8db65b75f5cc593e3f352bd3fcf5e4e) · [Transport architecture](https://github.com/D-Synx/PairDrop-Discovery/blob/890e568bd4809484b76185edfc2da287079e6eed/docs/discovery-transport.md) · [Original-server interoperability CI](https://github.com/D-Synx/PairDrop-Discovery/actions/runs/47264253365).
 
-New tests exercise text/file transfer between original and Discovery clients and the protected DropBond flow against the preserved, unmodified PairDrop 1.11.3 signaling server. [**Download PairDrop Discovery 0.5.0-preview.2 APK (ZIP)**](https://github.com/D-Synx/PairDrop-Discovery/actions/runs/47264134433/artifacts/15808051563) — the [Android build](https://github.com/D-Synx/PairDrop-Discovery/actions/runs/47264134433) and Java tests passed, and the APK contains the bundled client assets. Both Node jobs and the dependency audit passed. The expanded stock-server browser regression campaign is still in progress. The live official server, actual Android WebView behavior and physical radio tests still need testing. Future server capabilities such as durable offline delivery, persistent moderation and scalable relay/media services are additive rather than required for basic transfers.
+New tests exercise text/file transfer between original and Discovery clients and the protected DropBond flow against the preserved, unmodified PairDrop 1.11.3 signaling server. [**Download PairDrop Discovery 0.5.0-preview.2 APK (ZIP)**](https://github.com/D-Synx/PairDrop-Discovery/actions/runs/47266450799/artifacts/15808248284) — the [Android build](https://github.com/D-Synx/PairDrop-Discovery/actions/runs/47264134433) and Java tests passed, and the APK contains the bundled client assets. Both Node jobs and the dependency audit passed. Stock-server interoperability passed on Chromium and Firefox in [run 47266450799](https://github.com/D-Synx/PairDrop-Discovery/actions/runs/47266450799). WebKit and physical-device validation remain open. The live official server, actual Android WebView behavior and physical radio tests still need testing. Future server capabilities such as durable offline delivery, persistent moderation and scalable relay/media services are additive rather than required for basic transfers.
 
 ### Native discovery — hardening and test APK
 

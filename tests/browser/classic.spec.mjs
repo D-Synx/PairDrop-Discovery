@@ -317,6 +317,51 @@ test('Paired social preview uses real invitation, bilateral consent, text and bl
         await contact.getByRole('button',{name:'Save label',exact:true}).click();
         await expect(contact.locator('strong')).toHaveText('My trusted contact');
         await expect(b.locator('#discovery-bond-list')).not.toContainText('My trusted contact');
+
+        const verifiedKeys = await Promise.all([a, b].map(page =>
+            page.locator('#discovery-social-fingerprint').innerText()));
+        // Start a new connection without local IP discovery. The two clients
+        // can only rediscover each other using their persisted pairing.
+        let skippedIpJoins = 0;
+        await a.routeWebSocket(/\/server\?/, socket => {
+            const server = socket.connectToServer();
+            socket.onMessage(message => {
+                if (typeof message === 'string' && JSON.parse(message).type === 'join-ip-room') {
+                    skippedIpJoins++;
+                    return;
+                }
+                server.send(message);
+            });
+        });
+        await a.reload();
+        await expect.poll(() => skippedIpJoins).toBeGreaterThan(0);
+        await expect(a.locator('#discovery-view-toggle')).toHaveAttribute('aria-pressed', 'true');
+        await a.locator('#discovery-protection > summary').click();
+        await a.locator('#discovery-bonds summary').click();
+        await expect(contact.locator('strong')).toHaveText('My trusted contact');
+        for (const page of [a, b]) {
+            await expect(page.locator('#discovery-social-session')).toBeHidden();
+            await expect(page.locator('#discovery-social-peer option')).toHaveCount(2);
+            await expect(page.locator('#discovery-bond-list li[data-state="active"]')).toHaveCount(1);
+        }
+        await a.locator('#discovery-social-peer').selectOption({ index: 1 });
+        await a.locator('#discovery-social-invite').click();
+        await expect(b.locator('#discovery-social-accept-invite')).toBeVisible();
+        await b.locator('#discovery-social-accept-invite').click();
+        for (const [index, page] of [a, b].entries()) {
+            await expect(page.locator('#discovery-social-consent')).toBeVisible();
+            await expect(page.locator('#discovery-social-fingerprint')).toHaveText(verifiedKeys[index]);
+        }
+        await a.locator('#discovery-social-consent').click();
+        await expect(a.locator('#discovery-social-chat')).toBeHidden();
+        await b.locator('#discovery-social-consent').click();
+        for (const page of [a, b]) await expect(page.locator('#discovery-social-chat')).toBeVisible();
+        const resumedMessage = 'Protected text after reconnect';
+        await a.locator('#discovery-social-text').fill(resumedMessage);
+        await a.locator('#discovery-social-send').click();
+        await expect(b.locator('#discovery-social-log')).toContainText(resumedMessage);
+        await expect(a.locator('#discovery-social-log [data-delivery-state="received"]')).toHaveText('Received by peer client');
+
         await a.locator('#discovery-social-close').click();
         for(const page of [a,b])await expect(page.locator('#discovery-social-session')).toBeHidden();
         await expect(a.locator('#discovery-bond-list li[data-state="active"]')).toHaveCount(1);

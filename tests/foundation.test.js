@@ -267,3 +267,36 @@ test('Malformed requests and non-members cannot relay or modify another room', {
   a.send({ type: 'room-secrets-deleted', roomSecrets: [newSecret] });
   assert.equal((await b.take('secret-room-deleted')).roomSecret, newSecret);
 });
+
+test('An existing pair regains signaling without joining the local discovery room', { timeout: 35000 }, async t => {
+  const endpoint = await startServer(t);
+  const a = await connect(t, endpoint.ws);
+  const b = await connect(t, endpoint.ws);
+  a.send({ type: 'join-ip-room' });
+  await a.take('peers', m => m.roomType === 'ip');
+  b.send({ type: 'join-ip-room' });
+  await b.take('peers', m => m.roomType === 'ip');
+
+  a.send({ type: 'pair-device-initiate' });
+  const { pairKey } = await a.take('pair-device-initiated');
+  b.send({ type: 'pair-device-join', pairKey });
+  const { roomSecret } = await a.take('pair-device-joined');
+  assert.equal((await b.take('pair-device-joined')).roomSecret, roomSecret);
+  await a.take('peer-joined', m => m.roomType === 'secret' && m.peer.id === b.identity.peerId);
+  b.socket.terminate();
+  await a.take('peer-left', m => m.roomType === 'secret' && m.peerId === b.identity.peerId);
+
+  const query = new URLSearchParams({ peer_id: b.identity.peerId, peer_id_hash: b.identity.peerIdHash });
+  const resumed = await connect(t, endpoint.ws, query.toString());
+  assert.equal(resumed.identity.peerId, b.identity.peerId);
+  // No join-ip-room or fresh pairing code is sent by the replacement.
+  resumed.send({ type: 'room-secrets', roomSecrets: [roomSecret] });
+  const peers = await resumed.take('peers', m => m.roomType === 'secret');
+  assert.deepEqual(peers.peers.map(p => p.id), [a.identity.peerId]);
+  await a.take('peer-joined', m => m.roomType === 'secret' && m.peer.id === b.identity.peerId);
+
+  resumed.send({ type: 'signal', roomType: 'secret', roomId: roomSecret, to: a.identity.peerId });
+  const signal = await a.take('signal');
+  assert.equal(signal.sender.id, b.identity.peerId);
+  assert.equal(signal.roomType, 'secret');
+});

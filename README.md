@@ -6,7 +6,7 @@
   <p>Beyond file sharing — a vision for an open, privacy-first proximity network.</p>
 
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-blue" alt="GPL-3.0 license"></a>
-  <a href="docs/discovery-roadmap.md"><img src="https://img.shields.io/badge/Status-Foundation%20%2F%20pre--alpha-8b949e" alt="Foundation, pre-alpha"></a>
+  <a href="docs/discovery-roadmap.md"><img src="https://img.shields.io/badge/Status-0.5%20Preview%203-5544c8" alt="0.5 Preview 3"></a>
   <a href="https://github.com/schlagmichdoch/PairDrop"><img src="https://img.shields.io/badge/Upstream-PairDrop%201.11.3-4389ef" alt="Upstream PairDrop 1.11.3"></a>
   <a href="https://ko-fi.com/overstaz"><img src="https://img.shields.io/badge/Ko--fi-Support%20Discovery-FF5E5B?logo=ko-fi&amp;logoColor=white" alt="Support Discovery on Ko-fi"></a>
 
@@ -15,13 +15,13 @@
 </div>
 
 > [!IMPORTANT]
-> **Development status: foundation / pre-alpha.** PairDrop Discovery is an independent fork of PairDrop. The inherited file-sharing features are present in the source; the new Discovery features below are planned, not released or verified. No Discovery-specific public service, native Bluetooth build or broadcast service is announced here.
+> **Development preview 0.5.0-preview.3.** PairDrop Discovery is an independent fork of PairDrop 1.11.3. This branch contains a testable web client and an Android debug build.
 
-## Foundation progress
+## Try the Discovery workspace
 
-[CI run 47051188285](https://github.com/D-Synx/PairDrop-Discovery/actions/runs/47051188285) passed BLE compilation/Java tests, both Node jobs, dependency audit and Chromium/Firefox; WebKit RTC remains unresolved.
+Open **Discovery** in the web client. The radar and the device list show connected PairDrop peers. Use the shortcuts to pair a device, choose a recipient for files or photos, or open protected messaging with an already paired device. The profile includes local animal avatars and a shortcut to the DropBond ledger. **Classic** returns to the familiar PairDrop interface.
 
-This revision integrates Wi-Fi/BLE observations into a separate radar list/count and schematic diamonds, gated by explicit native consent and a foreground protection lease, and adds a debug Android test shell for a trusted HTTPS deployment. Two synthetic-host browser checks and APK compilation pending. A separate, bounded Wi-Fi presence-test endpoint now supports two-device trials without external fixtures. Physical-device validation, authenticated connections and production Android integration remain. See [native discovery](docs/discovery-native.md).
+The Android preview requires Android 13 or later and opens the bundled Discovery interface through the [PairDrop Origin transport](docs/discovery-transport.md). Its native Wi-Fi and BLE controls require explicit approval. Photos use the existing file-transfer flow. Attachments inside protected chat, moderated Discovery rooms and broadcasting remain on the [roadmap](docs/discovery-roadmap.md).
 
 ## What is PairDrop Discovery?
 
@@ -72,7 +72,7 @@ For detailed inherited functionality, read the [original PairDrop README at the 
 
 **Meet nearby. Stay connected anywhere.** Originally proposed as Chaining-Drop, DropBond is a private, lasting contact relationship: meet through Discovery, request or accept a bond, then reconnect over the Internet through a compatible signaling service when both are reachable. Manual approval is the default; optional auto-acceptance starts with explicitly trusted verified paired devices. Ghost, blocking and unlinking override acceptance and remote reconnection. Offline contacts remain in the contact list without claiming an always-on connection. No public follower count, subscription fee or automatic file receipt.
 
-Planned for **0.5 Social**. No DropBond feature is enabled yet. See the [feature specification](docs/discovery-dropbond.md).
+The experimental **My links** panel in **0.5 Social** manages the signed local contact ledger. Internet rendezvous and background reachability remain planned. See the [feature specification](docs/discovery-dropbond.md).
 
 ## DropRooms — moderated discussion channels (planned)
 

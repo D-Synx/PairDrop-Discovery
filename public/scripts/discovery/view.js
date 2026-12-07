@@ -8,7 +8,6 @@ class DiscoveryView {
         this.avatar = document.getElementById('discovery-avatar');
         this.preview = document.getElementById('discovery-avatar-preview');
         this.count = document.getElementById('discovery-peer-count');
-        this.radarNumber = document.getElementById('discovery-radar-number');
         this.dots = document.getElementById('discovery-radar-dots');
         this.markers = document.getElementById('discovery-radar-markers');
         this.morePeers = document.getElementById('discovery-radar-more');
@@ -28,6 +27,12 @@ class DiscoveryView {
         this.renderAvatarGallery();
         this.navButtons = Array.from(this.nav.querySelectorAll('[data-discovery-target]'));
         this.navButtons.forEach(button => button.addEventListener('click', () => this.goToSection(button)));
+        this.workspace.querySelectorAll('[data-discovery-target]').forEach(button => {
+            button.addEventListener('click', () => this.goToSection(button));
+        });
+        this.workspace.querySelector('[data-discovery-pair]').addEventListener('click', () => {
+            if (!Dialog.anyDialogShown()) document.getElementById('pair-device').click();
+        });
         document.getElementById('discovery-nav-rooms').addEventListener('click', () => {
             if (!Dialog.anyDialogShown()) document.getElementById('join-public-room').click();
         });
@@ -42,9 +47,11 @@ class DiscoveryView {
             this.writePreference('discovery.avatar', this.avatar.value);
         });
         document.getElementById('discovery-edit-name').addEventListener('click', () => {
+            document.body.classList.add('discovery-editing-name');
             this.name.scrollIntoView({ block: 'nearest' });
             this.name.focus();
         });
+        this.name.addEventListener('blur', () => document.body.classList.remove('discovery-editing-name'));
         this.toggle.addEventListener('click', () => this.setEnabled(!this.enabled));
         Events.on('translation-loaded', () => {
             this.updateLabels();
@@ -133,7 +140,12 @@ class DiscoveryView {
     goToSection(button) {
         const target = document.getElementById(button.dataset.discoveryTarget);
         if (!target || !this.enabled || Dialog.anyDialogShown()) return;
-        this.markSection(button.dataset.discoveryTarget);
+        const disclosure = target.matches('summary') ? target.parentElement : null;
+        const parentDisclosure = disclosure?.parentElement.closest('details');
+        if (disclosure?.hidden || parentDisclosure?.hidden) return;
+        if (parentDisclosure) parentDisclosure.open = true;
+        if (disclosure) disclosure.open = true;
+        this.markSection(disclosure ? 'discovery-chat-heading' : target.id);
         target.scrollIntoView({ block: 'start', behavior: 'instant' });
         target.focus({ preventScroll: true });
     }
@@ -172,6 +184,7 @@ class DiscoveryView {
         this.updateDetails();
         this.radarEffects?.setEnabled(this.enabled);
         if (!this.enabled) {
+            document.body.classList.remove('discovery-editing-name');
             this.selectedPeer = null;
             this.renderPeers();
         }
@@ -192,7 +205,7 @@ class DiscoveryView {
         const peers = Array.from(this.peers.querySelectorAll(':scope > x-peer'));
         const count = peers.length;
         if (this.count.textContent !== String(count)) this.count.textContent = String(count);
-        this.radarNumber.textContent = String(count);
+        this.workspace.dataset.hasPeers = String(count > 0);
         if (!peers.includes(this.selectedPeer)) this.selectedPeer = null;
 
         // Six non-overlapping 44px targets at the supported radar sizes.
@@ -226,12 +239,17 @@ class DiscoveryView {
                 marker = document.createElement('button');
                 marker.type = 'button';
                 marker.className = 'discovery-marker';
+                const label = document.createElement('span');
+                label.className = 'discovery-marker-name';
+                label.setAttribute('aria-hidden', 'true');
+                marker.append(label);
                 marker.addEventListener('click', () => this.selectPeer(peer));
                 this.markers.appendChild(marker);
                 this.markerByPeer.set(peer, marker);
             }
             const name = peer.querySelector('.name')?.textContent.trim() || Localization.getTranslation('discovery.unnamed-device');
-            marker.textContent = String(i + 1);
+            marker.firstElementChild.textContent = name;
+            marker.firstElementChild.hidden = displayed.length > 3;
             marker.style.left = (x / 240 * 100) + '%';
             marker.style.top = (y / 240 * 100) + '%';
             marker.setAttribute('aria-label', Localization.getTranslation('discovery.select-device') + ': ' + name);

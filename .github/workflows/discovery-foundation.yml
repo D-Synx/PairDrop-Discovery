@@ -147,7 +147,7 @@ jobs:
       - name: Preserve experimental debug APK
         uses: actions/upload-artifact@v4
         with:
-          name: pairdrop-discovery-0.4-preview-apk
+          name: pairdrop-discovery-0.5.0-preview.3-apk
           path: native/android/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           retention-days: 14

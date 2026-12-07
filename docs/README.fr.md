@@ -7,13 +7,13 @@
 </div>
 
 > [!IMPORTANT]
-> **Phase Foundation / pré-alpha.** PairDrop Discovery est un fork indépendant de PairDrop 1.11.3. Les fonctionnalités héritées sont présentes dans le code source. Les nouveautés Discovery présentées ci-dessous sont planifiées et ne sont pas encore publiées ni validées.
+> **Version de développement 0.5.0-preview.3.** PairDrop Discovery est un fork indépendant de PairDrop 1.11.3. Cette branche fournit un client web testable et un APK Android de développement.
 
-## Avancement Foundation
+## Essayer l’interface Discovery
 
-Le [lancement 47051188285](https://github.com/D-Synx/PairDrop-Discovery/actions/runs/47051188285) valide compilation BLE/tests Java, tâches Node, audit et Chromium/Firefox ; WebKit RTC reste à résoudre.
+Ouvrez **Discovery** dans le client web. Le radar et la liste affichent les appareils réellement connectés. Les raccourcis permettent d’associer un appareil, de choisir un destinataire pour les fichiers et les photos, ou d’ouvrir le chat protégé avec un appareil déjà appairé. Le profil contient les avatars locaux et l’accès à **Mes liens** DropBond. **Classic** ramène à l’interface PairDrop habituelle.
 
-Cette révision raccorde les observations Wi-Fi/BLE à une liste, un compteur et des losanges distincts sur le radar, avec consentement natif et bail de protection au premier plan. Une application Android de test pour un déploiement HTTPS de confiance est ajoutée. Deux tests navigateur simulés et compilation APK en attente. Un service de test de présence Wi-Fi borné permet désormais de tester deux appareils sans annonceur externe. Essais physiques, connexions authentifiées et intégration Android de production restent nécessaires. Voir la [découverte native](discovery-native.md).
+L’APK de test nécessite Android 13 ou plus récent et embarque l’interface Discovery avec le [transport PairDrop Origin](discovery-transport.md). Les commandes Wi-Fi et Bluetooth demandent un accord explicite. Les photos passent par le transfert de fichiers actuel. Les pièces jointes dans le chat protégé, les salons modérés et la diffusion figurent dans la [feuille de route](discovery-roadmap.md).
 
 ## Le projet
 
@@ -48,7 +48,7 @@ Voir le [README original au point de départ du fork](https://github.com/D-Synx/
 
 **Rencontrez-vous à proximité. Gardez le lien partout.** Issu du concept Chaining-Drop, DropBond est une relation de contact privée et durable : se rencontrer via Discovery, demander ou accepter un lien, puis se retrouver par Internet via un service de signalisation compatible lorsque les deux personnes sont joignables. L'acceptation manuelle est la règle par défaut ; l'acceptation automatique facultative concernera d'abord les appareils appairés, vérifiés et explicitement approuvés. Ghost, le blocage et la suppression du lien priment sur l'acceptation et la reconnexion. Un contact hors ligne reste dans la liste sans prétendre qu'une connexion est active en permanence. Ni compteur public de followers, ni abonnement payant, ni réception automatique de fichiers.
 
-Prévu pour la **0.5 Social**. DropBond n'est pas encore implémenté. Voir la [spécification technique en anglais](discovery-dropbond.md).
+Le panneau expérimental **Mes liens** de la **0.5 Social** gère le registre local signé. Le rendez-vous sur Internet et la disponibilité en arrière-plan restent prévus. Voir la [spécification technique en anglais](discovery-dropbond.md).
 
 ## DropRooms — canaux de discussion modérés (prévu)
 

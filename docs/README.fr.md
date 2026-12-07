@@ -7,13 +7,13 @@
 </div>
 
 > [!IMPORTANT]
-> **Version de développement 0.5.0-preview.3.** PairDrop Discovery est un fork indépendant de PairDrop 1.11.3. Cette branche fournit un client web testable et un APK Android de développement.
+> **Version de développement 0.5.0-preview.4.** PairDrop Discovery est un fork indépendant de PairDrop 1.11.3. Cette branche fournit un client web testable et un APK Android de développement.
 
 ## Essayer l’interface Discovery
 
-Ouvrez **Discovery** dans le client web. Le radar et la liste affichent les appareils réellement connectés. Les raccourcis permettent d’associer un appareil, de choisir un destinataire pour les fichiers et les photos, ou d’ouvrir le chat protégé avec un appareil déjà appairé. Le profil contient les avatars locaux et l’accès à **Mes liens** DropBond. **Classic** ramène à l’interface PairDrop habituelle.
+Ouvrez **Discovery** dans le client web. Le bouton principal du radar propose d’associer un appareil. Dès qu’un appareil est connecté, il ouvre la liste des destinataires pour le partage. **Chat** donne accès à la messagerie protégée, et **Profil** regroupe les avatars locaux et **Mes liens** DropBond. Le menu **⋯** contient les outils et options d’affichage. **Classic** ramène à l’interface PairDrop habituelle.
 
-L’APK de test nécessite Android 13 ou plus récent et embarque l’interface Discovery avec le [transport PairDrop Origin](discovery-transport.md). Les commandes Wi-Fi et Bluetooth demandent un accord explicite. Les photos passent par le transfert de fichiers actuel. Les pièces jointes dans le chat protégé, les salons modérés et la diffusion figurent dans la [feuille de route](discovery-roadmap.md).
+L’APK de test nécessite Android 13 ou plus récent et embarque l’interface Discovery avec le [transport PairDrop Origin](discovery-transport.md). Ouvrez **Options réseau** pour accéder aux commandes Wi-Fi et Bluetooth, qui demandent un accord explicite. Les photos passent par le transfert de fichiers actuel. Les pièces jointes dans le chat protégé, les salons modérés et la diffusion figurent dans la [feuille de route](discovery-roadmap.md).
 
 ## Le projet
 

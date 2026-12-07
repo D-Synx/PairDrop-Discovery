@@ -14,14 +14,25 @@ test('Discovery is an opt-in view with a local avatar and a reversible Classic l
     await expect(page.locator('#discovery-radar-dots circle')).toHaveCount(0);
     await expect(page.locator('#discovery-radar-markers button')).toHaveCount(0);
     await expect(page.locator('#discovery-radar-more')).toBeHidden();
+    const tools = page.locator('#discovery-tools');
+    const toolsToggle = tools.locator('summary');
+    await expect(toolsToggle).toHaveAccessibleName('Discovery options');
+    await expect(page.locator('#join-public-room')).toBeHidden();
+    await toolsToggle.press('Enter');
+    await expect(page.locator('#join-public-room')).toBeVisible();
+    await page.locator('#join-public-room').focus();
+    await page.keyboard.press('Escape');
+    await expect(toolsToggle).toBeFocused();
+    await expect(page.locator('#join-public-room')).toBeHidden();
     const protection = page.locator('#discovery-protection');
     await expect(protection).toBeVisible();
+    await expect(page.locator('.discovery-shortcuts [data-discovery-target="discovery-peers-heading"]')).toBeHidden();
     await page.locator('.discovery-shortcuts [data-discovery-pair]').click();
     await expect(page.locator('#pair-device-dialog[show] x-paper')).toBeVisible();
     await page.locator('#pair-device-dialog button[close]').click();
-    await page.locator('.discovery-shortcuts [data-discovery-target="discovery-peers-heading"]').click();
+    await page.locator('#discovery-nav [data-discovery-target="discovery-peers-heading"]').click();
     await expect(page.locator('#discovery-peers-heading')).toBeFocused();
-    await page.locator('.discovery-shortcuts [data-discovery-target="discovery-chat-heading"]').click();
+    await page.locator('#discovery-nav [data-discovery-target="discovery-chat-heading"]').click();
     await expect(page.locator('#discovery-chat-heading')).toBeFocused();
     await expect(page.locator('#discovery-social-enabled')).not.toBeChecked();
     await page.locator('.discovery-contact-link').click();
@@ -66,15 +77,12 @@ test('Discovery is an opt-in view with a local avatar and a reversible Classic l
                     document.documentElement.scrollWidth <= innerWidth + 1 &&
                     center.clientHeight > 0;
             })).toBe(true);
-            const rail = await nav.evaluate(el => {
+            await expect.poll(() => nav.evaluate(el => {
                 const r = el.getBoundingClientRect();
                 const c = document.querySelector('#center').getBoundingClientRect();
                 return { layout: getComputedStyle(el).position, inside: r.left >= -1 && r.right <= innerWidth + 1 && r.top >= -1 && r.bottom <= innerHeight + 1,
                     nonoverlap: r.right <= c.left + 1 || r.left >= c.right - 1 || r.top >= c.bottom - 1 };
-            });
-            expect(rail.inside).toBe(true);
-            expect(rail.nonoverlap).toBe(true);
-            expect(rail.layout).toBe(width >= 900 ? 'absolute' : 'static');
+            })).toEqual({ layout: width >= 900 ? 'absolute' : 'static', inside: true, nonoverlap: true });
             await nav.locator('[data-discovery-target="discovery-peers-heading"]').click();
             await expect(page.locator('#discovery-peers-heading')).toBeFocused();
             await expect(nav.locator('[data-discovery-target="discovery-peers-heading"]')).toHaveAttribute('aria-current', 'location');
@@ -89,6 +97,8 @@ test('Discovery is an opt-in view with a local avatar and a reversible Classic l
     await expect(toggle).toHaveAttribute('aria-pressed', 'false');
     await expect(page.locator('#discovery-workspace')).toBeHidden();
     await expect(page.locator('#discovery-nav')).toBeHidden();
+    await expect(tools).toBeHidden();
+    await expect(page.locator('body > header #pair-device')).toBeVisible();
     await expect(page.locator('body')).not.toHaveClass(/discovery-view/);
     await expect(page.locator('body')).not.toHaveClass(/discovery-hide-details/);
 });

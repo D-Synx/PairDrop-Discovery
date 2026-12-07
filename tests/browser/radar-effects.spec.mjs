@@ -15,14 +15,17 @@ test('Decorative radar particles honor local preferences, reduced motion and Cla
     await expect(sweep).toHaveCSS('animation-name', 'discovery-radar-orbit');
     await expect(page.locator('#discovery-radar-markers button')).toHaveCount(0);
     const motion = page.locator('#discovery-radar-motion');
+    const options = page.locator('#discovery-tools summary');
+    await options.click();
     await motion.uncheck();
     await expect(layer).toHaveAttribute('data-animated', 'false');
     await expect(sweep).toHaveCSS('animation-name', 'none');
     await page.reload();
     await expect(motion).not.toBeChecked();
     await expect(layer).toHaveAttribute('data-animated', 'false');
+    await options.click();
     await motion.check();
-    await motion.scrollIntoViewIfNeeded();
+    await options.click();
     await expect(layer).toHaveAttribute('data-animated', 'true');
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await expect(layer).toHaveAttribute('data-animated', 'false');

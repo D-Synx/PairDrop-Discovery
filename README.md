@@ -6,7 +6,7 @@
   <p>Beyond file sharing — a vision for an open, privacy-first proximity network.</p>
 
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-blue" alt="GPL-3.0 license"></a>
-  <a href="docs/discovery-roadmap.md"><img src="https://img.shields.io/badge/Status-0.5%20Preview%203-5544c8" alt="0.5 Preview 3"></a>
+  <a href="docs/discovery-roadmap.md"><img src="https://img.shields.io/badge/Status-0.5%20Preview%204-5544c8" alt="0.5 Preview 4"></a>
   <a href="https://github.com/schlagmichdoch/PairDrop"><img src="https://img.shields.io/badge/Upstream-PairDrop%201.11.3-4389ef" alt="Upstream PairDrop 1.11.3"></a>
   <a href="https://ko-fi.com/overstaz"><img src="https://img.shields.io/badge/Ko--fi-Support%20Discovery-FF5E5B?logo=ko-fi&amp;logoColor=white" alt="Support Discovery on Ko-fi"></a>
 
@@ -15,13 +15,13 @@
 </div>
 
 > [!IMPORTANT]
-> **Development preview 0.5.0-preview.3.** PairDrop Discovery is an independent fork of PairDrop 1.11.3. This branch contains a testable web client and an Android debug build.
+> **Development preview 0.5.0-preview.4.** PairDrop Discovery is an independent fork of PairDrop 1.11.3. This branch contains a testable web client and an Android debug build.
 
 ## Try the Discovery workspace
 
-Open **Discovery** in the web client. The radar and the device list show connected PairDrop peers. Use the shortcuts to pair a device, choose a recipient for files or photos, or open protected messaging with an already paired device. The profile includes local animal avatars and a shortcut to the DropBond ledger. **Classic** returns to the familiar PairDrop interface.
+Open **Discovery** in the web client. The radar's main button offers pairing until a device connects, then opens the list of recipients for sharing. The **Chat** tab opens protected messaging, and **Profile** contains local animal avatars and the DropBond ledger. The **⋯** menu contains extra tools and appearance settings. **Classic** returns to the familiar PairDrop interface.
 
-The Android preview requires Android 13 or later and opens the bundled Discovery interface through the [PairDrop Origin transport](docs/discovery-transport.md). Its native Wi-Fi and BLE controls require explicit approval. Photos use the existing file-transfer flow. Attachments inside protected chat, moderated Discovery rooms and broadcasting remain on the [roadmap](docs/discovery-roadmap.md).
+The Android preview requires Android 13 or later and opens the bundled Discovery interface through the [PairDrop Origin transport](docs/discovery-transport.md). Open **Network options** for native Wi-Fi and Bluetooth controls, which require explicit approval. Photos use the existing file-transfer flow. Attachments inside protected chat, moderated Discovery rooms and broadcasting remain on the [roadmap](docs/discovery-roadmap.md).
 
 ## What is PairDrop Discovery?
 

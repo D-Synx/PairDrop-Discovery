@@ -222,7 +222,11 @@ test('Discovery radar follows real peer connections and keeps the original text 
     try {
         await a.bringToFront();
         await a.locator('#discovery-view-toggle').click();
+        const pairButton = a.locator('[data-discovery-pair]');
+        const shareButton = a.locator('.discovery-shortcut[data-discovery-target="discovery-peers-heading"]');
         await expect(a.locator('#discovery-peer-count')).toHaveText('1');
+        await expect(shareButton).toBeVisible();
+        await expect(pairButton).toBeHidden();
         await expect(a.locator('#discovery-radar-dots circle')).toHaveCount(1);
         const marker = a.locator('#discovery-radar-markers button');
         await expect(marker).toHaveCount(1);
@@ -254,6 +258,8 @@ test('Discovery radar follows real peer connections and keeps the original text 
         await expect(b.locator('#receive-text-dialog[show] #text')).toHaveText(message);
         await b.close();
         await expect(a.locator('#discovery-peer-count')).toHaveText('0');
+        await expect(shareButton).toBeHidden();
+        await expect(pairButton).toBeVisible();
         await expect(a.locator('#discovery-radar-dots circle')).toHaveCount(0);
         await expect(a.locator('#discovery-radar-markers button')).toHaveCount(0);
     } finally {

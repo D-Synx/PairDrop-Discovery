@@ -131,6 +131,10 @@ class HeaderUI {
         this.$expandBtn.classList.add('flipped');
         this.$header.classList.remove('overflow-expanded');
 
+        if (document.body.classList.contains('discovery-view')) {
+            this.$header.classList.remove('overflow-hidden');
+            return;
+        }
 
         const rtlLocale = Localization.currentLocaleIsRtl();
         let icon;

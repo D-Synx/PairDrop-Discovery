@@ -2,7 +2,15 @@
 class DiscoveryView {
     constructor() {
         this.toggle = document.getElementById('discovery-view-toggle');
+        this.brand = document.getElementById('discovery-brand');
+        this.tools = document.getElementById('discovery-tools');
+        this.menuControls = document.getElementById('discovery-menu-controls');
+        this.expand = document.getElementById('expand');
+        this.headerTools = [...this.toggle.parentElement.children].filter(element =>
+            element !== this.expand && element.matches('.icon-button, #theme-wrapper'));
         this.workspace = document.getElementById('discovery-workspace');
+        this.pairAction = this.workspace.querySelector('[data-discovery-pair]');
+        this.shareAction = this.workspace.querySelector('.discovery-shortcut[data-discovery-target]');
         this.peers = document.querySelector('x-peers');
         this.name = document.getElementById('display-name');
         this.avatar = document.getElementById('discovery-avatar');
@@ -30,11 +38,26 @@ class DiscoveryView {
         this.workspace.querySelectorAll('[data-discovery-target]').forEach(button => {
             button.addEventListener('click', () => this.goToSection(button));
         });
-        this.workspace.querySelector('[data-discovery-pair]').addEventListener('click', () => {
+        this.pairAction.addEventListener('click', () => {
             if (!Dialog.anyDialogShown()) document.getElementById('pair-device').click();
         });
-        document.getElementById('discovery-nav-rooms').addEventListener('click', () => {
-            if (!Dialog.anyDialogShown()) document.getElementById('join-public-room').click();
+        this.menuControls.addEventListener('click', event => {
+            if (event.target.closest('.icon-button')) this.tools.open = false;
+        });
+        this.menuControls.addEventListener('keydown', event => {
+            if (event.target.matches('[role="button"]') && ['Enter', ' '].includes(event.key)) {
+                event.preventDefault();
+                event.target.click();
+            }
+        });
+        document.addEventListener('pointerdown', event => {
+            if (this.tools.open && !this.tools.contains(event.target)) this.tools.open = false;
+        });
+        document.addEventListener('keydown', event => {
+            if (this.tools.open && event.key === 'Escape') {
+                this.tools.open = false;
+                this.tools.querySelector('summary').focus();
+            }
         });
         // Desktop rail fits exactly inside the existing scrollable workspace.
         this.layoutObserver = new ResizeObserver(() => this.updateRailGeometry());
@@ -146,7 +169,8 @@ class DiscoveryView {
         if (parentDisclosure) parentDisclosure.open = true;
         if (disclosure) disclosure.open = true;
         this.markSection(disclosure ? 'discovery-chat-heading' : target.id);
-        target.scrollIntoView({ block: 'start', behavior: 'instant' });
+        if (target.id === 'discovery-heading') this.center.scrollTop = 0;
+        else target.scrollIntoView({ block: 'start', behavior: 'instant' });
         target.focus({ preventScroll: true });
     }
 
@@ -180,7 +204,23 @@ class DiscoveryView {
         this.enabled = Boolean(enabled);
         this.workspace.hidden = !this.enabled;
         this.nav.hidden = !this.enabled;
+        this.brand.hidden = !this.enabled;
+        this.tools.hidden = !this.enabled;
         document.body.classList.toggle('discovery-view', this.enabled);
+        if (this.enabled) {
+            this.menuControls.append(...this.headerTools);
+            for (const button of this.menuControls.querySelectorAll('div.icon-button')) {
+                button.setAttribute('role', 'button');
+                button.tabIndex = 0;
+            }
+        } else {
+            this.tools.open = false;
+            for (const button of this.menuControls.querySelectorAll('div.icon-button')) {
+                button.removeAttribute('role');
+                button.removeAttribute('tabindex');
+            }
+            this.expand.before(...this.headerTools);
+        }
         this.updateDetails();
         this.radarEffects?.setEnabled(this.enabled);
         if (!this.enabled) {
@@ -205,7 +245,11 @@ class DiscoveryView {
         const peers = Array.from(this.peers.querySelectorAll(':scope > x-peer'));
         const count = peers.length;
         if (this.count.textContent !== String(count)) this.count.textContent = String(count);
-        this.workspace.dataset.hasPeers = String(count > 0);
+        const active = document.activeElement;
+        this.pairAction.hidden = count > 0;
+        this.shareAction.hidden = !count;
+        if (this.enabled && active === this.pairAction && count) this.shareAction.focus({ preventScroll: true });
+        if (this.enabled && active === this.shareAction && !count) this.pairAction.focus({ preventScroll: true });
         if (!peers.includes(this.selectedPeer)) this.selectedPeer = null;
 
         // Six non-overlapping 44px targets at the supported radar sizes.

@@ -3,12 +3,16 @@ package io.pairdrop.discovery.preview;
 import android.Manifest;
 import android.app.Activity;
 import android.content.Intent;
+import android.content.res.ColorStateList;
 import android.webkit.ValueCallback;
 import android.webkit.WebResourceResponse;
 import android.widget.CheckBox;
 import android.widget.ScrollView;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.RippleDrawable;
 import android.net.Uri;
 import android.net.ConnectivityManager;
 import android.net.LinkAddress;
@@ -20,6 +24,8 @@ import android.os.Looper;
 import android.os.SystemClock;
 import java.net.Inet4Address;
 import android.os.Bundle;
+import android.text.TextUtils;
+import android.view.Gravity;
 import android.view.View;
 import android.view.WindowInsets;
 import android.webkit.PermissionRequest;
@@ -29,7 +35,6 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.Button;
 import android.widget.EditText;
-import android.widget.HorizontalScrollView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -69,12 +74,32 @@ public final class PreviewActivity extends Activity {
     private int dp(int value) { return Math.round(value * getResources().getDisplayMetrics().density); }
     private void note(String en,String fr) { Toast.makeText(this,tr(en,fr),Toast.LENGTH_LONG).show(); }
     private Button button(String text,Runnable action) {
-        Button b=new Button(this); b.setText(text); b.setMinHeight(dp(48)); b.setAllCaps(false);
-        b.setOnClickListener(v -> action.run()); return b;
+        return button(text, false, action);
+    }
+    private Button button(String text, boolean primary, Runnable action) {
+        Button button = styledButton(text, primary);
+        button.setOnClickListener(view -> action.run());
+        return button;
+    }
+    private Button styledButton(String text, boolean primary) {
+        Button button = new Button(this);
+        button.setText(text);
+        button.setTextSize(14);
+        button.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+        button.setMinHeight(dp(48));
+        button.setAllCaps(false);
+        button.setTextColor(primary ? Color.WHITE : 0xff44378e);
+        GradientDrawable surface = new GradientDrawable();
+        surface.setCornerRadius(dp(12));
+        surface.setColor(primary ? 0xff5142be : 0xffeeebff);
+        button.setBackground(new RippleDrawable(ColorStateList.valueOf(0x335142be), surface, null));
+        button.setBackgroundTintList(null);
+        button.setPadding(dp(13), dp(8), dp(13), dp(8));
+        return button;
     }
     private void createRoot() {
         root=new LinearLayout(this); root.setOrientation(LinearLayout.VERTICAL);
-        root.setBackgroundColor(Color.rgb(245,245,250));
+        root.setBackgroundColor(0xfff7f8fd);
         root.setOnApplyWindowInsetsListener((v,insets)->{
             android.graphics.Insets bars=insets.getInsets(WindowInsets.Type.systemBars()|WindowInsets.Type.displayCutout());
             v.setPadding(bars.left,bars.top,bars.right,Math.max(bars.bottom,insets.getInsets(WindowInsets.Type.ime()).bottom));
@@ -98,44 +123,57 @@ public final class PreviewActivity extends Activity {
         disposeHost();createRoot();
         ScrollView scroll=new ScrollView(this);
         LinearLayout form=new LinearLayout(this);form.setOrientation(LinearLayout.VERTICAL);
-        form.setPadding(dp(16),dp(12),dp(16),dp(16));scroll.addView(form);
+        form.setPadding(dp(24),dp(24),dp(24),dp(20));scroll.addView(form);
         root.addView(scroll,new LinearLayout.LayoutParams(-1,-1));
-        TextView heading=new TextView(this);heading.setText("PairDrop Discovery · 0.5 Preview");
-        heading.setTextSize(24);heading.setTextColor(Color.BLACK);form.addView(heading);
-        TextView help=new TextView(this);help.setTextColor(Color.BLACK);help.setPadding(0,dp(8),0,dp(8));
-        help.setText(tr("Choose your signaling server. Discovery's interface is bundled in this APK. Your contacts and identity are stored separately for each server.",
-            "Choisissez votre serveur de signalisation. L’interface Discovery est embarquée dans cet APK. Vos contacts et votre identité sont isolés pour chaque serveur."));
+        TextView heading=new TextView(this);heading.setText("PairDrop Discovery");
+        heading.setTextSize(27);heading.setTypeface(Typeface.DEFAULT, Typeface.BOLD);heading.setTextColor(0xff1b2540);form.addView(heading);
+        TextView help=new TextView(this);help.setTextColor(0xff505d78);help.setPadding(0,dp(8),0,dp(16));
+        help.setText(tr("Choose a signaling server. Contacts and identity are stored separately for each server.",
+            "Choisissez un serveur de signalisation. Les contacts et l’identité sont séparés pour chaque serveur."));
         form.addView(help);
-        form.addView(button(tr("PairDrop Origin · Official server\nhttps://pairdrop.net","PairDrop Origin · Serveur officiel\nhttps://pairdrop.net"),
+        form.addView(button("PairDrop Origin\nhttps://pairdrop.net", true,
             ()->choose(ServerProfile.parse(ServerProfile.OFFICIAL,false))));
-        TextView standard=new TextView(this);standard.setTextColor(Color.BLACK);
-        standard.setText(tr("Recommended: standard PairDrop protocol. Works with compatible original PairDrop clients.","Recommandé : protocole PairDrop standard, compatible avec les clients PairDrop d’origine compatibles."));
-        form.addView(standard);
         TextView customHeading=new TextView(this);customHeading.setTextColor(Color.BLACK);
-        customHeading.setText(tr("Other server (self-hosted or dedicated)","Autre serveur (auto-hébergé ou dédié)"));customHeading.setPadding(0,dp(18),0,0);form.addView(customHeading);
+        customHeading.setText(tr("Custom server","Serveur personnalisé"));customHeading.setPadding(0,dp(22),0,0);form.addView(customHeading);
         EditText url=new EditText(this);url.setSingleLine(true);url.setHint("https://pairdrop.example.org");
         url.setContentDescription(tr("HTTPS signaling server origin","Origine HTTPS du serveur de signalisation"));url.setInputType(android.text.InputType.TYPE_CLASS_TEXT|android.text.InputType.TYPE_TEXT_VARIATION_URI);
         form.addView(url,new LinearLayout.LayoutParams(-1,-2));
         CheckBox dedicated=new CheckBox(this);
-        dedicated.setText(tr("PairDrop Discovery dedicated server (standard protocol for now)","Serveur dédié PairDrop Discovery (protocole standard pour le moment)"));
+        dedicated.setText(tr("Dedicated Discovery server","Serveur Discovery dédié"));
         form.addView(dedicated);
         form.addView(button(tr("Connect to this server","Se connecter à ce serveur"),
             ()->choose(ServerProfile.parse(url.getText().toString(),dedicated.isChecked()))));
-        TextView future=new TextView(this);future.setTextColor(Color.BLACK);future.setPadding(0,dp(8),0,0);
-        future.setText(tr("Dedicated server optimizations are planned. Until negotiated support exists, both modes use the standard protocol. No hidden server switching.",
-            "Les optimisations du serveur dédié sont prévues. En attendant une prise en charge négociée, les deux modes utilisent le protocole standard. Aucun changement de serveur silencieux."));
-        form.addView(future);
     }
     private void openPage() {
         createRoot(); pageReady=false;
-        TextView serverName=new TextView(this);serverName.setTextColor(Color.BLACK);serverName.setTextSize(12);
-        serverName.setPadding(dp(8),dp(4),dp(8),dp(4));
-        serverName.setText((profile.dedicated?"PairDrop Discovery · ":"PairDrop Origin · ")+profile.serverOrigin);
-        root.addView(serverName);
         final BundledClient bundled=new BundledClient(getAssets(),profile);
-        HorizontalScrollView scroll=new HorizontalScrollView(this);
-        LinearLayout bar=new LinearLayout(this);bar.setOrientation(LinearLayout.HORIZONTAL);scroll.addView(bar);
-        root.addView(scroll,new LinearLayout.LayoutParams(-1,-2));
+        LinearLayout connection = new LinearLayout(this);
+        connection.setGravity(Gravity.CENTER_VERTICAL);
+        connection.setPadding(dp(12), dp(2), dp(8), dp(2));
+        TextView serverName = new TextView(this);
+        serverName.setTextColor(0xff505d78);
+        serverName.setTextSize(12);
+        serverName.setText(profile.authority);
+        serverName.setSingleLine(true);
+        serverName.setEllipsize(TextUtils.TruncateAt.END);
+        connection.addView(serverName, new LinearLayout.LayoutParams(0, -2, 1));
+        ScrollView options = new ScrollView(this);
+        options.setVisibility(View.GONE);
+        Button networkOptions = styledButton(tr("Network options", "Options réseau"), false);
+        networkOptions.setStateDescription(tr("Collapsed", "Replié"));
+        networkOptions.setOnClickListener(view -> {
+            boolean expanded = options.getVisibility() == View.GONE;
+            options.setVisibility(expanded ? View.VISIBLE : View.GONE);
+            networkOptions.setStateDescription(expanded ? tr("Expanded", "Déplié") : tr("Collapsed", "Replié"));
+        });
+        connection.addView(networkOptions);
+        root.addView(connection);
+        LinearLayout bar = new LinearLayout(this);
+        bar.setOrientation(LinearLayout.VERTICAL);
+        bar.setPadding(dp(12), dp(4), dp(12), dp(8));
+        options.addView(bar);
+        root.addView(options, new LinearLayout.LayoutParams(-1,
+            Math.min(dp(220), getResources().getDisplayMetrics().heightPixels / 3)));
         bar.addView(button(tr("Allow Wi-Fi scan","Autoriser scan Wi-Fi"),()->{
             if(!gate())return;
             host.setForegroundConsent(true);
@@ -159,6 +197,10 @@ public final class PreviewActivity extends Activity {
             note("Native consent revoked.","Consentement natif révoqué.");
         }));
         bar.addView(button(tr("Change server","Changer de serveur"),this::showSetup));
+        for (int i = 1; i < bar.getChildCount(); i++) {
+            LinearLayout.LayoutParams spacing = (LinearLayout.LayoutParams) bar.getChildAt(i).getLayoutParams();
+            spacing.topMargin = dp(6);
+        }
         web=new WebView(this);
         web.getSettings().setJavaScriptEnabled(true);
         web.getSettings().setDomStorageEnabled(true);

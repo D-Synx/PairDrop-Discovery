@@ -46,6 +46,7 @@ test('Discovery is an opt-in view with a local avatar and a reversible Classic l
     await page.locator('#discovery-edit-name').click();
     await expect(page.locator('#display-name')).toBeFocused();
     await page.locator('#discovery-avatar-gallery summary').click();
+    await expect(page.locator('#discovery-avatar-gallery')).toHaveAttribute('open', '');
     await page.locator('#discovery-avatar').selectOption('fox');
     await expect(page.locator('#discovery-avatar-preview')).toHaveAttribute('src', 'images/discovery/avatars/fox.svg');
     const nav = page.locator('#discovery-nav');

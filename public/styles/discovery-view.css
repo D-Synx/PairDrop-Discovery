@@ -510,8 +510,20 @@ body.discovery-view x-no-peers a { color: var(--discovery-accent); }
 body.discovery-view x-instructions { flex: 0 0 auto; }
 body.discovery-view canvas.circles { visibility: hidden; }
 body.discovery-view > footer .logo { display: none; }
-body.discovery-view > footer { flex-shrink: 0; margin: 0 4px; padding-block-end: 4px; color: var(--discovery-muted); font-size: 12px; }
-body.discovery-view .known-as-wrapper { max-width: 95vw; overflow-wrap: anywhere; }
+body.discovery-view > footer { position: relative; flex-shrink: 0; margin: 0 4px; padding-block-end: 4px; color: var(--discovery-muted); font-size: 12px; }
+body.discovery-view > footer .known-as-wrapper {
+    position: absolute;
+    inset-block-end: 100%;
+    align-self: center;
+    z-index: 3;
+    max-width: 95vw;
+    padding: 6px 12px;
+    border: 1px solid var(--discovery-line);
+    border-radius: 12px;
+    background: var(--discovery-surface);
+    box-shadow: var(--discovery-shadow);
+    overflow-wrap: anywhere;
+}
 body.discovery-view:not(.discovery-editing-name) > footer .known-as-wrapper { display: none; }
 body.discovery-view > footer .discovery-wrapper { margin: 0; border: 0; background: transparent; font-size: 12px; }
 body.discovery-view > footer .discovery-wrapper .badge { background: transparent; color: var(--discovery-ink); }
